@@ -78,6 +78,9 @@ const copy = async (x) => {
 	}
 };
 let link = '';
+// The same link with ?embed, in a frame as wide as the page it is pasted into
+const embedCode = (url, name) =>
+	`<iframe src="${esc(url.replace('#t=', '?embed#t='))}" title="${esc('Route map: ' + (name || 'My trip'))}" loading="lazy" style="display:block;width:100%;height:70vh;min-height:360px;max-height:600px;border:0;border-radius:8px"></iframe>`;
 const relink = async () => {
 	link = '';
 	const c = await pack(trip(), $('snote').checked).catch(() => '');
@@ -109,16 +112,24 @@ $('slink').onclick = async () => {
 		? 'Link copied. Paste it in any chat.'
 		: 'Could not copy the link.';
 };
+$('sembed').onclick = async () => {
+	if (!link) return;
+	$('sm').textContent = (await copy(embedCode(link, trip().name)))
+		? 'Embed code copied. Paste it into your page’s HTML.'
+		: 'Could not copy the embed code.';
+};
 $('scopy').onclick = async () => {
 	$('sm').textContent = (await copy(asText(trip())))
 		? 'Copied. Paste it into WhatsApp or an email.'
 		: 'Could not copy the list.';
 };
 const leaveShared = () => {
+	if (EMBED) return;
 	if (location.hash.startsWith('#t=')) history.replaceState(null, '', location.pathname);
 	S.trips.delete('shared');
 };
 $('keepit').onclick = () => {
+	if (EMBED) return;
 	const t = JSON.parse(JSON.stringify(trip())),
 		id = nid();
 	leaveShared();

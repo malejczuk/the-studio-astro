@@ -126,6 +126,10 @@ $('vsave').onclick = async () => {
 };
 
 (async () => {
+	if (EMBED) {
+		await startEmbed();
+		return;
+	}
 	if (location.hash.startsWith('#t=')) {
 		try {
 			S.trips.set('shared', await unpack(location.hash.slice(3)));
