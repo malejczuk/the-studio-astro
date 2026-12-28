@@ -31,9 +31,15 @@ svg.i{width:20px;height:20px;fill:currentColor;display:block}
 body.vd .rt{display:none!important}body:not(.vd) #days{display:none}
 #make{flex-wrap:wrap}#make button{padding:4px 8px;white-space:nowrap;flex:1 1 auto}#eg{flex-wrap:wrap}
 #days{list-style:none;margin:0;padding:0}.day{display:grid;grid-template-columns:62px minmax(0,1fr);gap:10px;padding:12px 0;border-top:1px solid var(--line)}.day:first-child{border:0}
+.city{scroll-margin-top:40px;padding:14px 0 4px;border-top:2px solid var(--ink)}.city>.nm{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:0 8px;width:100%;padding:0}.city>.nm b{font-size:20px;font-weight:800}
+#days ol,#days ul{list-style:none;margin:0;padding:0}#days ul{display:grid;gap:6px}.any{display:grid;gap:6px;background:var(--soft);border-radius:8px;padding:8px;margin-top:6px}
+.td{display:flex;gap:4px;align-items:start}.td>div{flex:1}.td small{display:block;font-size:13px;color:var(--mut)}.db .td p,.any .td p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.td:not(.ed)::before{content:"•"}
+.when{position:relative;display:grid;place-items:center;min-width:52px;min-height:44px;padding:0 4px;font-size:14px;font-weight:600;cursor:pointer}.when select{position:absolute;inset:0;width:100%;opacity:0;font-size:16px}.when:focus-within{outline:3px solid var(--red)}
+.rmt{flex:none;width:32px;padding:0;border:0;background:none;font-size:20px;color:var(--mut)}
+.addt{display:flex;gap:4px;align-items:start}.addt textarea{flex:1}.addt button{flex:none;width:44px;padding:0;font-size:22px}
 .dn b{display:block;font-weight:800;font-size:17px;line-height:1.2}.dn span{font-size:14px;color:var(--mut)}.day.today .dn b{color:var(--red)}
-.db{display:grid;gap:6px;align-content:start}.db .nm{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:0;min-height:28px;width:100%}.db p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
-.db textarea{width:100%;resize:none;overflow:hidden;line-height:1.4;font-size:16px}.tr{display:grid;grid-template-columns:20px 1fr;gap:8px;font-size:15px;color:var(--mut);align-items:center}.tr svg.i{color:var(--red)}.dd{width:12px;height:12px;border-radius:50%;background:var(--ink);justify-self:center}
+.db{display:grid;gap:6px;align-content:start}.db p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+#days textarea{display:block;width:100%;resize:none;overflow:hidden;line-height:1.4;font-size:16px;padding:9px 10px}.tr{display:grid;grid-template-columns:20px 1fr;gap:8px;font-size:15px;color:var(--mut);align-items:center}.tr svg.i{color:var(--red)}.dd{width:12px;height:12px;border-radius:50%;background:var(--ink);justify-self:center}
 #grab{display:none}
 @media(min-width:641px){body.wide{grid-template-columns:0 minmax(0,1fr)}body.wide #side{visibility:hidden;padding:0;border:0}}
 @media(max-width:640px){#side{position:fixed;z-index:4;left:0;right:0;bottom:0;height:var(--sh,46%);border-radius:16px 16px 0 0;background:var(--bg);box-shadow:0 -6px 24px #0004;transition:height .28s cubic-bezier(.2,.8,.3,1);padding:0 16px 16px;overscroll-behavior:contain}
@@ -81,7 +87,7 @@ h1{font-weight:800;font-size:30px;line-height:1.1;margin:4px 0}
  <div><input id="name" aria-label="Trip name" maxlength="80" placeholder="Name this trip"><h1 id="h" hidden></h1>
  <label class="row mut" id="sd">Trip starts <input id="start" type="date"></label><div class="mut" id="when"></div></div>
  <div id="make"><button id="video" class="go" hidden>Make a video</button><button id="png" hidden>Save image</button><button id="share" hidden>Share</button></div>
- <div class="seg" id="view" role="group" aria-label="View"><button value="route">Route</button><button value="days">Day by day</button></div>
+ <div class="seg" id="view" role="group" aria-label="View"><button value="route">Route</button><button value="days">Itinerary</button></div>
  <ol id="days"></ol>
  <dl id="stats" class="rt"></dl>
  <ul id="lands" class="rt"></ul>

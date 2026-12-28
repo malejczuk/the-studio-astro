@@ -34,6 +34,8 @@ function edit(f) {
 	save();
 }
 $('undo').onclick = () => {
+	// A box being typed in isn't redrawn, so leave it first
+	document.activeElement?.blur();
 	let u;
 	do u = S.undo.pop();
 	while (u && u.id === S.cur && u.j === JSON.stringify(trip()));

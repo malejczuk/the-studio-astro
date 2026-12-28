@@ -59,7 +59,12 @@ const asText = (t) => {
 			...d.arr.map((k) => `  ${hop(t, k)}`),
 			...d.trips.map((q) => `  Day trip to ${q.n}`),
 			...(s.plan?.[d.o] ? s.plan[d.o].split('\n').map((x) => '  ' + x) : []),
+			...d.acts.map((x) => `  • ${x.k === d.i ? '' : t.stops[x.k].n + ': '}${x.a.t}`),
 		);
+	}
+	for (const s of t.stops) {
+		const any = anyDay(s);
+		if (any.length) out.push('', `Any day in ${s.n}:`, ...any.map((x) => `  • ${x.a.t}`));
 	}
 	return out.join('\n');
 };

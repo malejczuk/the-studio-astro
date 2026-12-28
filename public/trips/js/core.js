@@ -184,6 +184,8 @@ EX.stops[0].plan = [
 	'Surf lesson in Miraflores, ceviche after',
 	'Huaca Pucllana at sunset',
 ];
+EX.stops[0].todo = [{ t: 'Larco Museum' }, { t: 'Paragliding off the Miraflores cliffs' }, { t: 'Pisco sour at Bar Cordano', d: 1 }];
+EX.stops[1].todo = [{ t: 'Rainbow Mountain' }, { t: 'Cooking class' }, { t: 'Sunset from San Cristóbal', d: 1 }];
 EX.stops[1].plan = [
 	'Coca tea and absolutely nothing else',
 	'San Pedro market, then San Blas on foot',
@@ -231,6 +233,16 @@ const clean = (t) => ({
 		...(s.home ? { home: true } : {}),
 		...(Array.isArray(s.plan) && s.plan.some((x) => x)
 			? { plan: Array.from(s.plan, (x) => String(x ?? '')) }
+			: {}),
+		...(Array.isArray(s.todo) && s.todo.some((x) => String(x?.t ?? '').trim())
+			? {
+					todo: s.todo
+						.filter((x) => String(x?.t ?? '').trim())
+						.map((x) => ({
+							t: String(x.t),
+							...(Number.isInteger(x.d) && x.d >= 0 ? { d: x.d } : {}),
+						})),
+				}
 			: {}),
 		...(Array.isArray(s.hikes) && s.hikes.length
 			? { hikes: s.hikes.map((x) => ({ n: String(x?.n ?? ''), km: Math.max(0, fin(x?.km, 0)) })) }
