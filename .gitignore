@@ -16,3 +16,7 @@ node_modules/
 public/img/
 public/_redirects
 src/generated/
+
+# trip map: downloaded data sources and test output
+trips/data/src/
+trips/test/out/

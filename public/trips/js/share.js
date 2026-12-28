@@ -1,0 +1,132 @@
+// Share links and the plain-text list.
+
+// Sharing. The whole trip travels inside the link, after the #, so it is never sent to any server
+const b64 = (u) => {
+		let s = '';
+		for (const c of u) s += String.fromCharCode(c);
+		return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+	},
+	un64 = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+async function pack(t, notes) {
+	const o = clean(JSON.parse(JSON.stringify(t)));
+	delete o.made;
+	for (const s of o.stops) {
+		if (!notes) delete s.note;
+		else if (!s.note) delete s.note;
+		for (const q of s.trips || []) if (!notes || !q.note) delete q.note;
+		for (const x of [s, ...(s.trips || []), ...(s.via || [])])
+			for (const k of ['pop', 'ele']) if (x[k] === null) delete x[k];
+	}
+	const u = new TextEncoder().encode(JSON.stringify(o));
+	if (!window.CompressionStream) return 'j' + b64(u);
+	return (
+		'z' +
+		b64(
+			new Uint8Array(
+				await new Response(
+					new Blob([u]).stream().pipeThrough(new CompressionStream('deflate-raw')),
+				).arrayBuffer(),
+			),
+		)
+	);
+}
+async function unpack(c) {
+	let u = un64(c.slice(1));
+	if (c[0] === 'z') {
+		const rd = new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader(),
+			P = [];
+		let n = 0;
+		for (;;) {
+			const { done, value } = await rd.read();
+			if (done) break;
+			n += value.length;
+			if (n > 6e5) throw Error('too big');
+			P.push(value);
+		}
+		u = new Uint8Array(await new Blob(P).arrayBuffer());
+	}
+	const o = JSON.parse(new TextDecoder().decode(u));
+	if (!Array.isArray(o?.stops) || !o.stops.length || o.stops.length > 300) throw Error('not a trip');
+	return clean(o);
+}
+const asText = (t) => {
+	const out = [t.name || 'My trip'];
+	for (const d of dayRows(t)) {
+		const s = t.stops[d.i];
+		out.push(
+			'',
+			`${d.date ? `${wd(d.date)}, ${fmt(d.date)}` : 'Day ' + (d.D + 1)}: ${s.n}`,
+			...d.arr.map((k) => `  ${hop(t, k)}`),
+			...d.trips.map((q) => `  Day trip to ${q.n}`),
+			...(s.plan?.[d.o] ? s.plan[d.o].split('\n').map((x) => '  ' + x) : []),
+		);
+	}
+	return out.join('\n');
+};
+const copy = async (x) => {
+	try {
+		await navigator.clipboard.writeText(x);
+		return true;
+	} catch {
+		const a = document.createElement('textarea');
+		a.value = x;
+		$('sdlg').append(a);
+		a.select();
+		const ok = document.execCommand?.('copy');
+		a.remove();
+		return ok;
+	}
+};
+let link = '';
+const relink = async () => {
+	link = '';
+	const c = await pack(trip(), $('snote').checked).catch(() => '');
+	link = c && location.origin + location.pathname + '#t=' + c;
+	$('slen').textContent =
+		link.length > 12000
+			? 'This trip has a lot of text, so the link is very long and some chat apps may cut it off. Leaving notes out helps.'
+			: '';
+};
+$('share').onclick = () => {
+	$('sm').textContent = '';
+	$('snote').checked = false;
+	relink();
+	$('sdlg').showModal();
+};
+$('sx').onclick = () => $('sdlg').close();
+$('snote').onchange = relink;
+$('slink').onclick = async () => {
+	if (!link) return;
+	if (navigator.share && matchMedia('(pointer:coarse)').matches) {
+		try {
+			await navigator.share({ title: trip().name || 'My trip', url: link });
+			return;
+		} catch (e) {
+			if (e?.name === 'AbortError') return;
+		}
+	}
+	$('sm').textContent = (await copy(link))
+		? 'Link copied. Paste it in any chat.'
+		: 'Could not copy the link.';
+};
+$('scopy').onclick = async () => {
+	$('sm').textContent = (await copy(asText(trip())))
+		? 'Copied. Paste it into WhatsApp or an email.'
+		: 'Could not copy the list.';
+};
+const leaveShared = () => {
+	if (location.hash.startsWith('#t=')) history.replaceState(null, '', location.pathname);
+	S.trips.delete('shared');
+};
+$('keepit').onclick = () => {
+	const t = JSON.parse(JSON.stringify(trip())),
+		id = nid();
+	leaveShared();
+	t.made = Date.now();
+	S.trips.set(id, t);
+	S.cur = id;
+	S.undo = [];
+	save(id);
+	all();
+	say('Saved to your trips.');
+};
