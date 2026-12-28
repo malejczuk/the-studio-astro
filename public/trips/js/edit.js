@@ -1,0 +1,163 @@
+// Editing, undo, and saving on this device.
+
+function all() {
+	geom();
+	const L = trip().stops.length;
+	if (S.sel >= L) S.sel = -1;
+	if (S.close >= L) S.close = -1;
+	near1();
+	panel();
+	list();
+	days();
+	card();
+	redraw();
+}
+let mt;
+const say = (m, keep) => {
+	$('msg').textContent = m;
+	clearTimeout(mt);
+	if (!keep) mt = setTimeout(() => ($('msg').textContent = ''), 6000);
+};
+
+// Editing and saving
+function snap() {
+	const j = JSON.stringify(trip());
+	if (S.undo.at(-1)?.j !== j) S.undo.push({ id: S.cur, j });
+	if (S.undo.length > 60) S.undo.shift();
+	$('undo').disabled = false;
+}
+function edit(f) {
+	if (!can()) return;
+	snap();
+	f(trip());
+	all();
+	save();
+}
+$('undo').onclick = () => {
+	let u;
+	do u = S.undo.pop();
+	while (u && u.id === S.cur && u.j === JSON.stringify(trip()));
+	if (u && S.trips.has(u.id)) {
+		S.cur = u.id;
+		S.trips.set(u.id, JSON.parse(u.j));
+		all();
+		save();
+	} else panel();
+};
+const dirty = new Set(),
+	saving = new Set();
+let busy = false,
+	st;
+function save(id = S.cur) {
+	dirty.add(id);
+	clearTimeout(st);
+	st = setTimeout(flush, 700);
+}
+async function flush() {
+	if (busy || !S.backend) return;
+	busy = true;
+	let bad = false;
+	for (const id of [...dirty]) {
+		const t = S.trips.get(id);
+		dirty.delete(id);
+		if (!t) continue;
+		saving.add(id);
+		try {
+			await S.backend.set(id, JSON.parse(JSON.stringify(t)));
+		} catch (e) {
+			dirty.add(id);
+			bad = e?.code || 'error';
+		}
+		saving.delete(id);
+	}
+	busy = false;
+	if (bad === 'invalid_argument') {
+		S.edit = false;
+		dirty.clear();
+		all();
+		say('You can look at this trip but not change it.', true);
+	} else if (bad) {
+		say('Not saved yet. Trying again.', true);
+		clearTimeout(st);
+		st = setTimeout(flush, 5000);
+	} else {
+		if (dirty.size) flush();
+		else say('Saved');
+	}
+}
+const nid = () => 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+function create() {
+	const id = nid();
+	S.trips.set(id, { name: 'My trip', start: '', made: Date.now(), stops: [] });
+	S.cur = id;
+	S.sel = S.day = S.close = -1;
+	S.undo = [];
+	all();
+	return id;
+}
+$('new').onclick = () => {
+	if (shared()) leaveShared();
+	create();
+	save();
+	near1();
+	fit();
+	$('name').select();
+};
+$('mine').onclick = () => {
+	leaveShared();
+	create();
+	fit(0);
+	loadPlaces();
+	openPaste();
+};
+$('pick').onchange = (e) => {
+	if (shared()) leaveShared();
+	S.cur = e.target.value;
+	S.sel = S.day = S.close = -1;
+	all();
+	fit();
+};
+$('name').onfocus = () => snap();
+$('name').oninput = (e) => {
+	trip().name = e.target.value;
+	save();
+	const o = $('pick').selectedOptions[0];
+	if (o) o.textContent = e.target.value || 'Untitled trip';
+};
+$('start').onchange = (e) =>
+	edit((t) => {
+		t.start = e.target.value;
+	});
+let arm = 0;
+$('del').onclick = async () => {
+	const b = $('del');
+	if (!arm) {
+		b.textContent = 'Delete for good?';
+		arm = setTimeout(() => {
+			arm = 0;
+			b.textContent = 'Delete trip';
+		}, 4000);
+		return;
+	}
+	clearTimeout(arm);
+	arm = 0;
+	b.textContent = 'Delete trip';
+	const id = S.cur;
+	dirty.delete(id);
+	while (busy) await sleep(80);
+	try {
+		await S.backend?.del(id);
+	} catch {
+		say('Could not delete it. Try again.');
+		return;
+	}
+	S.trips.delete(id);
+	S.undo = S.undo.filter((u) => u.id !== id);
+	newest();
+	all();
+	fit();
+};
+const newest = () => {
+	S.cur = [...S.trips].filter((x) => x[0] !== 'shared').sort((a, b) => b[1].made - a[1].made)[0]?.[0] ?? null;
+	S.sel = S.day = S.close = -1;
+};

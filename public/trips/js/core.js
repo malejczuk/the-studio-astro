@@ -1,0 +1,317 @@
+// Shared helpers, the example trip, app state, dates and trip totals.
+
+const $ = (i) => document.getElementById(i),
+	esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
+const num = (n) => Math.round(n).toLocaleString('en-US'),
+	pl = (n, w) => num(n) + ' ' + w + (n === 1 ? '' : 's');
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const MODES = {
+	land: 'By land',
+	car: 'By car',
+	moto: 'By motorcycle',
+	foot: 'On foot',
+	air: 'By plane',
+	sea: 'By boat',
+};
+const ICON = {
+	hike: 'M14 6l-3.750 5 2.850 3.800L11.500 16C9.810 13.750 7 10 7 10l-6 8h22z',
+	car: 'M18.920 6.010C18.720 5.420 18.160 5 17.500 5h-11c-.66 0-1.210.42-1.420 1.010L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8zM6.500 16a1.500 1.500 0 1 1 0-3 1.500 1.500 0 0 1 0 3zm11 0a1.500 1.500 0 1 1 0-3 1.500 1.500 0 0 1 0 3zM5 11l1.500-4.500h11L19 11z',
+	moto: 'M19.440 9.030L15.410 5H11v2h3.590l2 2H5c-2.800 0-5 2.200-5 5s2.200 5 5 5c2.460 0 4.450-1.690 4.900-4h1.650l2.770-2.770c-.21.54-.32 1.140-.32 1.770 0 2.800 2.200 5 5 5s5-2.200 5-5c0-2.650-1.970-4.770-4.560-4.970zM7.820 15C7.400 16.150 6.280 17 5 17c-1.630 0-3-1.370-3-3s1.370-3 3-3c1.280 0 2.400.85 2.820 2H5v2zM19 17c-1.660 0-3-1.340-3-3s1.340-3 3-3 3 1.340 3 3-1.340 3-3 3z',
+	foot: 'M13.500 5.500c1.100 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM9.800 8.900L7 23h2.100l1.800-8 2.100 2v6h2v-7.500l-2.100-2 .6-3C14.800 12 16.800 13 19 13v-2c-1.900 0-3.500-1-4.300-2.400l-1-1.600c-.4-.6-1-1-1.700-1-.3 0-.5.1-.8.1L6 8.300V13h2V9.600z',
+	land: 'M4 16V6c0-3 3-3.5 8-3.5S20 3 20 6v10c0 .9-.4 1.6-1 2.200V20a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1v-1H8v1a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-1.800C4.400 17.600 4 16.900 4 16zm3.500 1a1.500 1.500 0 1 0 0-3 1.500 1.500 0 0 0 0 3zm9 0a1.500 1.500 0 1 0 0-3 1.500 1.500 0 0 0 0 3zM6 11h12V6H6z',
+	air: 'M21 16v-2l-8-5V3.500a1.500 1.500 0 0 0-3 0V9l-8 5v2l8-2.500V19l-2 1.500V22l3.500-1 3.500 1v-1.500L13 19v-5.500z',
+	sea: 'M4 15l-1.500-4L6 10V5h4V2h4v3h4v5l3.500 1L20 15c-1 0-2-.6-2.700-1.300C15.800 15 13.700 15 12 13.700 10.300 15 8.200 15 6.700 13.700 6 14.400 5 15 4 15zM8 7v2.400L12 8l4 1.400V7zM2 17c1.700 0 3-.5 4.700-1.600 1.700 1.300 3.600 1.300 5.300 0 1.700 1.300 3.600 1.300 5.300 0C19 16.500 20.300 17 22 17v2c-1.700 0-3.200-.4-4.700-1.200-1.700.9-3.600.9-5.300 0-1.700.9-3.600.9-5.300 0C5.200 18.600 3.700 19 2 19z',
+};
+const icon = (m) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[m]}"/></svg>`;
+const DASH = { land: '', car: '', moto: '', foot: '4 4', air: '7 5', sea: '0.1 6' },
+	WID = { land: 4, car: 4, moto: 4, foot: 4, air: 2.5, sea: 4 },
+	BUTT = { air: 1, foot: 1 };
+const line = (m, v) =>
+	v
+		? `<svg class="ln" viewBox="0 0 4 44" aria-hidden="true"><path d="M2 2V42" stroke="var(--red)" stroke-width="${WID[m]}" stroke-dasharray="${DASH[m]}" stroke-linecap="${BUTT[m] ? 'butt' : 'round'}"/></svg>`
+		: `<svg viewBox="0 0 46 10" aria-hidden="true"><path d="M3 5H43" stroke="var(--red)" stroke-width="${WID[m]}" stroke-dasharray="${DASH[m]}" stroke-linecap="${BUTT[m] ? 'butt' : 'round'}"/></svg>`;
+
+// Example shown only while no trip is saved
+const EX = {
+	name: 'Andes to Atlantic',
+	start: '',
+	stops: [
+		[
+			'Lima',
+			'LMA',
+			'Lima Province',
+			'PE',
+			'Peru',
+			-12.0432,
+			-77.0282,
+			7737002,
+			152,
+			4,
+			'land',
+			'Ceviche for lunch every single day. Walked the Barranco cliffs at sunset.',
+		],
+		[
+			'Cusco',
+			'08',
+			'Cuzco Department',
+			'PE',
+			'Peru',
+			-13.5226,
+			-71.9673,
+			428450,
+			3369,
+			8,
+			'air',
+			'Two slow days to get used to the altitude, then the trek.',
+		],
+		['Puno', '21', 'Puno', 'PE', 'Peru', -15.8422, -70.0199, 128637, 3825, 2, 'land', ''],
+		[
+			'La Paz',
+			'04',
+			'La Paz Department',
+			'BO',
+			'Bolivia',
+			-16.5,
+			-68.15,
+			2004652,
+			3782,
+			6,
+			'land',
+			'The cable cars are public transit with the best view in the city.',
+		],
+		[
+			'Uyuni',
+			'07',
+			'Potosí Department',
+			'BO',
+			'Bolivia',
+			-20.4597,
+			-66.825,
+			10293,
+			3673,
+			1,
+			'land',
+			'Overnight bus, frozen windows. Salt flats at dawn made up for it.',
+		],
+		[
+			'San Pedro de Atacama',
+			'03',
+			'Antofagasta',
+			'CL',
+			'Chile',
+			-22.9111,
+			-68.2011,
+			2000,
+			2444,
+			4,
+			'land',
+			'',
+		],
+		[
+			'Santiago',
+			'12',
+			'Santiago Metropolitan',
+			'CL',
+			'Chile',
+			-33.4569,
+			-70.6483,
+			4837295,
+			556,
+			3,
+			'air',
+			'',
+		],
+		[
+			'Mendoza',
+			'13',
+			'Mendoza',
+			'AR',
+			'Argentina',
+			-32.8908,
+			-68.8272,
+			114893,
+			746,
+			5,
+			'land',
+			'Bikes and vineyards, in that order.',
+		],
+		[
+			'Buenos Aires',
+			'07',
+			'Buenos Aires F.D.',
+			'AR',
+			'Argentina',
+			-34.6131,
+			-58.3772,
+			2891082,
+			31,
+			14,
+			'air',
+			'Meant to stay five days.',
+		],
+		[
+			'Colonia del Sacramento',
+			'04',
+			'Colonia',
+			'UY',
+			'Uruguay',
+			-34.4626,
+			-57.8398,
+			21714,
+			30,
+			1,
+			'sea',
+			'Ferry across the River Plate, then nothing but cobblestones.',
+		],
+		['Montevideo', '10', 'Montevideo', 'UY', 'Uruguay', -34.9033, -56.1882, 1270737, 34, 3, 'land', ''],
+	].map((a) => ({
+		n: a[0],
+		r: a[2],
+		cc: a[3],
+		c: a[4],
+		lat: a[5],
+		lon: a[6],
+		pop: a[7],
+		ele: a[8],
+		days: a[9],
+		mode: a[10],
+		note: a[11],
+	})),
+};
+EX.stops[0].plan = [
+	'Land late, taxi to Barranco, sleep',
+	'Old town and the San Francisco catacombs',
+	'Surf lesson in Miraflores, ceviche after',
+	'Huaca Pucllana at sunset',
+];
+EX.stops[1].plan = [
+	'Coca tea and absolutely nothing else',
+	'San Pedro market, then San Blas on foot',
+	'Sacred Valley: Pisac and Ollantaytambo',
+	'Start of the trek',
+];
+
+const S = {
+	trips: new Map(),
+	cur: null,
+	via: -1,
+	sel: -1,
+	day: -1,
+	close: -1,
+	ck: 0,
+	edit: false,
+	ready: false,
+	backend: null,
+	undo: [],
+};
+const fin = (v, d) => (v !== null && v !== '' && Number.isFinite(+v) ? +v : d);
+const spot = (s) => ({
+	n: String(s?.n ?? ''),
+	r: String(s?.r ?? ''),
+	cc: String(s?.cc ?? ''),
+	c: String(s?.c ?? ''),
+	lat: fin(s?.lat, 0),
+	lon: fin(s?.lon, 0),
+	pop: fin(s?.pop, null),
+	ele: fin(s?.ele, null),
+	note: String(s?.note ?? ''),
+	...(s?.pin ? { pin: true } : {}),
+	...(s?.star ? { star: true } : {}),
+	...(s?.est ? { est: true } : {}),
+});
+const DAY = /^\d{4}-\d\d-\d\d$/;
+const clean = (t) => ({
+	name: String(t?.name ?? ''),
+	start: /^\d{4}-\d\d-\d\d$/.test(t?.start) ? t.start : '',
+	made: fin(t?.made, 0),
+	stops: (Array.isArray(t?.stops) ? t.stops : []).map((s) => ({
+		...spot(s),
+		days: Math.max(0, fin(s.days, 1)),
+		mode: MODES[s.mode] ? s.mode : 'land',
+		...(s.home ? { home: true } : {}),
+		...(Array.isArray(s.plan) && s.plan.some((x) => x)
+			? { plan: Array.from(s.plan, (x) => String(x ?? '')) }
+			: {}),
+		...(Array.isArray(s.hikes) && s.hikes.length
+			? { hikes: s.hikes.map((x) => ({ n: String(x?.n ?? ''), km: Math.max(0, fin(x?.km, 0)) })) }
+			: {}),
+		...(Array.isArray(s.via) && s.via.length
+			? {
+					via: s.via
+						.map((v) => {
+							const { note, ...q } = spot(v);
+							return q;
+						})
+						.filter((v, i, a) => !i || v.n !== a[i - 1].n || v.lat !== a[i - 1].lat),
+				}
+			: {}),
+		...(Array.isArray(s.trips) && s.trips.length
+			? { trips: s.trips.map((d) => ({ ...spot(d), ...(DAY.test(d?.date) ? { date: d.date } : {}) })) }
+			: {}),
+	})),
+});
+const trip = () => S.trips.get(S.cur) || EX,
+	isEx = () => !S.trips.has(S.cur),
+	shared = () => S.cur === 'shared' && S.trips.has('shared'),
+	can = () => S.edit && S.ready && !isEx() && !shared();
+
+// Dates
+const pd = (s) => {
+		const [a, b, c] = s.split('-').map(Number);
+		return new Date(a, b - 1, c);
+	},
+	plus = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const fmt = (d, y) =>
+	d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', ...(y ? { year: 'numeric' } : {}) });
+const iso = (d) =>
+		[d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, '0')).join('-'),
+	gap = (a, b) =>
+		Math.round(
+			(Date.UTC(b.getFullYear(), b.getMonth(), b.getDate()) -
+				Date.UTC(a.getFullYear(), a.getMonth(), a.getDate())) /
+				864e5,
+		);
+const span = (a, b) =>
+	gap(a, b) < 1
+		? fmt(a)
+		: a.getMonth() === b.getMonth()
+			? fmt(a) + '–' + b.getDate()
+			: fmt(a) + ' – ' + fmt(b);
+function dates(t) {
+	if (!t.start) return null;
+	let n = 0;
+	return t.stops.map((s) => {
+		const a = plus(pd(t.start), n);
+		n += s.days;
+		return [a, plus(pd(t.start), n)];
+	});
+}
+
+// A first or last stop can be left out of the totals: home, usually
+const isHome = (t, i) => !!t.stops[i]?.home && (i === 0 || i === t.stops.length - 1),
+	counted = (t, i) => !isHome(t, i) && !isHome(t, i - 1),
+	core = (t) => t.stops.filter((s, i) => !isHome(t, i));
+const lands = (t) => {
+	const m = new Map();
+	for (const s of core(t))
+		if (s.cc) {
+			if (!m.has(s.cc)) m.set(s.cc, { cc: s.cc, c: s.c, nights: 0, stops: [] });
+			const l = m.get(s.cc);
+			l.nights += s.days;
+			l.stops.push(s);
+		}
+	return [...m.values()];
+};
+const byMode = (t) => {
+	const by = Object.fromEntries(Object.keys(MODES).map((m) => [m, 0])),
+		hikes = core(t).flatMap((s) => s.hikes || []);
+	let away = 0;
+	t.stops.forEach((s, i) => {
+		if (i) counted(t, i) ? (by[s.mode] += legMi(t, i)) : (away += legMi(t, i));
+	});
+	return { by, away, hikes: hikes.length, hikeKm: d3.sum(hikes, (x) => x.km) };
+};
+const flags = new Map(),
+	flagSrc = new Map(),
+	flag = (cc) =>
+		flagSrc.has(cc) ? `<img class="fl" src="${flagSrc.get(cc)}" alt="">` : '<i class="fl"></i>';

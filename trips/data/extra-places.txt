@@ -1,0 +1,175 @@
+PE|Huacachina|-14.0875|-75.7633|410|100
+PE|Punta Sal|-3.982|-80.985|10
+BO|Copacabana|-16.166|-69.086|3841
+CO|Minca|11.143|-74.117|650
+CO|Taganga|11.267|-74.190|10
+CO|Palomino|11.246|-73.560|10
+CO|Capurganá|8.635|-77.347|5
+EC|Montañita|-1.828|-80.752|10
+EC|Mindo|-0.049|-78.775|1250
+EC|Vilcabamba|-4.261|-79.222|1560
+EC|Puerto López|-1.556|-80.811|10
+EC|Canoa|-0.463|-80.455|10
+EC|Quilotoa|-0.865|-78.915|3900
+BR|Jericoacoara|-2.796|-40.514|10
+BR|Morro de São Paulo|-13.380|-38.914|20
+BR|Alter do Chão|-2.504|-54.953|20
+BR|Caraíva|-16.808|-39.147|5
+BR|Abraão|-23.140|-44.170|5||Ilha Grande
+BR|Fernando de Noronha|-3.840|-32.411|50
+BR|Lençóis|-12.563|-41.390|400
+AR|Purmamarca|-23.746|-65.500|2320
+CL|Pisco Elqui|-30.123|-70.494|1250|| Valle del Elqui
+CL|Caleta Tortel|-47.796|-73.536|10
+UY|Cabo Polonio|-34.401|-53.783|10
+UY|Punta del Diablo|-34.045|-53.542|10
+MX|Zipolite|15.662|-96.516|10
+GT|Semuc Champey|15.533|-89.960|320
+GT|El Paredón|13.917|-91.070|5
+GT|Tikal|17.222|-89.624|250
+BZ|Hopkins|16.858|-88.282|5
+HN|Utila|16.098|-86.896|5
+HN|Roatán|16.317|-86.537|10||Coxen Hole
+SV|El Tunco|13.493|-89.383|10
+SV|El Zonte|13.495|-89.440|10
+NI|Ometepe|11.540|-85.622|40||Isla de Ometepe
+NI|Little Corn Island|12.292|-82.982|10
+NI|Popoyo|11.460|-86.110|10
+CR|Santa Teresa|9.646|-85.169|10
+CR|Montezuma|9.655|-85.069|10
+CR|Puerto Viejo de Talamanca|9.656|-82.754|5
+CR|Monteverde|10.317|-84.825|1350||Santa Elena
+CR|Tortuguero|10.543|-83.502|5
+CR|Uvita|9.163|-83.737|30
+CR|Drake Bay|8.694|-83.663|10||Bahía Drake
+CR|Manuel Antonio|9.392|-84.137|30
+CR|Nosara|9.978|-85.653|20
+PA|El Valle de Antón|8.600|-80.133|600
+PA|San Blas Islands|9.567|-78.950|2||Guna Yala
+TH|Ko Tao|10.096|99.838|10||Koh Tao
+TH|Ko Phi Phi|7.741|98.772|5||Koh Phi Phi
+TH|Railay|8.012|98.838|10||Railay Beach
+TH|Ko Lipe|6.489|99.304|10||Koh Lipe
+TH|Khao Sok|8.915|98.528|60
+TH|Ko Chang|12.053|102.297|10||Koh Chang
+TH|Haad Rin|9.677|100.068|10||Hat Rin
+TH|Ko Pha Ngan|9.713|99.987|10||Koh Phangan
+TH|Ko Lanta|7.622|99.040|10||Koh Lanta
+LA|Don Det|13.978|105.920|70||4000 Islands
+LA|Nong Khiaw|20.570|102.615|350
+LA|Muang Ngoi|20.704|102.677|360
+LA|Tad Lo|15.545|106.278|200
+LA|Huay Xai|20.277|100.413|360||Houayxay
+VN|Phong Nha|17.610|106.309|15
+VN|Tam Cốc|20.219|105.937|5
+VN|Mũi Né|10.956|108.259|15
+VN|Mai Châu|20.664|105.083|160
+VN|Côn Đảo|8.692|106.609|10
+VN|Đồng Văn|23.278|105.363|1068
+VN|Mèo Vạc|23.164|105.410|989
+KH|Koh Rong|10.704|103.302|10
+KH|Koh Rong Sanloem|10.602|103.306|10
+KH|Kep|10.483|104.317|8
+MM|Bagan|21.172|94.860|60
+MM|Hsipaw|22.620|97.300|430
+MM|Kalaw|20.627|96.563|1310
+MM|Ngapali|18.440|94.300|5
+ID|Bukit Lawang|3.548|98.117|100
+ID|Canggu|-8.648|115.138|10
+ID|Uluwatu|-8.829|115.087|70
+ID|Amed|-8.337|115.660|10
+ID|Nusa Penida|-8.680|115.482|10
+ID|Nusa Lembongan|-8.680|115.450|10
+ID|Tuktuk|2.672|98.860|910||Tuk Tuk
+ID|Moni|-8.750|121.840|650
+ID|Cemoro Lawang|-7.921|112.965|2200||Mount Bromo
+MY|Perhentian Islands|5.917|102.735|5||Pulau Perhentian
+MY|Tioman Island|2.819|104.160|5||Pulau Tioman
+MY|Cherating|4.126|103.391|5
+PH|Siargao|9.786|126.157|10
+PH|Boracay|11.967|121.925|10
+PH|Malapascua|11.333|124.115|5
+IN|Palolem|15.010|74.023|10
+IN|Agonda|15.044|73.988|10
+IN|McLeod Ganj|32.243|76.321|1750
+IN|Kasol|32.010|77.315|1580
+IN|Tosh|32.012|77.449|2400
+IN|Kaza|32.226|78.072|3650||Spiti
+IN|Khajuraho|24.852|79.922|218
+NP|Lukla|27.688|86.731|2860
+NP|Sauraha|27.578|84.494|190||Chitwan
+NP|Bandipur|27.936|84.408|1000
+NP|Manang|28.667|84.022|3540
+NP|Muktinath|28.817|83.872|3760
+NP|Ghandruk|28.375|83.808|2010
+NP|Lumbini|27.484|83.276|150
+NP|Tatopani|28.497|83.655|1190
+LK|Arugam Bay|6.840|81.836|5
+PK|Karimabad|36.326|74.669|2500||Hunza
+PK|Passu|36.485|74.888|2400
+PK|Fairy Meadows|35.386|74.579|3300
+KG|Song Kul|41.836|75.130|3020||Song Kol|Son Kul
+KG|Arslanbob|41.334|72.938|1600
+KG|Tash Rabat|40.823|75.289|3200
+TJ|Langar|37.030|72.650|2900
+GE|Ushguli|42.917|43.016|2100
+GE|Omalo|42.371|45.635|1880
+JO|Wadi Rum|29.576|35.420|960
+JO|Petra|30.329|35.444|900
+JO|Dana|30.675|35.610|1200
+MA|Merzouga|31.099|-4.012|700
+MA|Imlil|31.137|-7.919|1740
+MA|Aït Benhaddou|31.047|-7.130|1300
+TZ|Paje|-6.266|39.535|5
+TZ|Jambiani|-6.316|39.547|5
+TZ|Kendwa|-5.751|39.291|5
+TZ|Matemwe|-5.873|39.353|5
+KE|Diani Beach|-4.322|39.575|10
+MW|Cape Maclear|-14.022|34.843|480
+MZ|Tofo|-23.853|35.546|10
+MZ|Vilankulo|-22.000|35.315|10||Vilanculos
+ZA|Coffee Bay|-31.984|29.148|20
+ZA|Wilderness|-33.993|22.580|10
+ZA|Hogsback|-32.593|26.930|1240
+ZA|Cintsa|-32.832|28.110|10||Chintsa
+NA|Sesriem|-24.487|15.800|820
+NA|Sossusvlei|-24.728|15.340|570
+UG|Lake Bunyonyi|-1.272|29.930|1960
+UG|Sipi Falls|1.337|34.374|1750
+IS|Landmannalaugar|63.991|-19.061|600
+IS|Reykjahlíð|65.643|-16.910|290||Mývatn
+NO|Flåm|60.863|7.114|5
+NO|Geiranger|62.101|7.206|10
+NO|Lofoten|68.154|13.999|10
+CH|Gimmelwald|46.546|7.891|1370
+IT|Manarola|44.107|9.728|50||Cinque Terre
+IT|Corniglia|44.120|9.708|100
+GR|Meteora|39.722|21.631|400
+HR|Plitvice Lakes|44.881|15.616|600
+AL|Theth|42.395|19.774|750
+AL|Valbona|42.451|19.892|932
+ES|O Cebreiro|42.708|-7.043|1300
+ES|Roncesvalles|43.009|-1.319|950
+ES|Finisterre|42.905|-9.263|15
+GB|Glencoe|56.683|-5.102|10
+IE|Doolin|53.016|-9.377|20
+NZ|Milford Sound|-44.672|167.926|5
+NZ|Mount Cook Village|-43.735|170.096|750||Aoraki
+NZ|Franz Josef|-43.388|170.182|130
+NZ|Fox Glacier|-43.464|170.018|150
+NZ|Marahau|-41.002|173.005|5||Abel Tasman
+NZ|National Park Village|-39.174|175.399|825||Tongariro
+NZ|Lake Tekapo|-44.004|170.477|720
+NZ|Glenorchy|-44.850|168.388|320
+AU|Uluru|-25.345|131.036|520||Ayers Rock
+AU|Cape Tribulation|-16.085|145.462|10
+JP|Naoshima|34.460|133.995|10
+JP|Koyasan|34.213|135.586|800||Mount Koya
+JP|Tsumago|35.577|137.595|420
+JP|Magome|35.527|137.568|600
+JP|Yakushima|30.429|130.570|10||Miyanoura
+CN|Tiger Leaping Gorge|27.220|100.140|1900
+CN|Shaxi|26.320|99.852|2100
+CN|Xingping|24.919|110.524|110
+CA|Lake Louise|51.425|-116.178|1540
+CA|Field|51.396|-116.487|1240

@@ -21,7 +21,7 @@ npm run preview   # build, then serve dist/ the way Cloudflare will
 | Home, Photography and Writing indexes | `src/pages/**/*.astro` |
 | Page shell (nav, footer, head) | `src/layouts/BaseLayout.astro` |
 | Styles | `public/css/main.css` |
-| Trip map app (/trips/) | `public/trips/`: a self-contained page, copied to the site as is; cache headers in `public/_headers` |
+| Trip map app (/trips/) | `public/trips/`: a self-contained page, copied to the site as is; cache headers in `public/_headers`; tests and data scripts in `trips/` |
 | Favicon | `src/favicon.jpg` (a square photo); run `npm run favicon` after changing it |
 
 In the booklists, books you haven't read yet have their title wrapped in `<span class="unread">…</span>`, which fades the row. When you finish one, remove the wrapper.
