@@ -21,6 +21,7 @@ npm run preview   # build, then serve dist/ the way Cloudflare will
 | Home, Photography and Writing indexes | `src/pages/**/*.astro` |
 | Page shell (nav, footer, head) | `src/layouts/BaseLayout.astro` |
 | Styles | `public/css/main.css` |
+| Trip map app (/trips/) | `public/trips/`: a self-contained page, copied to the site as is; cache headers in `public/_headers` |
 | Favicon | `src/favicon.jpg` (a square photo); run `npm run favicon` after changing it |
 
 In the booklists, books you haven't read yet have their title wrapped in `<span class="unread">…</span>`, which fades the row. When you finish one, remove the wrapper.
@@ -41,4 +42,4 @@ A new `.md` file in `src/content/writing/` becomes `/writing/<filename>`, and on
 
 ## Deploy
 
-`npm run deploy` builds the site and uploads `dist/` to Cloudflare Workers (static assets only, configured in `wrangler.jsonc`). Or connect this repo in the Cloudflare dashboard (Workers & Pages → Create → Import a repository) with build command `npm run build` and deploy command `npx wrangler deploy`, so every push to `master` deploys.
+`npm run deploy` builds the site and uploads `dist/` to Cloudflare Workers (static assets only, configured in `wrangler.jsonc`). Or connect this repo in the Cloudflare dashboard (Workers & Pages → Create → Import a repository) with build command `npm run build` and deploy command `npx wrangler deploy`, so every push to `main` deploys.

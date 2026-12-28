@@ -1,0 +1,7 @@
+/trips/sat/*
+  Cache-Control: public, max-age=2592000
+/trips/lib/*
+  Cache-Control: public, max-age=2592000
+/trips/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
