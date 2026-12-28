@@ -28,6 +28,7 @@ svg.i{width:20px;height:20px;fill:currentColor;display:block}
 <style>
 #side{overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:14px;border-right:1px solid var(--line)}
 #side>*{flex:none}
+#note{border:2px solid var(--red);border-radius:8px;padding:12px}#note p{margin:0 0 8px}
 body.vd .rt{display:none!important}body:not(.vd) #days{display:none}
 #make{flex-wrap:wrap}#make button{padding:4px 8px;white-space:nowrap;flex:1 1 auto}#eg{flex-wrap:wrap}
 #days{list-style:none;margin:0;padding:0}.day{display:grid;grid-template-columns:62px minmax(0,1fr);gap:10px;padding:12px 0;border-top:1px solid var(--line)}.day:first-child{border:0}
@@ -77,6 +78,7 @@ h1{font-weight:800;font-size:30px;line-height:1.1;margin:4px 0}
 <aside id="side">
  <button id="grab" hidden><i></i></button>
  <div id="eg" hidden><span id="egt"></span><div class="row"><button id="keepit" hidden>Save a copy</button><button id="mine">Make my own</button></div></div>
+ <div id="note" hidden><p>A copy of your route (places, nights, how you travel, and your country) is sent to Kristoff, who runs this site. Notes and day plans stay on your device.</p><div class="row"><button id="noteok">OK</button><button id="noteno">Don’t send</button></div></div>
  <div class="row" id="bar"><select id="pick" aria-label="Choose a trip"></select><button id="new">New trip</button></div>
  <div><input id="name" aria-label="Trip name" maxlength="80" placeholder="Name this trip"><h1 id="h" hidden></h1>
  <label class="row mut" id="sd">Trip starts <input id="start" type="date"></label><div class="mut" id="when"></div></div>
@@ -93,7 +95,8 @@ h1{font-weight:800;font-size:30px;line-height:1.1;margin:4px 0}
  <ol id="stops" class="rt"></ol>
  <div class="row"><button id="del" class="plain">Delete trip</button><span id="msg" class="mut" role="status"></span></div>
  <div class="seg" id="unit" role="group" aria-label="Units"><button value="km">Kilometers, meters</button><button value="mi">Miles, feet</button></div>
- <p class="mut" id="safe" style="margin:0" hidden>Your trips are saved on this device only. On an iPhone, add this page to your Home Screen first and plan from there: Safari can clear a site’s saved data if you don’t visit for a week. A share link with your notes also works as a backup.</p>
+ <p class="mut" id="safe" style="margin:0" hidden>Your trips are saved on this device. On an iPhone, add this page to your Home Screen first and plan from there: Safari can clear a site’s saved data if you don’t visit for a week. A share link with your notes also works as a backup.</p>
+ <p class="mut" style="margin:0"><span id="sending"></span> <button id="sendoff" class="plain"></button></p>
  <p class="mut" style="margin:0">Population, elevation and provinces: GeoNames (CC BY 4.0). Satellite color: NASA Blue Marble. Relief and borders: Natural Earth. Province borders are approximate. Lines show the order of travel, not the exact road.</p>
 </aside>
 <style>
@@ -160,6 +163,7 @@ dialog h2{margin:0 0 6px;font-size:26px;font-weight:800;line-height:1.1}dialog p
 <script src="js/days.js"></script>
 <script src="js/share.js"></script>
 <script src="js/edit.js"></script>
+<script src="js/send.js"></script>
 <script src="js/places.js"></script>
 <script src="js/paste.js"></script>
 <script src="js/replay.js"></script>

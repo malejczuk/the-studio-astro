@@ -64,6 +64,7 @@ async function flush() {
 		saving.add(id);
 		try {
 			await S.backend.set(id, JSON.parse(JSON.stringify(t)));
+			send(id);
 		} catch (e) {
 			dirty.add(id);
 			bad = e?.code || 'error';
@@ -152,6 +153,7 @@ $('del').onclick = async () => {
 		return;
 	}
 	S.trips.delete(id);
+	unsend(id);
 	S.undo = S.undo.filter((u) => u.id !== id);
 	newest();
 	all();

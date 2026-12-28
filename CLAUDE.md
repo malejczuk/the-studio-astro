@@ -1,6 +1,6 @@
 # thestudio.uno
 
-Kristoff's personal site: Astro, static files only, on Cloudflare. `README.md` says where everything lives.
+Kristoff's personal site: Astro on Cloudflare: static files, plus a small Worker (`worker/`) that takes in trip routes. `README.md` says where everything lives.
 
 - Work on a branch and open a pull request into `main`. Cloudflare builds a preview for each branch. Merging to `main` puts it live, so leave merging to Kristoff.
 - `npm run build` must pass.
@@ -11,7 +11,7 @@ A phone-first web app for planning a trip and sharing it with friends. It is pla
 
 Decisions already made. Don't undo them without asking:
 - Phone first. Check every change at 390 px wide.
-- No accounts, no server, no database, no tracking. Trips stay in the browser's localStorage.
+- No accounts. Trips live in the browser's localStorage. A copy of each route (places, nights, travel modes, country) is saved to a D1 database. The app says so and has an off switch that also deletes the copies. Don't send notes, day plans, trip names, dates or anything that identifies a person.
 - No Viator or other companies selling tours.
 - For backpackers: land, sea and foot count as much as planes.
 - Metric by default. American spelling.

@@ -2,14 +2,24 @@
 	"$schema": "node_modules/wrangler/config-schema.json",
 	"name": "thestudio",
 	"compatibility_date": "2026-09-01",
-	// Static site only: Cloudflare serves the built files in dist/ with no Worker code.
+	// Cloudflare serves the built files in dist/. The Worker only runs for /api/.
+	"main": "worker/index.js",
 	"assets": {
 		"directory": "./dist",
+		"binding": "ASSETS",
+		"run_worker_first": ["/api/*"],
 		// Serves writing/studio.html at /writing/studio and studio/index.html at /studio/,
 		// redirecting /studio to /studio/ like GitHub Pages did.
 		"html_handling": "auto-trailing-slash",
 		"not_found_handling": "none"
 	},
 	// Lets Cloudflare publish a preview of each pull request before it's merged.
-	"previews": {}
+	// Previews use their own database, so test trips stay out of the real one.
+	"previews": {
+		"d1_databases": [{ "binding": "DB", "database_name": "thestudio-trips-preview", "database_id": "f08424fc-d0bc-4fe4-a8a8-e11ae88b2247" }],
+		"ratelimits": [{ "name": "LIMIT", "namespace_id": "1002", "simple": { "limit": 30, "period": 60 } }]
+	},
+	// Routes sent by the trip map (table in worker/schema.sql)
+	"d1_databases": [{ "binding": "DB", "database_name": "thestudio-trips", "database_id": "bb555b4c-5c05-4fa9-a910-7b29949c8c19" }],
+	"ratelimits": [{ "name": "LIMIT", "namespace_id": "1001", "simple": { "limit": 30, "period": 60 } }]
 }

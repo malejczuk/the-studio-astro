@@ -156,6 +156,19 @@ try {
 	check('a pasted list becomes stops', (await order()) === 'Cusco > Huacachina', await order());
 	await wait(1200);
 
+	// The test server has no Worker, so answer for it and look at what would be sent
+	const calls = [];
+	await context.route('**/api/trips/*', (r) => {
+		calls.push({ method: r.request().method(), body: r.request().postData() });
+		return r.fulfill({ status: 204 });
+	});
+	await page.locator('#name').fill('private name');
+	check('a route is sent', await until(() => calls.some((c) => c.method === 'PUT')), calls);
+	const bodies = calls.map((c) => c.body).join('');
+	check('only the route is sent', !/private|note|plan|start|name|Tram/.test(bodies), bodies);
+	await press(page, 'sendoff');
+	check('turning it off deletes the copies', await until(() => calls.some((c) => c.method === 'DELETE')), calls);
+
 	await context.setOffline(true);
 	await page.reload();
 	await ready(page);

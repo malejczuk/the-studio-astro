@@ -19,6 +19,7 @@ self.addEventListener('install', (e) => {
 					'js/days.js',
 					'js/share.js',
 					'js/edit.js',
+					'js/send.js',
 					'js/places.js',
 					'js/paste.js',
 					'js/replay.js',
