@@ -152,7 +152,7 @@ async function embedTests(link) {
 	hostPage = host(code);
 	let f = await framed(page);
 	const seen = await controls(f);
-	check('an embed shows only its buttons and the link', seen.join() === 'play,fit,zi,zo,full,first', seen);
+	check('an embed shows only its buttons and the link', seen.join() === 'play,fit,zi,zo,first,full', seen);
 	check('it keeps to the defaults, not the visitor’s settings', (await f.evaluate(() => unit + look)) === 'kmsat');
 	check('the whole route is in the frame', await inFrame(f));
 	const size = await f.evaluate(() => [cw, innerWidth, ch, innerHeight]);
