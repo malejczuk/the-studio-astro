@@ -343,6 +343,14 @@ footer ul {
   object-fit: cover;
 }
 
+.card-placeholder {
+  display: grid;
+  place-content: center;
+  aspect-ratio: 16 / 9;
+  background: #f4f4f4;
+  color: #666;
+}
+
 .card-info {
   padding: 1rem;
 }

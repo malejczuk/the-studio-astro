@@ -111,8 +111,10 @@ async function embedTests(link) {
 	await ready(page);
 	await press(page, 'share');
 	await wait(600);
+	// Drawing the roads can keep the page busy for a while, so wait for the copy rather than a fixed time
+	await page.evaluate(() => navigator.clipboard.writeText('nothing yet'));
 	await press(page, 'slink');
-	await wait(300);
+	await until(() => page.evaluate(async () => (await navigator.clipboard.readText()) !== 'nothing yet'), 5000);
 	const plain = await page.evaluate(() => navigator.clipboard.readText());
 	const packed = await page.evaluate(() => pack(trip(), false));
 	check('the share link has the same form as before', plain === home + '#t=' + packed, plain);
@@ -130,6 +132,52 @@ async function embedTests(link) {
 	await page.evaluate(() => document.getElementById('snote').click());
 	await wait(600);
 	check('unless they are asked for', await notes((await copyCode()).match(/src="([^"]*)"/)[1]));
+
+	// Hiding dates takes them out of the link itself, not only off the screen
+	const open = (url) => page.evaluate((u) => unpack(u.split('#t=')[1]), url);
+	check('dates are shared unless they are hidden', (await open(plain)).start === sample.start);
+	await page.evaluate(() => {
+		trip().stops[1].trips = [{ ...trip().stops[2], trips: undefined, n: 'Sintra', date: '2030-05-02' }];
+		document.getElementById('shide').click();
+	});
+	await wait(600);
+	const hidden = (await copyCode()).match(/src="([^"]*)"/)[1];
+	const bare = await open(hidden);
+	check('hidden dates are not in the embed code', !/2030/.test(JSON.stringify(bare)) && bare.start === '' && bare.stops[1].trips[0].day === 1, bare);
+	await page.screenshot({ path: path.join(out, 'share.png') });
+	check('the share dialog fits the screen', await page.evaluate(() => document.getElementById('sdlg').scrollWidth <= document.getElementById('sdlg').clientWidth));
+	await press(page, 'scopy');
+	await wait(300);
+	const list = await page.evaluate(() => navigator.clipboard.readText());
+	check('nor in the text list, which keeps the day trip on its day', /Day 1: Lisbon\n  Day trip to Sintra/.test(list) && !/May/.test(list), list);
+	await press(page, 'sx');
+	await press(page, 'share');
+	await wait(600);
+	check('hiding dates is remembered', await page.evaluate(() => document.getElementById('shide').checked));
+	const guest = (await phone()).page;
+	await guest.goto(hidden.replace('?embed', ''));
+	await ready(guest);
+	await guest.evaluate(() => document.querySelector('#view [value=days]').click());
+	const days = await guest.textContent('#days');
+	check('a friend sees day numbers and no dates', /Day0/.test(days) && /Day1/.test(days) && days.includes('Sintra') && !/May|2030/.test(await guest.evaluate(() => document.getElementById('side').innerText)), days);
+	await guest.evaluate(() => document.querySelector('#view [value=route]').click());
+	const stays = await guest.evaluate(() => [...document.querySelectorAll('#stops .days b')].map((x) => x.textContent).join());
+	check('stops show days instead of dates', stays === 'Day 0,Days 0–3,Days 3–5,Days 5–9,Days 9–11,Day 11', stays);
+	check('days fit on a phone', (await guest.evaluate(() => document.documentElement.scrollWidth)) === 390);
+	await guest.evaluate(() => setSheet('full'));
+	await wait(600);
+	await guest.screenshot({ path: path.join(out, 'hidden-dates.png') });
+	await guest.goto(hidden);
+	await until(() => guest.evaluate(() => S.ready && !!cw && M.loaded()).catch(() => false));
+	await guest.evaluate(() => select(1));
+	await wait(1500);
+	const stop = await guest.evaluate(() => document.getElementById('card').innerText);
+	check('an embed’s stop card shows days too', stop.includes('Days 0–3') && stop.includes('Day 1, ') && !/May|2030/.test(stop), stop);
+	await guest.screenshot({ path: path.join(out, 'hidden-dates-embed.png') });
+	await guest.context().close();
+	await press(page, 'shide');
+	await page.evaluate(() => delete trip().stops[1].trips);
+	await press(page, 'sx');
 
 	// The visitor has their own trips and settings on the same site
 	await page.evaluate(() => {
@@ -152,7 +200,7 @@ async function embedTests(link) {
 	hostPage = host(code);
 	let f = await framed(page);
 	const seen = await controls(f);
-	check('an embed shows only its buttons and the link', seen.join() === 'play,fit,zi,zo,full', seen);
+	check('an embed shows only its buttons and the link', seen.join() === 'play,fit,zi,zo,first,full', seen);
 	check('it keeps to the defaults, not the visitor’s settings', (await f.evaluate(() => unit + look)) === 'kmsat');
 	check('the whole route is in the frame', await inFrame(f));
 	const size = await f.evaluate(() => [cw, innerWidth, ch, innerHeight]);
@@ -162,8 +210,11 @@ async function embedTests(link) {
 	check('“Open full map” opens the share link in a new tab', full[0] === src.replace('?embed', '') && full[1] === '_blank', full);
 	await page.screenshot({ path: path.join(out, 'embed-phone.png') });
 
-	await f.evaluate(() => select(1));
+	// The sample starts from home, which is not a stop on the trip
+	await f.locator('#first').tap();
 	await wait(2500);
+	const began = await f.evaluate(() => [S.sel, S.close, document.getElementById('first').checkVisibility(), document.activeElement.id]);
+	check('“Go to first stop” opens the first stop and makes way for its card', began.join() === '1,1,false,nx', began);
 	const card = await controls(f);
 	check('a stop card can be read but not changed', card.includes('nx') && !card.some((x) => ['sr', 'rm', 'cnote', 'tab', 'new', 'mine', 'keepit'].includes(x)) && (await f.locator('#card input, #card textarea, #card select').count()) === 0, card);
 	await page.screenshot({ path: path.join(out, 'embed-phone-card.png') });
@@ -183,8 +234,10 @@ async function embedTests(link) {
 	await wait(2500);
 	check('the route plays', await f.evaluate(() => !!show));
 	await page.screenshot({ path: path.join(out, 'embed-phone-play.png') });
+	check('the first-stop button is away while it plays', !(await f.locator('#first').isVisible()));
 	await press(f, 'play');
 	await wait(1200);
+	check('and back with the whole route', await f.locator('#first').isVisible());
 	const touched = await f.evaluate(() => window.touched);
 	check('an embed never reads or writes storage', !touched.length && (await page.evaluate(() => JSON.stringify({ ...localStorage }))) === before, touched);
 
@@ -241,6 +294,74 @@ async function embedTests(link) {
 	await desk.close();
 }
 
+// New stops have no nights until someone sets them, and nothing after a blank stop claims a date
+async function blankTests() {
+	const { page, context } = await phone();
+	await page.goto(home);
+	await ready(page);
+	await press(page, 'mine');
+	await page.fill('#txt', 'Lima, Peru\nCusco, Peru\nPuno, Peru, 2 nights');
+	await press(page, 'dgo');
+	await until(() => page.evaluate(() => !document.getElementById('dlg').open));
+	await page.fill('#q', 'La Paz, Bolivia');
+	await page.locator('#hits li').first().click();
+	const nights = async () => (await saved(page))[0].stops.map((s) => s.days);
+	await until(async () => (await nights()).length === 4);
+	check('new stops start with blank nights', JSON.stringify(await nights()) === '[null,null,2,null]', await nights());
+	check('the nights box is empty on a new stop', (await page.inputValue('#cd')) === '');
+
+	const dated = () => page.evaluate(() => trip().stops.map((_, i) => stay(trip(), i)));
+	await page.evaluate(() => {
+		const x = document.getElementById('start');
+		x.value = '2027-03-10';
+		x.dispatchEvent(new Event('change'));
+	});
+	check('dates stop at the first blank stop', JSON.stringify(await dated()) === '["Mar 10","","",""]', await dated());
+	check('the trip has no end date yet', (await page.textContent('#when')) === 'From Mar 10, 2027', await page.textContent('#when'));
+
+	const open = async (i, id, v) => {
+		await page.evaluate((i) => (select(i), document.querySelector('#tab [value=plan]').click()), i);
+		await page.fill('#' + id, v);
+		await page.evaluate((id) => document.getElementById(id)?.dispatchEvent(new Event('change')), id);
+	};
+	await open(2, 'da', '2027-03-20');
+	check('a date after two blank stops asks for the first', (await page.textContent('#msg')).includes('Lima') && (await page.inputValue('#da')) === '', await page.textContent('#msg'));
+	await open(1, 'da', '2027-03-14');
+	await wait(900);
+	check('an arrival date sets the nights before it only', JSON.stringify(await nights()) === '[4,null,2,null]', await nights());
+
+	await page.evaluate(() => document.querySelector('#view [value=days]').click());
+	const rows = await page.evaluate(() => dayRows(trip()).map((d) => [d.D, trip().stops[d.i].n]));
+	check('every stop is in the day by day list', JSON.stringify(rows) === '[[0,"Lima"],[1,"Lima"],[2,"Lima"],[3,"Lima"],[4,"Lima"],[4,"Cusco"],[null,"Puno"],[null,"Puno"],[null,"Puno"],[null,"La Paz"]]', rows);
+	await page.locator('#days').scrollIntoViewIfNeeded();
+	await page.screenshot({ path: path.join(out, 'blank-days.png'), fullPage: true });
+	check('nothing is wider than the screen with blank nights', (await page.evaluate(() => document.documentElement.scrollWidth)) === 390);
+	await page.evaluate(() => document.querySelector('#view [value=route]').click());
+
+	await open(1, 'cd', '3');
+	await wait(900);
+	check('setting the nights fills in the dates', JSON.stringify(await dated()) === '["Mar 10–14","Mar 14–17","Mar 17–19","Mar 19"]', await dated());
+	await open(1, 'cd', '');
+	await open(0, 'cd', '0');
+	await wait(900);
+	check('nights can be cleared, and 0 stays 0', JSON.stringify(await nights()) === '[0,null,2,null]', await nights());
+	await page.screenshot({ path: path.join(out, 'blank-card.png') });
+
+	const shown = await page.evaluate(() => {
+		const t = undated({ ...trip(), stops: trip().stops.map((s, i) => ({ ...s, days: [4, null, 2, null][i] })) });
+		return t.stops.map((_, i) => stay(t, i));
+	});
+	check('day numbers stop at the first blank stop too', JSON.stringify(shown) === '["Days 0–4","Day 4","",""]', shown);
+
+	const copy = await page.evaluate(async () => (await unpack(await pack(trip()))).stops.map((s) => s.days));
+	check('blank nights survive sharing', JSON.stringify(copy) === '[0,null,2,null]', copy);
+	await page.reload();
+	await ready(page);
+	check('blank nights survive a reload', JSON.stringify(await page.evaluate(() => trip().stops.map((s) => s.days))) === '[0,null,2,null]');
+	await page.evaluate(() => document.getElementById('stops').scrollIntoView());
+	await page.screenshot({ path: path.join(out, 'blank-route.png') });
+	await context.close();
+}
 const ready = async (page) => {
 	await until(() => page.evaluate(() => !document.getElementById('share').hidden));
 	await wait(2500);
@@ -257,12 +378,58 @@ try {
 	await ready(page);
 	const totals = (await page.textContent('#stats')) + (await page.textContent('#lands'));
 	check('home is left out of the totals', totals.includes('11') && !totals.includes('Spain'), totals);
+	await until(() => page.evaluate(() => net && G.legs[1].onRoad));
+	const legs = await page.evaluate(() => G.legs.map((l) => l.onRoad));
+	check('car and bus legs follow roads, planes and boats do not', String(legs) === 'false,true,true,false,false', legs);
+
+	// The road out of Bansko meets the main road at a crossing the source data leaves out
+	const turn = await page.evaluate(() => {
+		const w = road({ lon: 23.4885, lat: 41.8383 }, { lon: 23.1167, lat: 42.2667 });
+		return Math.round(d3.sum(w.slice(1), (p, i) => kmBetween(w[i], p)));
+	});
+	check('a route can turn where two roads cross', turn > 60 && turn < 110, turn);
+	const quiet = await page.evaluate(() => {
+		const at = (n, lon, lat, x) => ({ n, lon, lat, mode: 'car', days: 1, ...x }),
+			t = clean({ stops: [at('Tirana', 19.8189, 41.3275), at('Ksamil', 19.9997, 39.7689, { via: [at('Bend', 19.528, 41.311, { quiet: true })] })] });
+		// Through Durrës: hidden, the route skips the way in to the city and back
+		const d = clean({ stops: [at('Tirana', 19.8189, 41.3275), at('Ksamil', 19.9997, 39.7689, { via: [at('Durrës', 19.4547, 41.3235)] })] }),
+			far = legMi(d, 1);
+		d.stops[1].via[0].quiet = true;
+		return [t.stops[1].via[0].quiet, hop(t, 1), far - legMi(d, 1), ways(d, 1).flat().some((p) => p[0] === 19.4547)];
+	});
+	check('a hidden via point is kept but not named', quiet[0] === true && !quiet[1].includes('Bend'), quiet);
+	check('a hidden via point adds no detour', quiet[2] > 3 && !quiet[3], quiet);
+	// The source leaves Berat's road unconnected at both ends
+	const berat = await page.evaluate(() => {
+		const w = road({ lon: 19.9522, lat: 40.7058 }, { lon: 19.8189, lat: 41.3275 });
+		return w && Math.round(d3.sum(w.slice(1), (p, i) => kmBetween(w[i], p)));
+	});
+	check('a road with loose ends is joined to the rest', berat > 90 && berat < 140, berat);
+	const sea = await page.evaluate(() => road({ lon: -123.12, lat: 49.28 }, { lon: -123.37, lat: 48.43 }));
+	check('no road is drawn to an island without one', sea === null, sea?.length);
 
 	await page.evaluate(() => document.querySelector('#view [value=days]').click());
-	check('one row per date', (await page.locator('#days .day').count()) === 12, await page.locator('#days .day').count());
-	await page.locator('#days textarea').nth(1).fill('Tram 28, día ñ 日本\nLunch');
+	// 11 nights: a travel day has a row in the city you leave and in the one you reach
+	check('every city has its days, arriving to leaving', (await page.locator('#days .day').count()) === 17, await page.locator('#days .day').count());
+	check('text written earlier is still there', (await page.inputValue('#days textarea.plan')) === 'Old free text');
+	// Lisbon is the second stop: one idea by hand, then a pasted list
+	await page.locator('#a1-any').fill('Tram 28, día ñ 日本');
+	await page.locator('#a1-any').press('Enter');
+	await page.locator('#a1-any').fill('- Fado night\n2. Belém tower\n\n');
+	await page.locator('#a1-1').fill('Lunch at the market');
+	await page.locator('#a1-1').press('Enter');
+	await page.locator('#days select[data-k="1"][data-j="1"]').selectOption('2');
 	await wait(1200);
-	check('a day plan is saved', (await saved(page))[0].stops[1].plan?.[1]?.includes('日本'), await saved(page));
+	const todo = async () => (await saved(page))[0].stops[1].todo;
+	check('ideas and day items are saved', JSON.stringify((await todo())?.map((x) => [x.t, x.d ?? null])) === JSON.stringify([['Tram 28, día ñ 日本', null], ['Fado night', 2], ['Belém tower', null], ['Lunch at the market', 1]]), await todo());
+	await page.locator('#days .rmt[data-k="1"][data-j="2"]').click();
+	await wait(300);
+	await press(page, 'undo');
+	await wait(1200);
+	check('a removed item comes back with undo', (await todo()).length === 4, await todo());
+	await page.locator('#days select[data-k="1"][data-j="1"]').selectOption('3');
+	const lisbon = await page.locator('#days [data-c="1"] .day').last().evaluate((x) => [x.innerText.includes('Leaving'), x.querySelector('.td textarea')?.value]);
+	check('plans for the day you leave stay with that city', lisbon[0] && lisbon[1] === 'Fado night', lisbon);
 	check('nothing is wider than the screen', (await page.evaluate(() => document.documentElement.scrollWidth)) === 390);
 	await page.screenshot({ path: path.join(out, 'days.png') });
 
@@ -271,7 +438,7 @@ try {
 	await press(page, 'scopy');
 	await wait(300);
 	const text = await page.evaluate(() => navigator.clipboard.readText());
-	check('the text list has the plan', text.includes('Tram 28') && text.includes('Lisbon to Évora'), text);
+	check('the text list has the plan', text.includes('Tram 28') && text.includes('Any day in Lisbon') && text.includes('• Fado night') && text.includes('Lisbon to Évora'), text);
 	await press(page, 'slink');
 	await wait(300);
 	const link = await page.evaluate(() => navigator.clipboard.readText());
@@ -281,12 +448,12 @@ try {
 	const friend = (await phone()).page;
 	await friend.goto(link);
 	await ready(friend);
-	const seen = await friend.evaluate(() => ({ text: document.body.textContent, edit: document.querySelectorAll('#days textarea').length, plan: document.querySelector('#days p')?.textContent }));
-	check('a friend sees the plan and cannot edit it', seen.plan?.includes('日本') && seen.edit === 0, seen.plan);
+	const seen = await friend.evaluate(() => ({ text: document.body.textContent, edit: document.querySelectorAll('#days textarea').length, plan: document.getElementById('days').textContent }));
+	check('a friend sees the plan and cannot edit it', seen.plan.includes('日本') && seen.plan.includes('Old free text') && seen.edit === 0, seen.plan);
 	check('notes are left out unless asked for', !seen.text.includes('private note'));
 	check('looking saves nothing', (await saved(friend)).length === 0);
 	await press(friend, 'keepit');
-	await wait(1200);
+	await until(async () => (await saved(friend)).length, 5000);
 	check('a friend can save a copy', (await saved(friend)).length === 1 && !(await friend.evaluate(() => location.hash)));
 
 	const broken = (await phone()).page;
@@ -303,16 +470,75 @@ try {
 	await press(page, 'nx');
 	await wait(2000);
 	check('next goes to the next stop', (await page.textContent('#card h2'))?.includes('Évora'));
+	await press(page, 'todo');
+	await wait(1000);
+	check('a card opens the things to do there', await page.locator('#days [data-c="2"]').isVisible());
+	await page.screenshot({ path: path.join(out, 'todo.png') });
+	await page.evaluate(() => document.querySelector('#view [value=route]').click());
 	await press(page, 'fit');
 	await wait(1500);
 
-	const image = page.waitForEvent('download', { timeout: 90000 });
-	await press(page, 'png');
+	const sizes = () => page.evaluate(() => [new Set(G.dots.map((d) => rad(d.days))).size, new Set([...document.querySelectorAll('#stops .dot i')].map((x) => x.style.width)).size]);
+	const scaled = await sizes();
+	check('dots grow with the nights stayed', scaled.every((n) => n > 1), scaled);
+	await press(page, 'sized');
+	const even = await sizes();
+	check('“Scale dots” off makes every dot the same', even.join() === '1,1', even);
+	check('and the choice is kept', (await page.evaluate(() => localStorage['route-map-sized'])) === 'off');
+	await press(page, 'sized');
+
+	// Every tenth of a second of the replay, looking for lines flung far off the screen
+	const stray = await page.evaluate(() => {
+		const f = film(M, 'follow', 0, FP(cw, ch)),
+			draw = ctx.lineTo;
+		let n = 0;
+		ctx.lineTo = (x, y) => {
+			if (Math.abs(x) > 2e4 || Math.abs(y) > 2e4) n++;
+		};
+		for (let x = 0; x < f.dur; x += 0.1) {
+			const q = f.at(x);
+			M.jumpTo(q.cam);
+			paint(ctx, M, cw, ch, 1, { film: q });
+		}
+		ctx.lineTo = draw;
+		return n;
+	});
+	check('the replay draws no stray lines', !stray, stray);
+	await press(page, 'fit');
+	await wait(1500);
+
+	// The first image can take well over a minute on a computer without a graphics card
+	const image = page.waitForEvent('download', { timeout: 240000 });
+	await press(page, 'share');
+	// Pictures and videos write their text on a canvas, so note what is written
+	await page.evaluate(() => {
+		document.getElementById('shide').click();
+		window.drawn = new Set();
+		const f = CanvasRenderingContext2D.prototype.fillText;
+		CanvasRenderingContext2D.prototype.fillText = function (x, ...a) {
+			if (this.canvas !== document.getElementById('over')) window.drawn.add(String(x));
+			return f.call(this, x, ...a);
+		};
+	});
+	const undatedText = () => page.evaluate(() => [...window.drawn].some((x) => x.includes('Sample trip')) && ![...window.drawn].some((x) => /2030/.test(x)));
+	await press(page, 'spng');
 	const png = path.join(out, 'route.png');
 	await (await image).saveAs(png);
 	check('the image is saved', fs.statSync(png).size > 100000, fs.statSync(png).size);
 
+	check('hidden dates are not in the image', await undatedText(), await page.evaluate(() => [...window.drawn]));
+	await page.evaluate(() => window.drawn.clear());
+
+	await press(page, 'sx');
+	// As after a reload: dates were hidden earlier, and the share box has not been opened since
+	await page.evaluate(() => (document.getElementById('shide').checked = false));
 	await press(page, 'video');
+	check('Make a video opens the video maker', await page.evaluate(() => document.getElementById('vdlg').open));
+	check('and keeps hidden dates hidden', await page.evaluate(() => document.getElementById('shide').checked && document.getElementById('vdate').hidden));
+	await press(page, 'vx');
+	await press(page, 'share');
+	await press(page, 'svideo');
+	check('the share box opens the video maker', await page.evaluate(() => !document.getElementById('sdlg').open && document.getElementById('vdlg').open));
 	await page.evaluate(() => {
 		document.querySelector('#vshape [value=square]').click();
 		document.querySelector('#vcam [value=all]').click();
@@ -323,6 +549,7 @@ try {
 	});
 	const done = await until(() => page.evaluate(() => !document.getElementById('vout').hidden), 240000);
 	check('a video is made', done, await page.textContent('#vm'));
+	check('nor in the video', await undatedText(), await page.evaluate(() => [...window.drawn]));
 	if (done) {
 		const film = page.waitForEvent('download');
 		await press(page, 'vsave');
@@ -340,6 +567,7 @@ try {
 	check('a pasted list becomes stops', (await order()) === 'Cusco > Huacachina', await order());
 	await wait(1200);
 
+	await blankTests();
 	await embedTests(link);
 
 	await context.setOffline(true);

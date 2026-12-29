@@ -270,7 +270,7 @@ function at(n, lat, lon) {
 	}
 	const s = b && bd < 60 ? toStop(b) : { r: '', cc: '', c: '' };
 	delete s.est;
-	return { ...s, n, lat: +lat.toFixed(5), lon: +lon.toFixed(5), pop: null, ele: null, days: 2, pin: true };
+	return { ...s, n, lat: +lat.toFixed(5), lon: +lon.toFixed(5), pop: null, ele: null, days: null, pin: true };
 }
 function dropPin(lon, lat) {
 	const n = pin,
@@ -286,7 +286,7 @@ combo(
 	$('q'),
 	$('hits'),
 	() => [trip().stops.at(-1), false],
-	(s) => add({ ...s, days: 2, mode: guess(s) }),
+	(s) => add({ ...s, days: null, mode: guess(s) }),
 	(v) => startPin(v),
 );
 addEventListener('keydown', (e) => {

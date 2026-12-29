@@ -14,6 +14,8 @@
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Overpass,"Segoe UI",system-ui,sans-serif;display:grid;grid-template-columns:minmax(310px,380px) minmax(0,1fr);overflow:hidden}
 button,input,select,textarea{font:inherit;color:inherit}
+/* Safari writes today's date in a date box that has no date yet. Leave it blank until someone taps it */
+input[type=date][value=""]:not(:focus,:focus-within)::-webkit-datetime-edit,input[type=date][value=""]:not(:focus,:focus-within)::-webkit-date-and-time-value{opacity:0}
 button,select{cursor:pointer;min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:4px 14px}
 button:hover{background:var(--soft)}button:disabled{opacity:.4;cursor:default}
 button.go{background:var(--btn);color:var(--btnt);border-color:var(--btn);font-weight:600}button.go:hover{opacity:.88}
@@ -29,11 +31,17 @@ svg.i{width:20px;height:20px;fill:currentColor;display:block}
 #side{overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:14px;border-right:1px solid var(--line)}
 #side>*{flex:none}
 body.vd .rt{display:none!important}body:not(.vd) #days{display:none}
-#make{flex-wrap:wrap}#make button{padding:4px 8px;white-space:nowrap;flex:1 1 auto}#eg{flex-wrap:wrap}
+#eg{flex-wrap:wrap}
 #days{list-style:none;margin:0;padding:0}.day{display:grid;grid-template-columns:62px minmax(0,1fr);gap:10px;padding:12px 0;border-top:1px solid var(--line)}.day:first-child{border:0}
-.dn b{display:block;font-weight:800;font-size:17px;line-height:1.2}.dn span{font-size:14px;color:var(--mut)}.day.today .dn b{color:var(--red)}
-.db{display:grid;gap:6px;align-content:start}.db .nm{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:0;min-height:28px;width:100%}.db p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
-.db textarea{width:100%;resize:none;overflow:hidden;line-height:1.4;font-size:16px}.tr{display:grid;grid-template-columns:20px 1fr;gap:8px;font-size:15px;color:var(--mut);align-items:center}.tr svg.i{color:var(--red)}.dd{width:12px;height:12px;border-radius:50%;background:var(--ink);justify-self:center}
+.city{scroll-margin-top:40px;padding:14px 0 4px;border-top:2px solid var(--ink)}.city>.nm{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:0 8px;width:100%;padding:0}.city>.nm b{font-size:20px;font-weight:800}
+#days ol,#days ul{list-style:none;margin:0;padding:0}#days ul{display:grid;gap:6px}.any{display:grid;gap:6px;background:var(--soft);border-radius:8px;padding:8px;margin-top:6px}
+.td{display:flex;gap:4px;align-items:start}.td>div{flex:1}.db .td p,.any .td p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.td:not(.ed)::before{content:"•"}
+.when{position:relative;display:grid;place-items:center;min-width:52px;min-height:44px;padding:0 4px;font-size:14px;font-weight:600;cursor:pointer}.when select{position:absolute;inset:0;width:100%;opacity:0;font-size:16px}.when:focus-within{outline:3px solid var(--red)}
+.rmt{flex:none;width:32px;padding:0;border:0;background:none;font-size:20px;color:var(--mut)}
+.addt{display:flex;gap:4px;align-items:start}.addt textarea{flex:1}.addt button{flex:none;width:44px;padding:0;font-size:22px}
+.dn b{display:block;font-weight:800;font-size:17px;line-height:1.2}.dn span{display:block;font-size:14px;color:var(--mut)}.day.today .dn b{color:var(--red)}
+.db{display:grid;gap:6px;align-content:start}.db p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+#days textarea{display:block;width:100%;resize:none;overflow:hidden;line-height:1.4;font-size:16px;padding:9px 10px}.tr{display:grid;grid-template-columns:20px 1fr;gap:8px;font-size:15px;color:var(--mut);align-items:center}.tr svg.i{color:var(--red)}.dd{width:12px;height:12px;border-radius:50%;background:var(--ink);justify-self:center}
 #grab{display:none}
 @media(min-width:641px){body.wide{grid-template-columns:0 minmax(0,1fr)}body.wide #side{visibility:hidden;padding:0;border:0}}
 @media(max-width:640px){#side{position:fixed;z-index:4;left:0;right:0;bottom:0;height:var(--sh,46%);border-radius:16px 16px 0 0;background:var(--bg);box-shadow:0 -6px 24px #0004;transition:height .28s cubic-bezier(.2,.8,.3,1);padding:0 16px 16px;overscroll-behavior:contain}
@@ -69,19 +77,19 @@ h1{font-weight:800;font-size:30px;line-height:1.1;margin:4px 0}
 .leg svg.ln{width:4px;height:100%;min-height:46px}.leg.fut svg.ln{filter:grayscale(1);opacity:.6}
 .lg{display:flex;flex-wrap:wrap;gap:0 8px;align-items:center;min-height:46px;position:relative}
 .md{display:inline-flex;align-items:center;gap:4px}.md svg.i{color:var(--ink)}.md select{border:0;background:none;padding:4px 2px;font-size:15px;color:var(--ink);field-sizing:content}
-.via{display:inline-flex;align-items:center;color:var(--ink)}.leg button{min-height:40px;padding:0 8px;border:0;background:none;color:var(--ink)}.via button{font-size:18px;color:var(--mut)!important}.addv{font-size:15px;font-weight:600}
+.via{display:inline-flex;align-items:center;color:var(--ink)}.leg button{min-height:40px;padding:0 8px;border:0;background:none;color:var(--ink)}.via button{font-size:18px;color:var(--mut)!important}.via .vh{font-size:14px;text-decoration:underline}.addv{font-size:15px;font-weight:600}
 .vq{flex-basis:100%;position:relative;padding-bottom:8px}.vq input{width:100%;font-size:16px;color:var(--ink)}.vq .hits{color:var(--ink);font-size:16px}
-#make{display:flex;gap:8px}#make button{flex:1}
+#make{display:flex;gap:8px}#make button{flex:1 1 0;white-space:nowrap}
 .seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--bg)}.seg button{border:0;border-radius:0;flex:1 0 auto;white-space:nowrap;padding:4px 11px}.seg button[aria-pressed=true]{background:var(--btn);color:var(--btnt);font-weight:600}
 </style>
 <aside id="side">
  <button id="grab" hidden><i></i></button>
- <div id="eg" hidden><span id="egt"></span><div class="row"><button id="keepit" hidden>Save a copy</button><button id="mine">Make my own</button></div></div>
+ <div id="eg" hidden><span id="egt"></span><div class="row"><button id="keepit" hidden>Edit trip</button><button id="mine">Make my own</button></div></div>
  <div class="row" id="bar"><select id="pick" aria-label="Choose a trip"></select><button id="new">New trip</button></div>
  <div><input id="name" aria-label="Trip name" maxlength="80" placeholder="Name this trip"><h1 id="h" hidden></h1>
- <label class="row mut" id="sd">Trip starts <input id="start" type="date"></label><div class="mut" id="when"></div></div>
- <div id="make"><button id="video" class="go" hidden>Make a video</button><button id="png" hidden>Save image</button><button id="share" hidden>Share</button></div>
- <div class="seg" id="view" role="group" aria-label="View"><button value="route">Route</button><button value="days">Day by day</button></div>
+ <label class="row mut" id="sd">Trip starts <input id="start" type="date" value=""></label><div class="mut" id="when"></div></div>
+ <div id="make"><button id="share" class="go" hidden>Share</button><button id="video" hidden>Make a video</button></div>
+ <div class="seg" id="view" role="group" aria-label="View"><button value="route">Route</button><button value="days">Itinerary</button></div>
  <ol id="days"></ol>
  <dl id="stats" class="rt"></dl>
  <ul id="lands" class="rt"></ul>
@@ -94,12 +102,12 @@ h1{font-weight:800;font-size:30px;line-height:1.1;margin:4px 0}
  <div class="row"><button id="del" class="plain">Delete trip</button><span id="msg" class="mut" role="status"></span></div>
  <div class="seg" id="unit" role="group" aria-label="Units"><button value="km">Kilometers, meters</button><button value="mi">Miles, feet</button></div>
  <p class="mut" id="safe" style="margin:0" hidden>Your trips are saved on this device only. On an iPhone, add this page to your Home Screen first and plan from there: Safari can clear a site’s saved data if you don’t visit for a week. A share link with your notes also works as a backup.</p>
- <p class="mut" style="margin:0">Population, elevation and provinces: GeoNames (CC BY 4.0). Satellite color: NASA Blue Marble. Relief and borders: Natural Earth. Province borders are approximate. Lines show the order of travel, not the exact road.</p>
+ <p class="mut" style="margin:0">Population, elevation and provinces: GeoNames (CC BY 4.0). Satellite color: NASA Blue Marble. Relief and borders: Natural Earth. Province borders are approximate. Land, car and motorcycle legs follow main roads (Natural Earth), roughly. Other lines show the order of travel.</p>
 </aside>
 <style>
 #map{position:relative;background:radial-gradient(circle at 50% 45%,#13233a,#05080d 75%);overflow:hidden}
 #gl{position:absolute;inset:0}#c{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#map.pin canvas{cursor:crosshair!important}
-#pvs[aria-pressed=true]{background:var(--btn);color:var(--btnt)}#tools button{padding:4px 11px}#tools .seg{pointer-events:auto}#tools .seg button{min-height:42px}#map.film #tools>*:not(#play):not(#cam){display:none}
+#pvs[aria-pressed=true],#sized[aria-pressed=true]{background:var(--btn);color:var(--btnt)}#tools button{padding:4px 11px}#tools .seg{pointer-events:auto}#tools .seg button{min-height:42px}#map.film #tools>*:not(#play):not(#cam){display:none}
 @media(max-width:640px){#tools .z{display:none}#tools button{padding:4px 10px;font-size:15px}#map.near #tools>*:not(#fit){display:none}}
 #load{color:#fff}
 #tools{position:absolute;right:12px;top:12px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;left:12px;pointer-events:none}#tools button{pointer-events:auto;font-weight:600}
@@ -122,35 +130,42 @@ h1{font-weight:800;font-size:30px;line-height:1.1;margin:4px 0}
 dialog{border:0;border-radius:10px;padding:22px;width:min(520px,calc(100vw - 32px));background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0006}dialog::backdrop{background:#0d1c24aa}
 .len{display:grid;grid-template-columns:1fr 74px auto;gap:10px;align-items:center}.len input[type=range]{padding:0;border:0;accent-color:var(--red);width:100%}.len input[type=number]{padding:6px 8px}
 .opt{display:grid;grid-template-columns:80px 1fr;align-items:center;margin-bottom:10px}progress{width:100%;height:12px;accent-color:var(--red)}#vid{display:block;max-width:100%;max-height:60vh;margin:0 auto 14px;border-radius:8px;background:#000}#vdlg p{margin:10px 0}
+#sout{margin:12px 0}@media(max-width:640px){#sout{gap:6px;flex-wrap:nowrap}#sout button{flex:1 1 auto;padding:4px 6px;font-size:15px;white-space:nowrap}}
 dialog h2{margin:0 0 6px;font-size:26px;font-weight:800;line-height:1.1}dialog p{margin:0 0 12px}dialog textarea{width:100%;height:230px;line-height:1.5}
 @media(max-width:640px){#card{left:8px!important;right:8px;bottom:42px;top:auto!important;width:auto;max-width:none;max-height:58%;padding:14px;gap:10px}#hint{bottom:calc(var(--sh,0px) + 14px)}#load{bottom:calc(var(--sh,0px) + 14px)}}
 /* Embed mode: the map, the stop card and a few buttons */
 body.embed{display:block}.embed #map{position:fixed;inset:0}
-.embed #side,.embed #wide,.embed #cam,.embed #look,.embed #pvs,.embed dialog{display:none!important}
+.embed #side,.embed #wide,.embed #cam,.embed #look,.embed #pvs,.embed #sized,.embed dialog{display:none!important}
 .embed #tools{gap:6px}.embed #tools button{padding:4px 10px;font-size:15px}.embed #tools .z{padding:0;font-size:22px}
 .embed #tools>#play:not([hidden]),.embed #tools>#fit,.embed #tools>.z{display:block!important}
 .embed #map.film #tools>:not(#play),.embed #map.film #full{display:none!important}
 #full{position:absolute;left:8px;bottom:8px;min-height:36px;display:flex;align-items:center;padding:0 12px;border-radius:6px;background:var(--bg);color:var(--ink);font-size:14px;font-weight:600}
-.embed #load{left:auto;right:12px}
+.embed #load{left:auto;right:12px;bottom:62px}
+/* An invitation to start, until a stop card is open or the route is playing */
+#first{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:var(--btn);color:var(--btnt);border:2px solid #fff;padding:4px 18px;font-weight:700;white-space:nowrap;box-shadow:0 4px 18px #0007}#first:hover{background:var(--btn);opacity:.92}
+.film #first,#card:not([hidden])~#first{display:none}
+@media(max-width:640px){#first{left:auto;right:8px;bottom:8px;transform:none;padding:4px 14px}}
 #bad{position:absolute;inset:0;margin:0;display:grid;place-content:center;padding:24px;text-align:center;background:var(--bg);color:var(--ink);font-weight:600}
 @media(max-width:640px){.embed #card{bottom:52px}}
-@media(max-width:360px){.embed #tools{left:6px;right:6px}.embed #tools button{padding:4px 8px;font-size:14px}.embed #tools .z{width:40px;padding:0;font-size:22px}}
+@media(max-width:360px){#first{padding:4px 9px;font-size:14px}.embed #tools{left:6px;right:6px}.embed #tools button{padding:4px 8px;font-size:14px}.embed #tools .z{width:40px;padding:0;font-size:22px}}
 </style>
 <main id="map"><div id="gl"></div><canvas id="c" aria-hidden="true"></canvas>
- <div id="tools"><button id="wide">Hide list</button><button id="play" class="go">Play route</button><div class="seg" id="cam" role="group" aria-label="Replay camera"><button value="follow">Follow</button><button value="all">Stay wide</button></div><div class="seg" id="look" role="group" aria-label="Map style"><button value="sat">Satellite</button><button value="map">Map</button></div><button id="pvs" aria-pressed="true">Provinces</button><button id="fit">Whole route</button><button class="z" id="zi" aria-label="Zoom in">+</button><button class="z" id="zo" aria-label="Zoom out">−</button></div>
- <div id="load">Drawing the map…</div><div id="hint" hidden></div><section id="card" aria-label="Stop details" hidden></section>
+ <div id="tools"><button id="wide">Hide list</button><button id="play" class="go">Play route</button><div class="seg" id="cam" role="group" aria-label="Replay camera"><button value="follow">Follow</button><button value="all">Stay wide</button></div><button id="sized" aria-pressed="true" title="Scale dots by nights stayed">Scale dots</button><div class="seg" id="look" role="group" aria-label="Map style"><button value="sat">Satellite</button><button value="map">Map</button></div><button id="pvs" aria-pressed="true">Provinces</button><button id="fit">Whole route</button><button class="z" id="zi" aria-label="Zoom in">+</button><button class="z" id="zo" aria-label="Zoom out">−</button></div>
+ <div id="load">Drawing the map…</div><div id="hint" hidden></div><section id="card" aria-label="Stop details" hidden></section><button id="first" hidden>Go to first stop ›</button>
  <a id="full" target="_blank" rel="noopener" hidden>Open full map</a><p id="bad" role="alert" hidden>This map link is missing or incomplete, so there is no route to show.</p></main>
-<dialog id="dlg" aria-labelledby="dt"><h2 id="dt">Paste your route</h2><p class="mut">One city per line, in order. Add days, and “by plane” or “by boat” for how you got there. “On foot”, “by car” and “by motorcycle” work too, and so does “via Shkodër”. Lines with dates work too, like “Berat: Aug 9-11, booked”. Start a line with + for a day trip from the city above it.</p>
+<dialog id="dlg" aria-labelledby="dt"><h2 id="dt">Paste your route</h2><p class="mut">One city per line, in order. Add days if you know them, and “by plane” or “by boat” for how you got there. “On foot”, “by car” and “by motorcycle” work too, and so does “via Shkodër”. Lines with dates work too, like “Berat: Aug 9-11, booked”. Start a line with + for a day trip from the city above it.</p>
 <textarea id="txt" aria-label="Cities" placeholder="Lima, Peru, 4 days&#10;Cusco, 6 days, by plane&#10;Puno, 2 days&#10;La Paz, 1 week"></textarea><p id="dm" role="status" style="margin-top:10px"></p>
 <div class="row" style="justify-content:flex-end"><button id="dx">Cancel</button><button class="go" id="dgo">Add to map</button></div></dialog>
 <dialog id="sdlg" aria-labelledby="st"><h2 id="st">Share this trip</h2>
 <div id="ssite"><p>Anyone with the link can see the route and the day-by-day plan. They don’t need an account, and they can’t change your copy.</p>
 <label class="ck"><input type="checkbox" id="snote"><span>Include my notes on each place</span></label>
-<div class="row" style="margin:12px 0"><button id="slink" class="go">Share link</button><button id="sembed">Copy embed code</button></div><p class="mut" id="slen"></p></div>
+<label class="ck" id="shidel" style="margin-top:12px"><input type="checkbox" id="shide"><span>Hide my dates<br><span class="mut">Shows Day 0, Day 1 and so on. Dates you typed in the trip name, plans or notes still show.</span></span></label>
+<div class="row" id="sout"><button id="slink" class="go">Share link</button><button id="svideo">Make a video</button><button id="spng">Save an image</button></div><p class="mut" id="slen"></p></div>
 <p>Or send the plan as plain text, with what’s happening each day.</p><div class="row"><button id="scopy">Copy day-by-day list</button></div>
+<p style="margin-top:12px">Or put the map on your own website.</p><div class="row"><button id="sembed">Copy embed code</button></div>
 <p id="sm" role="status" style="min-height:22px;margin-top:12px"></p><div class="row" style="justify-content:flex-end"><button id="sx">Close</button></div></dialog>
 <dialog id="vdlg" aria-labelledby="vt"><h2 id="vt">Make a video</h2>
-<div id="vset"><p class="mut">Your route, with the day, the date and the distance counting up.</p>
+<div id="vset"><p class="mut">Your route, with the day<span id="vdate">, the date</span> and the distance counting up.</p>
 <div class="opt"><span>Shape</span><div class="seg" id="vshape" role="group" aria-label="Shape"><button value="tall">Tall</button><button value="square">Square</button><button value="wide">Wide</button></div></div>
 <div class="opt"><span>Camera</span><div class="seg" id="vcam" role="group" aria-label="Camera"><button value="follow">Follow</button><button value="all">Stay wide</button></div></div>
 <div class="opt"><label for="vsec">Length</label><div class="len"><input type="range" id="vsec" min="4" max="60" step="1"><input type="number" id="vsn" min="4" max="300" aria-label="Seconds"><span>seconds</span></div></div>
@@ -164,6 +179,7 @@ body.embed{display:block}.embed #map{position:fixed;inset:0}
 <script src="lib/mp4-muxer.js"></script>
 <script src="js/core.js"></script>
 <script src="js/geometry.js"></script>
+<script src="js/roads.js"></script>
 <script src="js/map.js"></script>
 <script src="js/draw.js"></script>
 <script src="js/camera.js"></script>

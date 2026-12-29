@@ -177,7 +177,8 @@ const pref = (k, d) => {
 			localStorage.setItem('route-map-' + k, v);
 		} catch {}
 	};
-let look = pref('look', 'sat');
+let look = pref('look', 'sat'),
+	sized = pref('sized', 'on') === 'on';
 const pal = () => (look === 'sat' ? V : dark() ? D : L);
 const none = { type: 'FeatureCollection', features: [] };
 function style() {
@@ -329,7 +330,7 @@ function applyProv(m, reach) {
 							t.stops
 								.filter(
 									(s, i) =>
-										(s.days > 0 || !timed(t)) &&
+										(s.days !== 0 || !timed(t)) &&
 										!isHome(t, i) &&
 										(reach !== undefined ? i <= reach : !ds || ds[i][0] <= now),
 								)
