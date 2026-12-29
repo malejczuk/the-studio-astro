@@ -78,9 +78,8 @@ const local = {
 function begin() {
 	S.ready = true;
 	if (!S.trips.has(S.cur)) newest();
-	const f = !isEx();
 	all();
-	if (f && cw) fit(0);
+	if (cw) fit(0);
 	if (can()) setTimeout(() => loadPlaces().catch(() => {}), 1200);
 }
 
