@@ -55,7 +55,7 @@ const asText = (t) => {
 		const s = t.stops[d.i];
 		out.push(
 			'',
-			`${d.date ? `${wd(d.date)}, ${fmt(d.date)}` : 'Day ' + d.D}: ${s.n}`,
+			`${d.date ? `${wd(d.date)}, ${fmt(d.date)}: ` : d.D === null ? '' : `Day ${d.D}: `}${s.n}`,
 			...(d.arr ? [`  ${hop(t, d.i)}`] : []),
 			...d.trips.map((q) => `  Day trip to ${q.n}`),
 			...(s.plan?.[d.o] ? s.plan[d.o].split('\n').map((x) => '  ' + x) : []),

@@ -55,7 +55,7 @@ async function picture() {
 		const one = S.close >= 0,
 			t = trip(),
 			mi = d3.sum(t.stops, (s, i) => (i && counted(t, i) ? legMi(t, i) : 0)),
-			tot = d3.sum(core(t), (s) => s.days);
+			tot = known(t, t.stops.length - 1) ? d3.sum(core(t), (s) => s.days) : 0;
 		await st.draw(
 			one
 				? whole(st.m, { top: 90, right: 200, bottom: 90, left: 200 }, closePts(), 10)

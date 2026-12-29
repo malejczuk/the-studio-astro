@@ -22,6 +22,7 @@ How it fits together:
 - The map can draw as soon as it exists, so its listeners are attached in `connectMap()`, which `start.js` calls.
 - `S` holds the app's state and `trip()` returns the open trip. Change a trip with `edit(t => …)`, which handles undo, redraw and saving.
 - Every loaded trip passes through `clean()` and `spot()` in `core.js`. A new field must be added there or it is silently dropped.
+- A stop's `days` (nights) is `null` until someone sets it, and new stops start that way. `0` means passing through. Dates and day numbers after a blank stop are unknown: check `known()` in `core.js` before showing one.
 - Don't redraw a form while someone is typing in it.
 - A `via` point with `quiet: true` ("Hide on map") only bends the route: no dot, no name, and no detour in to the place and back.
 - Share links hold the whole trip after `#t=`. Links already sent must keep working, so only add optional fields.

@@ -90,7 +90,8 @@ const clean = (t) => ({
 	made: fin(t?.made, 0),
 	stops: (Array.isArray(t?.stops) ? t.stops : []).map((s) => ({
 		...spot(s),
-		days: Math.max(0, fin(s.days, 1)),
+		// null: nights not set yet. 0: passing through. Missing: 1, as in old links
+		days: s.days === null ? null : Math.max(0, fin(s.days, 1)),
 		mode: MODES[s.mode] ? s.mode : 'land',
 		...(s.home ? { home: true } : {}),
 		...(Array.isArray(s.plan) && s.plan.some((x) => x)
@@ -162,10 +163,10 @@ function undated(t) {
 	o.start = '';
 	o.stops.forEach((s, i) => {
 		for (const q of s.trips || []) {
-			const n = ds && q.date ? gap(ds[i][0], pd(q.date)) : -1;
+			const n = ds && known(t, i) && q.date ? gap(ds[i][0], pd(q.date)) : -1;
 			if (q.date) delete q.day;
 			delete q.date;
-			if (n >= 0 && n <= s.days) q.day = n;
+			if (n >= 0 && (blank(t, i) || n <= s.days)) q.day = n;
 		}
 	});
 	return o;
@@ -180,8 +181,10 @@ function dates(t) {
 	});
 }
 // When you are at a stop: its dates, or "Days 5–10" in a trip without dates. The day you set off is day 0, so a
-// day's number is the nights slept so far, and day 10 is the day you leave. Empty when the trip has no nights to count
+// day's number is the nights slept so far, and day 10 is the day you leave. Empty when the trip has no nights to count,
+// or when an earlier stop's nights aren't set
 function stay(t, i) {
+	if (!known(t, i)) return '';
 	const ds = dates(t);
 	if (ds) return span(...ds[i]);
 	if (!d3.sum(t.stops, (s) => s.days)) return '';
@@ -192,12 +195,18 @@ function stay(t, i) {
 const dayNo = (t, i) => d3.sum(t.stops.slice(0, i), (s) => s.days),
 	// A day trip's date, or its day number once dates are hidden
 	tripDay = (t, i, q, y) =>
-		q.date ? fmt(pd(q.date), y) : q.day === undefined ? '' : 'Day ' + (dayNo(t, i) + q.day);
+		q.date ? fmt(pd(q.date), y) : q.day === undefined || !known(t, i) ? '' : 'Day ' + (dayNo(t, i) + q.day);
 
 // A first or last stop can be left out of the totals: home, usually
 const isHome = (t, i) => !!t.stops[i]?.home && (i === 0 || i === t.stops.length - 1),
 	counted = (t, i) => !isHome(t, i) && !isHome(t, i - 1),
 	core = (t) => t.stops.filter((s, i) => !isHome(t, i));
+// With no nights on any stop, the length of the stays is unknown: nights and days are left out, not shown as 0
+const timed = (t) => t.stops.some((s) => s.days > 0);
+// A stop whose nights aren't set yet. Every date and day number after it is unknown, so known(t, i) asks
+// whether the arrival at stop i can be worked out
+const blank = (t, i) => t.stops[i].days === null && !isHome(t, i),
+	known = (t, i) => !t.stops.slice(0, i).some((s, k) => blank(t, k));
 const lands = (t) => {
 	const m = new Map();
 	for (const s of core(t))
