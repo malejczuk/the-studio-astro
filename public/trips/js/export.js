@@ -148,7 +148,9 @@ const vstate = (s) => {
 	$('vagain').hidden = s !== 'done';
 	$('vx').textContent = s === 'run' ? 'Stop' : 'Close';
 };
-$('svideo').onclick = () => {
+$('video').onclick = $('svideo').onclick = () => {
+	// The share box may not have been opened yet, and dates hidden there stay hidden here
+	$('shide').checked = pref('hidedates', 'off') === 'on';
 	$('vdate').hidden = !trip().start || $('shide').checked;
 	$('sdlg').close();
 	if (G.legs.length < 1) {

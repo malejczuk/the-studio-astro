@@ -461,6 +461,14 @@ try {
 	check('hidden dates are not in the image', await undatedText(), await page.evaluate(() => [...window.drawn]));
 	await page.evaluate(() => window.drawn.clear());
 
+	await press(page, 'sx');
+	// As after a reload: dates were hidden earlier, and the share box has not been opened since
+	await page.evaluate(() => (document.getElementById('shide').checked = false));
+	await press(page, 'video');
+	check('Make a video opens the video maker', await page.evaluate(() => document.getElementById('vdlg').open));
+	check('and keeps hidden dates hidden', await page.evaluate(() => document.getElementById('shide').checked && document.getElementById('vdate').hidden));
+	await press(page, 'vx');
+	await press(page, 'share');
 	await press(page, 'svideo');
 	check('the share box opens the video maker', await page.evaluate(() => !document.getElementById('sdlg').open && document.getElementById('vdlg').open));
 	await page.evaluate(() => {
