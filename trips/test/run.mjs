@@ -127,6 +127,15 @@ async function embedTests(link) {
 	const src = code.match(/src="([^"]*)"/)?.[1] || '';
 	check('the embed code is the share link with ?embed', src === plain.replace('#t=', '?embed#t='), src);
 	check('the frame has a title, loads lazily and is full width', /title="Route map: Sample trip"/.test(code) && /loading="lazy"/.test(code) && /width:100%/.test(code), code);
+	await page.evaluate(() => ['pvs', 'sized'].forEach((id) => document.getElementById(id).click()));
+	const bareLook = (await copyCode()).match(/src="([^"]*)"/)[1].replace(/&#38;|&amp;/g, '&');
+	await page.evaluate(() => ['pvs', 'sized'].forEach((id) => document.getElementById(id).click()));
+	check('the embed code keeps Provinces and Scale dots as set', bareLook === src.replace('?embed', '?embed&prov=off&sized=off'), bareLook);
+	const plainMap = (await phone()).page;
+	await plainMap.goto(bareLook);
+	await until(() => plainMap.evaluate(() => S.ready && !!cw).catch(() => false));
+	check('and the embed opens that way', (await plainMap.evaluate(() => [showProv, sized].join())) === 'false,false');
+	await plainMap.context().close();
 	const notes = (url) => page.evaluate(async (u) => JSON.stringify(await unpack(u.split('#t=')[1])).includes('private note'), url);
 	check('the embed code leaves notes out', !(await notes(src)));
 	await page.evaluate(() => document.getElementById('snote').click());

@@ -164,7 +164,8 @@ const dark = () => {
 	return t ? t === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches;
 };
 const pref = (k, d) => {
-		if (EMBED) return d;
+		// An embed takes its look from its own address, never from the visitor's settings
+		if (EMBED) return ['prov', 'sized'].includes(k) && new URLSearchParams(location.search).get(k) === 'off' ? 'off' : d;
 		try {
 			return localStorage.getItem('route-map-' + k) || d;
 		} catch {

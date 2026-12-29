@@ -1,8 +1,8 @@
 import { existsSync } from 'node:fs';
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 
 /**
- * Writes /sitemap.xml listing every built page, the same file jekyll-sitemap produced.
+ * Writes /sitemap.xml listing every built page except those marked noindex, the same file jekyll-sitemap produced.
  * (@astrojs/sitemap would move it to /sitemap-index.xml.)
  */
 export default function sitemap() {
@@ -14,7 +14,15 @@ export default function sitemap() {
 				site = config.site;
 			},
 			'astro:build:done': async ({ dir, pages }) => {
-				const urls = pages
+				const listed = [];
+				for (const page of pages) {
+					const path = page.pathname.replace(/\/$/, '');
+					const file = [`${path}.html`, `${path}/index.html`, 'index.html']
+						.map((name) => new URL(name, dir))
+						.find((url) => existsSync(url));
+					if (!/<meta name="robots" content="noindex/.test(await readFile(file, 'utf8'))) listed.push(page);
+				}
+				const urls = listed
 					.map(({ pathname }) => {
 						// studio/index.html is served at /studio/, writing/studio.html at /writing/studio.
 						const path = pathname.replace(/\/$/, '');

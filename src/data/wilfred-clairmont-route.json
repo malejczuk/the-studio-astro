@@ -1,0 +1,149 @@
+{
+	"name": "Wilfred Clairmont, 1917–1919",
+	"start": "",
+	"stops": [
+		{
+			"n": "Liverpool",
+			"r": "England",
+			"cc": "GB",
+			"c": "England",
+			"lat": 53.4106,
+			"lon": -2.9779,
+			"days": null,
+			"mode": "land",
+			"note": "June 10, 1917. Landed from Canada with the 122nd (Muskoka) Battalion, 13 days after leaving Halifax.\n\nSource: service file, pp. 19–20."
+		},
+		{
+			"n": "Sunningdale",
+			"r": "England",
+			"cc": "GB",
+			"c": "England",
+			"lat": 51.3988,
+			"lon": -0.6294,
+			"days": null,
+			"mode": "land",
+			"note": "June 1917. Base depot of the Canadian Forestry Corps. No. 43 Company was formed here on June 23 with men picked from the 122nd. It left at 10:50 p.m. on June 26.\n\nSources: service file, pp. 19–20; No. 4 District diary, p. 8."
+		},
+		{
+			"n": "Southampton",
+			"r": "England",
+			"cc": "GB",
+			"c": "England",
+			"lat": 50.904,
+			"lon": -1.4043,
+			"days": null,
+			"mode": "land",
+			"note": "June 27, 1917. Boarded the SS Archimedes at 4:30 p.m. and sailed at 6:15 p.m.\n\nSource: No. 4 District diary, p. 8."
+		},
+		{
+			"n": "Le Havre",
+			"r": "Normandy",
+			"cc": "FR",
+			"c": "France",
+			"lat": 49.4935,
+			"lon": 0.1079,
+			"days": null,
+			"mode": "sea",
+			"note": "June 28–30, 1917. The ship missed the tide and lay in harbor all day. The men landed at 4 p.m. in heavy rain and marched to a rest camp.\n\nSources: service file, pp. 19–20; No. 4 District diary, p. 8."
+		},
+		{
+			"n": "Orléans",
+			"r": "Loiret",
+			"cc": "FR",
+			"c": "France",
+			"lat": 47.9029,
+			"lon": 1.9039,
+			"days": null,
+			"mode": "land",
+			"note": "July 1, 1917. Arrived by train at 8 a.m. and left at noon by tramway for the camp.\n\nSource: No. 4 District diary, p. 8."
+		},
+		{
+			"n": "Bois Villette",
+			"r": "Loiret",
+			"cc": "FR",
+			"c": "France",
+			"lat": 47.7535,
+			"lon": 2.205,
+			"days": null,
+			"mode": "land",
+			"note": "July 1 – late November 1917, with No. 43 Company. The camp was an old stone farmhouse on the road halfway between Tigy and Vannes-sur-Cosson. Cutting began on July 5.\n\nThe pin is approximate: it marks the halfway point.\n\nSource: No. 4 District diary, pp. 8–9, 13–14, 19–20, 26, 32."
+		},
+		{
+			"n": "Les Sausseux",
+			"r": "Châteauneuf, Loiret",
+			"cc": "FR",
+			"c": "France",
+			"lat": 47.8657,
+			"lon": 2.219,
+			"days": null,
+			"mode": "land",
+			"note": "Late November 1917 – about May 1918, with No. 43 Company. A first party moved here on November 27.\n\nThe pin is approximate: it marks Châteauneuf-sur-Loire, because the property itself hasn’t been found on a map.\n\nSources: No. 4 District diary, pp. 31–32, 36; No. 1 District diary, p. 29."
+		},
+		{
+			"n": "Forêt de Bourse",
+			"r": "Orne",
+			"cc": "FR",
+			"c": "France",
+			"lat": 48.5,
+			"lon": 0.27,
+			"days": null,
+			"mode": "land",
+			"note": "About May 1918 – January 2, 1919, with No. 43 Company. The start date is uncertain: the diary first sends the company to the Forêt de Senonches, but has it here by late October.\n\nOn leave in France October 21 – November 4, 1918.\n\nThe pin marks the forest, not the exact camp.\n\nSources: service file, pp. 19–20; No. 1 District diary, pp. 36, 60, 101."
+		},
+		{
+			"n": "Forêt d’Écouves",
+			"r": "Orne",
+			"cc": "FR",
+			"c": "France",
+			"lat": 48.543,
+			"lon": 0.039,
+			"days": null,
+			"mode": "land",
+			"note": "January 3 – March 26, 1919, with No. 42 Company. Probable: the diary last places the company in this forest in October 1918 and records no move after that.\n\nThe pin marks the forest, not the exact camp.\n\nSources: service file, pp. 19–20; No. 1 District diary, pp. 29, 59, 94."
+		},
+		{
+			"n": "Alençon",
+			"r": "Orne",
+			"cc": "FR",
+			"c": "France",
+			"lat": 48.4348,
+			"lon": 0.0931,
+			"days": null,
+			"mode": "land",
+			"note": "March 27 – about March 31, 1919. Headquarters of No. 1 District, Canadian Forestry Corps.\n\nSources: service file, pp. 19–20; No. 1 District diary, pp. 82, 129."
+		},
+		{
+			"n": "Le Havre",
+			"r": "Normandy",
+			"cc": "FR",
+			"c": "France",
+			"lat": 49.4935,
+			"lon": 0.1079,
+			"days": null,
+			"mode": "land",
+			"note": "About March 31 – April 8, 1919. Probable: headquarters was ordered here for March 31. Wilfred’s leave in Britain began on April 8.\n\nSources: service file, pp. 19–20; No. 1 District diary, pp. 82, 129."
+		},
+		{
+			"n": "Kinmel Park",
+			"r": "Wales",
+			"cc": "GB",
+			"c": "Wales",
+			"lat": 53.2683,
+			"lon": -3.5008,
+			"days": null,
+			"mode": "sea",
+			"note": "May 14–21, 1919. Camp for Canadians waiting to go home. Where he was in Britain between April 8 and May 14 isn’t recorded here, and the line from France is only a link between the two places.\n\nThe pin marks Bodelwyddan, beside the camp.\n\nSource: service file, pp. 19–20."
+		},
+		{
+			"n": "Liverpool",
+			"r": "England",
+			"cc": "GB",
+			"c": "England",
+			"lat": 53.4106,
+			"lon": -2.9779,
+			"days": null,
+			"mode": "land",
+			"note": "May 21, 1919. Sailed for Canada.\n\nSource: service file, pp. 19–20."
+		}
+	]
+}
