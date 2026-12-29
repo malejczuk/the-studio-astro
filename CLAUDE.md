@@ -27,6 +27,16 @@ How it fits together:
 - The storage key `route-map-trips` must not change, or people lose their trips.
 - `sw.js` keeps map data and libraries on the device. After changing any `.json`, `sat/` or `lib/` file, raise `V` there.
 
+### Embed mode
+
+`/trips/?embed#t=…` shows one shared route inside another page's iframe. The Share dialog's "Copy embed code" makes that iframe.
+
+- Read-only: the map, stop cards, zoom, Whole route, Play route and "Open full map". A missing or broken link shows a message, never the example.
+- It must not read or write localStorage. The iframe is often on the same site as the visitor's own trips. So check `EMBED` (in `core.js`) before adding anything that saves, creates or changes a trip.
+- A new button or panel must be hidden in the embed styles in `index.html`, unless visitors should get it.
+- One finger or the plain scroll wheel scrolls the page around it (MapLibre's cooperative gestures).
+- One map per page: each one loads the whole app.
+
 Test with `cd trips/test && npm i && npx playwright install chromium && npm test`. It takes a few minutes, mostly drawing a video. It can't stand in for a real iPhone, so say so when a change needs one.
 
 `trips/data/` has the scripts that made the map data, including how to add a missing place.

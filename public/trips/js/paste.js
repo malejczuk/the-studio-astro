@@ -86,6 +86,7 @@ function parse(l) {
 	return { city: p.join(', '), days, mode, via };
 }
 function openPaste() {
+	if (EMBED) return;
 	$('dm').textContent = '';
 	$('dlg').showModal();
 	$('txt').focus();

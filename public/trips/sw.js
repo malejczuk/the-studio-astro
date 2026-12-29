@@ -23,6 +23,7 @@ self.addEventListener('install', (e) => {
 					'js/paste.js',
 					'js/replay.js',
 					'js/export.js',
+					'js/embed.js',
 					'js/start.js',
 					'lib/d3.min.js',
 					'lib/topojson.min.js',
