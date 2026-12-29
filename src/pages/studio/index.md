@@ -9,7 +9,7 @@ description: "The Studio is an organic, evolving project that has taken several 
 # The Studio with Kristoff Malejczuk 
 
 The Studio is an organic, evolving project that has taken several forms:
-* [Literature Project / Youtube](#literature-project) (2026-ongoing)
+* [Literature Project / Youtube](#literature-project) (coming soon)
 * [Entertainment Show / Podcast](#entertainment-show) (2020-2021)
 * [Poem](#poem) (2020)
 
