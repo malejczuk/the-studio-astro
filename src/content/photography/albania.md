@@ -2,7 +2,6 @@
 title: Albania
 trip: "2026-08"
 description: "My 2026 route through Albania, on a map."
-cover_image: "photography/albania-pentax.jpg"
 ---
 
 Photos coming soon.
