@@ -16,8 +16,10 @@ const rad = (d) => {
 const legMi = (t, i) => {
 	let m = 0,
 		a = t.stops[i - 1];
-	for (const b of [...(t.stops[i].via || []), t.stops[i]]) {
-		m += dist(a, b);
+	const s = t.stops[i];
+	for (const b of [...(s.via || []), s]) {
+		const way = ROAD_MODES[s.mode] && road(a, b);
+		m += way ? d3.sum(way.slice(1), (p, k) => d3.geoDistance(way[k], p) * MI) : dist(a, b);
 		a = b;
 	}
 	return m;
@@ -38,9 +40,11 @@ function geom() {
 		if (i) {
 			let a = at[i - 1],
 				o = t.stops[i - 1],
-				pts = [a];
+				pts = [a],
+				onRoad = false;
 			for (const w of [...(s.via || []), s]) {
-				let b = [near(w.lon, a[0]), w.lat];
+				let b = [near(w.lon, a[0]), w.lat],
+					way;
 				if (s.mode === 'air') {
 					const f = d3.geoInterpolate([o.lon, o.lat], [w.lon, w.lat]);
 					let r = a[0];
@@ -49,6 +53,11 @@ function geom() {
 						r = near(q[0], r);
 						pts.push([r, q[1]]);
 					}
+					b = pts.at(-1);
+				} else if (ROAD_MODES[s.mode] && (way = road(o, w))) {
+					onRoad = true;
+					let r = a[0];
+					for (const q of way.slice(1)) pts.push([(r = near(q[0], r)), q[1]]);
 					b = pts.at(-1);
 				} else {
 					const y0 = my(a[1]) * 57.3,
@@ -73,7 +82,7 @@ function geom() {
 			p = a;
 			const cum = [0];
 			for (let k = 1; k < pts.length; k++) cum.push(cum[k - 1] + d3.geoDistance(pts[k - 1], pts[k]) * MI);
-			legs.push({ mode: s.mode, pts, cum, fut });
+			legs.push({ mode: s.mode, pts, cum, fut, onRoad });
 		}
 		ref = p[0];
 		at.push(p);

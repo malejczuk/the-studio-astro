@@ -25,6 +25,7 @@ How it fits together:
 - Don't redraw a form while someone is typing in it.
 - Share links hold the whole trip after `#t=`. Links already sent must keep working, so only add optional fields.
 - The storage key `route-map-trips` must not change, or people lose their trips.
+- Land, car and motorcycle legs follow roads from `roads.json` (Natural Earth, main roads only), found on the device by `js/roads.js`. A leg with no road route is drawn straight.
 - `sw.js` keeps map data and libraries on the device. After changing any `.json`, `sat/` or `lib/` file, raise `V` there.
 
 ### Embed mode
