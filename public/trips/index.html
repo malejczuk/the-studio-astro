@@ -76,7 +76,7 @@ h1{font-weight:800;font-size:30px;line-height:1.1;margin:4px 0}
 </style>
 <aside id="side">
  <button id="grab" hidden><i></i></button>
- <div id="eg" hidden><span id="egt"></span><div class="row"><button id="keepit" hidden>Save a copy</button><button id="mine">Make my own</button></div></div>
+ <div id="eg" hidden><span id="egt"></span><div class="row"><button id="keepit" hidden>Edit trip</button><button id="mine">Make my own</button></div></div>
  <div class="row" id="bar"><select id="pick" aria-label="Choose a trip"></select><button id="new">New trip</button></div>
  <div><input id="name" aria-label="Trip name" maxlength="80" placeholder="Name this trip"><h1 id="h" hidden></h1>
  <label class="row mut" id="sd">Trip starts <input id="start" type="date"></label><div class="mut" id="when"></div></div>
@@ -99,7 +99,7 @@ h1{font-weight:800;font-size:30px;line-height:1.1;margin:4px 0}
 <style>
 #map{position:relative;background:radial-gradient(circle at 50% 45%,#13233a,#05080d 75%);overflow:hidden}
 #gl{position:absolute;inset:0}#c{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#map.pin canvas{cursor:crosshair!important}
-#pvs[aria-pressed=true]{background:var(--btn);color:var(--btnt)}#tools button{padding:4px 11px}#tools .seg{pointer-events:auto}#tools .seg button{min-height:42px}#map.film #tools>*:not(#play):not(#cam){display:none}
+#pvs[aria-pressed=true],#sized[aria-pressed=true]{background:var(--btn);color:var(--btnt)}#tools button{padding:4px 11px}#tools .seg{pointer-events:auto}#tools .seg button{min-height:42px}#map.film #tools>*:not(#play):not(#cam){display:none}
 @media(max-width:640px){#tools .z{display:none}#tools button{padding:4px 10px;font-size:15px}#map.near #tools>*:not(#fit){display:none}}
 #load{color:#fff}
 #tools{position:absolute;right:12px;top:12px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;left:12px;pointer-events:none}#tools button{pointer-events:auto;font-weight:600}
@@ -126,7 +126,7 @@ dialog h2{margin:0 0 6px;font-size:26px;font-weight:800;line-height:1.1}dialog p
 @media(max-width:640px){#card{left:8px!important;right:8px;bottom:42px;top:auto!important;width:auto;max-width:none;max-height:58%;padding:14px;gap:10px}#hint{bottom:calc(var(--sh,0px) + 14px)}#load{bottom:calc(var(--sh,0px) + 14px)}}
 /* Embed mode: the map, the stop card and a few buttons */
 body.embed{display:block}.embed #map{position:fixed;inset:0}
-.embed #side,.embed #wide,.embed #cam,.embed #look,.embed #pvs,.embed dialog{display:none!important}
+.embed #side,.embed #wide,.embed #cam,.embed #look,.embed #pvs,.embed #sized,.embed dialog{display:none!important}
 .embed #tools{gap:6px}.embed #tools button{padding:4px 10px;font-size:15px}.embed #tools .z{padding:0;font-size:22px}
 .embed #tools>#play:not([hidden]),.embed #tools>#fit,.embed #tools>.z{display:block!important}
 .embed #map.film #tools>:not(#play),.embed #map.film #full{display:none!important}
@@ -137,7 +137,7 @@ body.embed{display:block}.embed #map{position:fixed;inset:0}
 @media(max-width:360px){.embed #tools{left:6px;right:6px}.embed #tools button{padding:4px 8px;font-size:14px}.embed #tools .z{width:40px;padding:0;font-size:22px}}
 </style>
 <main id="map"><div id="gl"></div><canvas id="c" aria-hidden="true"></canvas>
- <div id="tools"><button id="wide">Hide list</button><button id="play" class="go">Play route</button><div class="seg" id="cam" role="group" aria-label="Replay camera"><button value="follow">Follow</button><button value="all">Stay wide</button></div><div class="seg" id="look" role="group" aria-label="Map style"><button value="sat">Satellite</button><button value="map">Map</button></div><button id="pvs" aria-pressed="true">Provinces</button><button id="fit">Whole route</button><button class="z" id="zi" aria-label="Zoom in">+</button><button class="z" id="zo" aria-label="Zoom out">−</button></div>
+ <div id="tools"><button id="wide">Hide list</button><button id="play" class="go">Play route</button><div class="seg" id="cam" role="group" aria-label="Replay camera"><button value="follow">Follow</button><button value="all">Stay wide</button></div><button id="sized" aria-pressed="true" title="Scale dots by nights stayed">Scale dots</button><div class="seg" id="look" role="group" aria-label="Map style"><button value="sat">Satellite</button><button value="map">Map</button></div><button id="pvs" aria-pressed="true">Provinces</button><button id="fit">Whole route</button><button class="z" id="zi" aria-label="Zoom in">+</button><button class="z" id="zo" aria-label="Zoom out">−</button></div>
  <div id="load">Drawing the map…</div><div id="hint" hidden></div><section id="card" aria-label="Stop details" hidden></section>
  <a id="full" target="_blank" rel="noopener" hidden>Open full map</a><p id="bad" role="alert" hidden>This map link is missing or incomplete, so there is no route to show.</p></main>
 <dialog id="dlg" aria-labelledby="dt"><h2 id="dt">Paste your route</h2><p class="mut">One city per line, in order. Add days, and “by plane” or “by boat” for how you got there. “On foot”, “by car” and “by motorcycle” work too, and so does “via Shkodër”. Lines with dates work too, like “Berat: Aug 9-11, booked”. Start a line with + for a day trip from the city above it.</p>
