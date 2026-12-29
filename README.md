@@ -18,7 +18,7 @@ npm run preview   # build, then serve dist/ the way Cloudflare will
 | Photo galleries | `src/content/photography/*.md` (title, cover, and `alt:` descriptions of each photo); photos in `src/images/photography/<folder>/` |
 | Photos (originals) | `src/images/`; never published, see below |
 | Studio, Booklists, Yoga | `src/pages/**/*.md` |
-| Wilfred Clairmont's war map (/family/wilfred-clairmont) | `src/pages/family/wilfred-clairmont.astro`; the stops and their notes are in `src/data/wilfred-clairmont-route.json` |
+| Wilfred Clairmont's war map (/family/wilfred-clairmont) | `src/pages/family/wilfred-clairmont.astro`; the stops and their notes are in `src/data/wilfred-clairmont-route.json`. It is `hidden`: left out of the sitemap and search engines, and not linked from the site |
 | Home, Photography and Writing indexes | `src/pages/**/*.astro` |
 | Page shell (nav, footer, head) | `src/layouts/BaseLayout.astro` |
 | Styles | `public/css/main.css` |
