@@ -309,6 +309,26 @@ try {
 	await press(page, 'fit');
 	await wait(1500);
 
+	// Every tenth of a second of the replay, looking for lines flung far off the screen
+	const stray = await page.evaluate(() => {
+		const f = film(M, 'follow', 0, FP(cw, ch)),
+			draw = ctx.lineTo;
+		let n = 0;
+		ctx.lineTo = (x, y) => {
+			if (Math.abs(x) > 2e4 || Math.abs(y) > 2e4) n++;
+		};
+		for (let x = 0; x < f.dur; x += 0.1) {
+			const q = f.at(x);
+			M.jumpTo(q.cam);
+			paint(ctx, M, cw, ch, 1, { film: q });
+		}
+		ctx.lineTo = draw;
+		return n;
+	});
+	check('the replay draws no stray lines', !stray, stray);
+	await press(page, 'fit');
+	await wait(1500);
+
 	const image = page.waitForEvent('download', { timeout: 90000 });
 	await press(page, 'png');
 	const png = path.join(out, 'route.png');
