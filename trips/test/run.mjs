@@ -152,7 +152,7 @@ async function embedTests(link) {
 	hostPage = host(code);
 	let f = await framed(page);
 	const seen = await controls(f);
-	check('an embed shows only its buttons and the link', seen.join() === 'play,fit,zi,zo,full', seen);
+	check('an embed shows only its buttons and the link', seen.join() === 'play,fit,zi,zo,first,full', seen);
 	check('it keeps to the defaults, not the visitor’s settings', (await f.evaluate(() => unit + look)) === 'kmsat');
 	check('the whole route is in the frame', await inFrame(f));
 	const size = await f.evaluate(() => [cw, innerWidth, ch, innerHeight]);
@@ -162,8 +162,11 @@ async function embedTests(link) {
 	check('“Open full map” opens the share link in a new tab', full[0] === src.replace('?embed', '') && full[1] === '_blank', full);
 	await page.screenshot({ path: path.join(out, 'embed-phone.png') });
 
-	await f.evaluate(() => select(1));
+	// The sample starts from home, which is not a stop on the trip
+	await f.locator('#first').tap();
 	await wait(2500);
+	const began = await f.evaluate(() => [S.sel, S.close, document.getElementById('first').checkVisibility(), document.activeElement.id]);
+	check('“Go to first stop” opens the first stop and makes way for its card', began.join() === '1,1,false,nx', began);
 	const card = await controls(f);
 	check('a stop card can be read but not changed', card.includes('nx') && !card.some((x) => ['sr', 'rm', 'cnote', 'tab', 'new', 'mine', 'keepit'].includes(x)) && (await f.locator('#card input, #card textarea, #card select').count()) === 0, card);
 	await page.screenshot({ path: path.join(out, 'embed-phone-card.png') });
@@ -183,8 +186,10 @@ async function embedTests(link) {
 	await wait(2500);
 	check('the route plays', await f.evaluate(() => !!show));
 	await page.screenshot({ path: path.join(out, 'embed-phone-play.png') });
+	check('the first-stop button is away while it plays', !(await f.locator('#first').isVisible()));
 	await press(f, 'play');
 	await wait(1200);
+	check('and back with the whole route', await f.locator('#first').isVisible());
 	const touched = await f.evaluate(() => window.touched);
 	check('an embed never reads or writes storage', !touched.length && (await page.evaluate(() => JSON.stringify({ ...localStorage }))) === before, touched);
 

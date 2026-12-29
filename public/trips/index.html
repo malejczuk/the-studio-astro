@@ -131,14 +131,18 @@ body.embed{display:block}.embed #map{position:fixed;inset:0}
 .embed #tools>#play:not([hidden]),.embed #tools>#fit,.embed #tools>.z{display:block!important}
 .embed #map.film #tools>:not(#play),.embed #map.film #full{display:none!important}
 #full{position:absolute;left:8px;bottom:8px;min-height:36px;display:flex;align-items:center;padding:0 12px;border-radius:6px;background:var(--bg);color:var(--ink);font-size:14px;font-weight:600}
-.embed #load{left:auto;right:12px}
+.embed #load{left:auto;right:12px;bottom:62px}
+/* An invitation to start, until a stop card is open or the route is playing */
+#first{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:var(--btn);color:var(--btnt);border:2px solid #fff;padding:4px 18px;font-weight:700;white-space:nowrap;box-shadow:0 4px 18px #0007}#first:hover{background:var(--btn);opacity:.92}
+.film #first,#card:not([hidden])~#first{display:none}
+@media(max-width:640px){#first{left:auto;right:8px;bottom:8px;transform:none;padding:4px 14px}}
 #bad{position:absolute;inset:0;margin:0;display:grid;place-content:center;padding:24px;text-align:center;background:var(--bg);color:var(--ink);font-weight:600}
 @media(max-width:640px){.embed #card{bottom:52px}}
-@media(max-width:360px){.embed #tools{left:6px;right:6px}.embed #tools button{padding:4px 8px;font-size:14px}.embed #tools .z{width:40px;padding:0;font-size:22px}}
+@media(max-width:360px){#first{padding:4px 9px;font-size:14px}.embed #tools{left:6px;right:6px}.embed #tools button{padding:4px 8px;font-size:14px}.embed #tools .z{width:40px;padding:0;font-size:22px}}
 </style>
 <main id="map"><div id="gl"></div><canvas id="c" aria-hidden="true"></canvas>
  <div id="tools"><button id="wide">Hide list</button><button id="play" class="go">Play route</button><div class="seg" id="cam" role="group" aria-label="Replay camera"><button value="follow">Follow</button><button value="all">Stay wide</button></div><button id="sized" aria-pressed="true" title="Scale dots by nights stayed">Scale dots</button><div class="seg" id="look" role="group" aria-label="Map style"><button value="sat">Satellite</button><button value="map">Map</button></div><button id="pvs" aria-pressed="true">Provinces</button><button id="fit">Whole route</button><button class="z" id="zi" aria-label="Zoom in">+</button><button class="z" id="zo" aria-label="Zoom out">−</button></div>
- <div id="load">Drawing the map…</div><div id="hint" hidden></div><section id="card" aria-label="Stop details" hidden></section>
+ <div id="load">Drawing the map…</div><div id="hint" hidden></div><section id="card" aria-label="Stop details" hidden></section><button id="first" hidden>Go to first stop ›</button>
  <a id="full" target="_blank" rel="noopener" hidden>Open full map</a><p id="bad" role="alert" hidden>This map link is missing or incomplete, so there is no route to show.</p></main>
 <dialog id="dlg" aria-labelledby="dt"><h2 id="dt">Paste your route</h2><p class="mut">One city per line, in order. Add days, and “by plane” or “by boat” for how you got there. “On foot”, “by car” and “by motorcycle” work too, and so does “via Shkodër”. Lines with dates work too, like “Berat: Aug 9-11, booked”. Start a line with + for a day trip from the city above it.</p>
 <textarea id="txt" aria-label="Cities" placeholder="Lima, Peru, 4 days&#10;Cusco, 6 days, by plane&#10;Puno, 2 days&#10;La Paz, 1 week"></textarea><p id="dm" role="status" style="margin-top:10px"></p>
