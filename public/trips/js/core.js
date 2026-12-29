@@ -36,164 +36,24 @@ const EMBED = new URLSearchParams(location.search).has('embed');
 document.body.classList.toggle('embed', EMBED);
 
 // Example shown only while no trip is saved
+// The route matches the Albania page's map, plus the flights. No start date: exact dates stay private
 const EX = {
-	name: 'Andes to Atlantic',
+	name: 'Summer Vacation 2026',
 	start: '',
 	stops: [
-		[
-			'Lima',
-			'LMA',
-			'Lima Province',
-			'PE',
-			'Peru',
-			-12.0432,
-			-77.0282,
-			7737002,
-			152,
-			4,
-			'land',
-			'Ceviche for lunch every single day. Walked the Barranco cliffs at sunset.',
-		],
-		[
-			'Cusco',
-			'08',
-			'Cuzco Department',
-			'PE',
-			'Peru',
-			-13.5226,
-			-71.9673,
-			428450,
-			3369,
-			8,
-			'air',
-			'Two slow days to get used to the altitude, then the trek.',
-		],
-		['Puno', '21', 'Puno', 'PE', 'Peru', -15.8422, -70.0199, 128637, 3825, 2, 'land', ''],
-		[
-			'La Paz',
-			'04',
-			'La Paz Department',
-			'BO',
-			'Bolivia',
-			-16.5,
-			-68.15,
-			2004652,
-			3782,
-			6,
-			'land',
-			'The cable cars are public transit with the best view in the city.',
-		],
-		[
-			'Uyuni',
-			'07',
-			'Potosí Department',
-			'BO',
-			'Bolivia',
-			-20.4597,
-			-66.825,
-			10293,
-			3673,
-			1,
-			'land',
-			'Overnight bus, frozen windows. Salt flats at dawn made up for it.',
-		],
-		[
-			'San Pedro de Atacama',
-			'03',
-			'Antofagasta',
-			'CL',
-			'Chile',
-			-22.9111,
-			-68.2011,
-			2000,
-			2444,
-			4,
-			'land',
-			'',
-		],
-		[
-			'Santiago',
-			'12',
-			'Santiago Metropolitan',
-			'CL',
-			'Chile',
-			-33.4569,
-			-70.6483,
-			4837295,
-			556,
-			3,
-			'air',
-			'',
-		],
-		[
-			'Mendoza',
-			'13',
-			'Mendoza',
-			'AR',
-			'Argentina',
-			-32.8908,
-			-68.8272,
-			114893,
-			746,
-			5,
-			'land',
-			'Bikes and vineyards, in that order.',
-		],
-		[
-			'Buenos Aires',
-			'07',
-			'Buenos Aires F.D.',
-			'AR',
-			'Argentina',
-			-34.6131,
-			-58.3772,
-			2891082,
-			31,
-			14,
-			'air',
-			'Meant to stay five days.',
-		],
-		[
-			'Colonia del Sacramento',
-			'04',
-			'Colonia',
-			'UY',
-			'Uruguay',
-			-34.4626,
-			-57.8398,
-			21714,
-			30,
-			1,
-			'sea',
-			'Ferry across the River Plate, then nothing but cobblestones.',
-		],
-		['Montevideo', '10', 'Montevideo', 'UY', 'Uruguay', -34.9033, -56.1882, 1270737, 34, 3, 'land', ''],
-	].map((a) => ({
-		n: a[0],
-		r: a[2],
-		cc: a[3],
-		c: a[4],
-		lat: a[5],
-		lon: a[6],
-		pop: a[7],
-		ele: a[8],
-		days: a[9],
-		mode: a[10],
-		note: a[11],
-	})),
+		{ n: 'Barcelona', r: 'Catalonia', cc: 'ES', c: 'Spain', lat: 41.3888, lon: 2.159, pop: 1620343, ele: 15, days: 0, mode: 'land', note: '', home: true },
+		{ n: 'Tirana', r: 'Tirana', cc: 'AL', c: 'Albania', lat: 41.3275, lon: 19.8189, pop: 418495, ele: 113, days: 1, mode: 'air', note: '' },
+		{ n: 'Ksamil', r: 'Vlorë County', cc: 'AL', c: 'Albania', lat: 39.7689, lon: 19.9997, pop: 2994, ele: 16, days: 3, mode: 'car', via: [{ n: 'Durrës', r: 'Durrës County', cc: 'AL', c: 'Albania', lat: 41.3235, lon: 19.4547, pop: 122034, ele: 0, quiet: true }], note: '' },
+		{ n: 'Dhërmi', r: 'Vlorë County', cc: 'AL', c: 'Albania', lat: 40.1514, lon: 19.6389, pop: 1800, ele: 185, days: 5, mode: 'car', note: '' },
+		{ n: 'Berat', r: 'Berat County', cc: 'AL', c: 'Albania', lat: 40.7058, lon: 19.9522, pop: 46866, ele: 66, days: 2, mode: 'car', note: '' },
+		{ n: 'Tirana', r: 'Tirana', cc: 'AL', c: 'Albania', lat: 41.3275, lon: 19.8189, pop: 418495, ele: 113, days: 1, mode: 'car', via: [{ n: 'Durrës', r: 'Durrës County', cc: 'AL', c: 'Albania', lat: 41.3235, lon: 19.4547, pop: 122034, ele: 0, quiet: true }], note: '' },
+		{ n: 'Shkodër', r: 'Shkodër County', cc: 'AL', c: 'Albania', lat: 42.0683, lon: 19.5126, pop: 88245, ele: 12, days: 1, mode: 'land', note: '' },
+		{ n: 'Valbona', r: 'Kukës County', cc: 'AL', c: 'Albania', lat: 42.451, lon: 19.892, ele: 932, est: true, days: 3, mode: 'sea', trips: [{ n: 'Mount Rosni', r: 'Kukës County', cc: 'AL', c: 'Albania', lat: 42.47931, lon: 19.85074, pin: true }], note: '' },
+		{ n: 'Theth', r: 'Shkodër County', cc: 'AL', c: 'Albania', lat: 42.395, lon: 19.774, ele: 750, est: true, days: 3, mode: 'foot', note: '' },
+		{ n: 'Tirana', r: 'Tirana', cc: 'AL', c: 'Albania', lat: 41.3275, lon: 19.8189, pop: 418495, ele: 113, days: 1, mode: 'land', via: [{ n: 'Shkodër', r: 'Shkodër County', cc: 'AL', c: 'Albania', lat: 42.0683, lon: 19.5126, pop: 88245, ele: 12 }], note: '' },
+		{ n: 'Barcelona', r: 'Catalonia', cc: 'ES', c: 'Spain', lat: 41.3888, lon: 2.159, pop: 1620343, ele: 15, days: 0, mode: 'air', note: '', home: true },
+	],
 };
-EX.stops[0].plan = [
-	'Land late, taxi to Barranco, sleep',
-	'Old town and the San Francisco catacombs',
-	'Surf lesson in Miraflores, ceviche after',
-	'Huaca Pucllana at sunset',
-];
-EX.stops[1].plan = [
-	'Coca tea and absolutely nothing else',
-	'San Pedro market, then San Blas on foot',
-	'Sacred Valley: Pisac and Ollantaytambo',
-	'Start of the trek',
-];
 
 const S = {
 	trips: new Map(),
@@ -230,11 +90,22 @@ const clean = (t) => ({
 	made: fin(t?.made, 0),
 	stops: (Array.isArray(t?.stops) ? t.stops : []).map((s) => ({
 		...spot(s),
-		days: Math.max(0, fin(s.days, 1)),
+		// null: nights not set yet. 0: passing through. Missing: 1, as in old links
+		days: s.days === null ? null : Math.max(0, fin(s.days, 1)),
 		mode: MODES[s.mode] ? s.mode : 'land',
 		...(s.home ? { home: true } : {}),
 		...(Array.isArray(s.plan) && s.plan.some((x) => x)
 			? { plan: Array.from(s.plan, (x) => String(x ?? '')) }
+			: {}),
+		...(Array.isArray(s.todo) && s.todo.some((x) => String(x?.t ?? '').trim())
+			? {
+					todo: s.todo
+						.filter((x) => String(x?.t ?? '').trim())
+						.map((x) => ({
+							t: String(x.t),
+							...(Number.isInteger(x.d) && x.d >= 0 ? { d: x.d } : {}),
+						})),
+				}
 			: {}),
 		...(Array.isArray(s.hikes) && s.hikes.length
 			? { hikes: s.hikes.map((x) => ({ n: String(x?.n ?? ''), km: Math.max(0, fin(x?.km, 0)) })) }
@@ -244,13 +115,14 @@ const clean = (t) => ({
 					via: s.via
 						.map((v) => {
 							const { note, ...q } = spot(v);
-							return q;
+							// Quiet: it only bends the route, with no dot or name
+							return v?.quiet ? { ...q, quiet: true } : q;
 						})
 						.filter((v, i, a) => !i || v.n !== a[i - 1].n || v.lat !== a[i - 1].lat),
 				}
 			: {}),
 		...(Array.isArray(s.trips) && s.trips.length
-			? { trips: s.trips.map((d) => ({ ...spot(d), ...(DAY.test(d?.date) ? { date: d.date } : {}) })) }
+			? { trips: s.trips.map((d) => ({ ...spot(d), ...(DAY.test(d?.date) ? { date: d.date } : Number.isInteger(d?.day) && d.day >= 0 ? { day: d.day } : {}) })) }
 			: {}),
 	})),
 });
@@ -283,6 +155,22 @@ const span = (a, b) =>
 		: a.getMonth() === b.getMonth()
 			? fmt(a) + '–' + b.getDate()
 			: fmt(a) + ' – ' + fmt(b);
+// A copy with no dates in it. A day trip's date becomes a count of days since arriving at its stop (0),
+// so it keeps its place in the day-by-day plan
+function undated(t) {
+	const o = JSON.parse(JSON.stringify(t)),
+		ds = dates(t);
+	o.start = '';
+	o.stops.forEach((s, i) => {
+		for (const q of s.trips || []) {
+			const n = ds && known(t, i) && q.date ? gap(ds[i][0], pd(q.date)) : -1;
+			if (q.date) delete q.day;
+			delete q.date;
+			if (n >= 0 && (blank(t, i) || n <= s.days)) q.day = n;
+		}
+	});
+	return o;
+}
 function dates(t) {
 	if (!t.start) return null;
 	let n = 0;
@@ -292,11 +180,33 @@ function dates(t) {
 		return [a, plus(pd(t.start), n)];
 	});
 }
+// When you are at a stop: its dates, or "Days 5–10" in a trip without dates. The day you set off is day 0, so a
+// day's number is the nights slept so far, and day 10 is the day you leave. Empty when the trip has no nights to count,
+// or when an earlier stop's nights aren't set
+function stay(t, i) {
+	if (!known(t, i)) return '';
+	const ds = dates(t);
+	if (ds) return span(...ds[i]);
+	if (!d3.sum(t.stops, (s) => s.days)) return '';
+	const a = dayNo(t, i),
+		n = t.stops[i].days;
+	return n < 1 ? 'Day ' + a : `Days ${a}–${a + n}`;
+}
+const dayNo = (t, i) => d3.sum(t.stops.slice(0, i), (s) => s.days),
+	// A day trip's date, or its day number once dates are hidden
+	tripDay = (t, i, q, y) =>
+		q.date ? fmt(pd(q.date), y) : q.day === undefined || !known(t, i) ? '' : 'Day ' + (dayNo(t, i) + q.day);
 
 // A first or last stop can be left out of the totals: home, usually
 const isHome = (t, i) => !!t.stops[i]?.home && (i === 0 || i === t.stops.length - 1),
 	counted = (t, i) => !isHome(t, i) && !isHome(t, i - 1),
 	core = (t) => t.stops.filter((s, i) => !isHome(t, i));
+// With no nights on any stop, the length of the stays is unknown: nights and days are left out, not shown as 0
+const timed = (t) => t.stops.some((s) => s.days > 0);
+// A stop whose nights aren't set yet. Every date and day number after it is unknown, so known(t, i) asks
+// whether the arrival at stop i can be worked out
+const blank = (t, i) => t.stops[i].days === null && !isHome(t, i),
+	known = (t, i) => !t.stops.slice(0, i).some((s, k) => blank(t, k));
 const lands = (t) => {
 	const m = new Map();
 	for (const s of core(t))

@@ -2,6 +2,7 @@
 
 const ROAD_MODES = { land: 1, car: 1, moto: 1 };
 const SNAP = 60; // km: a place farther than this from any road is drawn with a straight line
+const EXTRA = 15; // km: how much farther than its nearest road a place may be matched, so not to one across the water
 let net = null,
 	netLoading = null;
 const found = new Map();
@@ -88,7 +89,8 @@ function buildNet(rows) {
 	return { at, out, edges, cells, part };
 }
 
-// The closest road point to a place, for each separate network within reach
+// The roads near a place, closest first, for each separate network within reach.
+// More than one, because the closest may be a side road that only leads the long way round.
 function snapRoad(p) {
 	const best = new Map(),
 		dy = Math.ceil(SNAP / 111),
@@ -99,18 +101,26 @@ function snapRoad(p) {
 			for (const [e, i] of net.cells.get(lon + ',' + (Math.floor(p[1]) + y)) || []) {
 				const d = kmBetween(p, net.edges[e].pts[i]),
 					k = net.part[net.edges[e].a];
-				if (d <= SNAP && !(best.get(k)?.d <= d)) best.set(k, { e, i, d });
+				if (d > SNAP) continue;
+				if (!best.has(k)) best.set(k, new Map());
+				const near = best.get(k);
+				if (!(near.get(e)?.d <= d)) near.set(e, { e, i, d });
 			}
 		}
+	for (const [k, near] of best) {
+		const l = [...near.values()].sort((a, b) => a.d - b.d);
+		best.set(k, l.filter((s) => s.d <= l[0].d + 10).slice(0, 8));
+	}
+	const least = Math.min(...[...best.values()].map((l) => l[0].d));
+	for (const [k, l] of best) if (l[0].d > least + EXTRA) best.delete(k);
 	return best;
 }
 
-// Shortest way from one road point to another (A*), as a list of points
-function search(from, to) {
-	const A = net.edges[from.e],
-		B = net.edges[to.e],
-		goal = B.pts[to.i],
-		cost = new Map(),
+// Shortest way between two places (A*), as a list of points, given the roads near each.
+// Getting to a road counts OFF times its length, so a much farther road is only used if it saves a lot
+const OFF = 3;
+function search(starts, ends, goal) {
+	const cost = new Map(),
 		came = new Map(),
 		heap = [];
 	const push = (f, g, n) => {
@@ -142,20 +152,33 @@ function search(from, to) {
 	// A stretch of one road between two of its points, in either direction
 	const piece = (E, i, j) => (i <= j ? E.pts.slice(i, j + 1) : E.pts.slice(j, i + 1).reverse());
 	const span = (E, i, j) => Math.abs(E.cum[j] - E.cum[i]);
-	const last = A.pts.length - 1;
-	reach(A.a, span(A, from.i, 0), { pts: piece(A, from.i, 0) });
-	reach(A.b, span(A, from.i, last), { pts: piece(A, from.i, last) });
-	if (from.e === to.e) reach('end', span(A, from.i, to.i), { pts: piece(A, from.i, to.i) });
+	const leave = new Map(); // junction -> the ends reached from it
+	for (const to of ends) {
+		const E = net.edges[to.e];
+		for (const [n, i] of [
+			[E.a, 0],
+			[E.b, E.pts.length - 1],
+		])
+			leave.set(n, [...(leave.get(n) || []), { g: span(E, i, to.i) + OFF * to.d, pts: () => piece(E, i, to.i) }]);
+	}
+	for (const from of starts) {
+		const E = net.edges[from.e],
+			last = E.pts.length - 1,
+			g = OFF * from.d;
+		reach(E.a, g + span(E, from.i, 0), { pts: piece(E, from.i, 0) });
+		reach(E.b, g + span(E, from.i, last), { pts: piece(E, from.i, last) });
+		for (const to of ends)
+			if (from.e === to.e) reach('end', g + span(E, from.i, to.i) + OFF * to.d, { pts: piece(E, from.i, to.i) });
+	}
 	while (heap.length) {
 		const [, g, n] = pop();
 		if (n === 'end') {
 			const parts = [];
 			for (let h = came.get('end'); h; h = came.get(h.n)) parts.push(h.pts);
-			return { km: g, pts: parts.reverse().flatMap((p, i) => (i ? p.slice(1) : p)) };
+			return parts.reverse().flatMap((p, i) => (i ? p.slice(1) : p));
 		}
 		if (g > cost.get(n)) continue;
-		if (n === B.a) reach('end', g + span(B, 0, to.i), { n, pts: piece(B, 0, to.i) });
-		if (n === B.b) reach('end', g + span(B, B.pts.length - 1, to.i), { n, pts: piece(B, B.pts.length - 1, to.i) });
+		for (const x of leave.get(n) || []) if (!(cost.get('end') <= g + x.g)) reach('end', g + x.g, { n, pts: x.pts() });
 		for (const e of net.out[n]) {
 			const E = net.edges[e],
 				fwd = E.a === n;
@@ -182,14 +205,14 @@ function road(a, b) {
 		Q = snapRoad(q);
 	let from, to;
 	for (const [k, s] of P)
-		if (Q.has(k) && (!from || s.d + Q.get(k).d < from.d + to.d)) {
+		if (Q.has(k) && (!from || s[0].d + Q.get(k)[0].d < from[0].d + to[0].d)) {
 			from = s;
 			to = Q.get(k);
 		}
-	let r = from && search(from, to);
+	const r = from && search(from, to, q);
+	let way = r ? [p, ...r, q] : null;
 	// A way many times longer than the straight line means a road is missing from the data
-	if (r && r.km > 4 * kmBetween(p, q) + 100) r = null;
-	const way = r ? [p, ...r.pts, q] : null;
+	if (way && d3.sum(way.slice(1), (x, i) => kmBetween(way[i], x)) > 4 * kmBetween(p, q) + 100) way = null;
 	found.set(key, way);
 	return way;
 }
