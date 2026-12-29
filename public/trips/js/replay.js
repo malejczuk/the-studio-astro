@@ -178,16 +178,18 @@ function hud(g, w, h, dpr, q, total, safe = 0, sz = 1) {
 	g.textAlign = 'left';
 	g.font = `600 ${15 * u}px Overpass,sans-serif`;
 	g.fillText(t.name || 'My trip', x, y, w * 0.6);
-	const d = Math.min(total, Math.floor(q.day + 1e-6) + 1);
-	g.font = `800 ${44 * u}px Overpass,sans-serif`;
-	y += 43 * u;
-	const s = `Day ${d}`;
-	g.fillText(s, x, y);
-	const sw = g.measureText(s).width;
-	g.font = `600 ${16 * u}px Overpass,sans-serif`;
-	g.globalAlpha = 0.85;
-	g.fillText(`of ${total}`, x + sw + 8 * u, y);
-	g.globalAlpha = 1;
+	if (total) {
+		const d = Math.min(total, Math.floor(q.day + 1e-6) + 1);
+		g.font = `800 ${44 * u}px Overpass,sans-serif`;
+		y += 43 * u;
+		const s = `Day ${d}`;
+		g.fillText(s, x, y);
+		const sw = g.measureText(s).width;
+		g.font = `600 ${16 * u}px Overpass,sans-serif`;
+		g.globalAlpha = 0.85;
+		g.fillText(`of ${total}`, x + sw + 8 * u, y);
+		g.globalAlpha = 1;
+	}
 	if (ds) {
 		y += 24 * u;
 		g.font = `600 ${17 * u}px Overpass,sans-serif`;
@@ -214,7 +216,7 @@ function hud(g, w, h, dpr, q, total, safe = 0, sz = 1) {
 				[far(q.mi), 'traveled'],
 				[num(new Set(n.map((s) => s.lat + ',' + s.lon)).size), 'places'],
 				[num(cs), cs === 1 ? 'country' : 'countries'],
-				[num(total), total === 1 ? 'day' : 'days'],
+				...(total ? [[num(total), total === 1 ? 'day' : 'days']] : []),
 			];
 		g.globalAlpha = q.sum;
 		g.fillStyle = '#06101ae6';
@@ -225,7 +227,7 @@ function hud(g, w, h, dpr, q, total, safe = 0, sz = 1) {
 		g.textAlign = 'center';
 		const F = (k, z) => (g.font = `${k} ${z * c}px Overpass,sans-serif`),
 			cw = [1.5, 1, 1, 1],
-			S = 4.5;
+			S = d3.sum(R, (_, i) => cw[i]);
 		let X = bx;
 		R.forEach(([a, b], i) => {
 			const W = (bw * cw[i]) / S;

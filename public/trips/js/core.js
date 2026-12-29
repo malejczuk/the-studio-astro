@@ -297,6 +297,8 @@ function dates(t) {
 const isHome = (t, i) => !!t.stops[i]?.home && (i === 0 || i === t.stops.length - 1),
 	counted = (t, i) => !isHome(t, i) && !isHome(t, i - 1),
 	core = (t) => t.stops.filter((s, i) => !isHome(t, i));
+// With no nights on any stop, the length of the stays is unknown: nights and days are left out, not shown as 0
+const timed = (t) => t.stops.some((s) => s.days > 0);
 const lands = (t) => {
 	const m = new Map();
 	for (const s of core(t))

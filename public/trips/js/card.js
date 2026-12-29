@@ -84,7 +84,7 @@ function card() {
 		P
 			? `<div class="two"><label class="mut">Arrive<input id="da" type="date" value="${ds ? iso(ds[i][0]) : ''}"></label><label class="mut">Leave<input id="dl" type="date" value="${ds ? iso(ds[i][1]) : ''}" ${ds ? `min="${iso(ds[i][0])}"` : ''}></label></div>
  <div class="row st"><button id="dm1" aria-label="One night less">−</button><input id="cd" inputmode="numeric" aria-label="Nights stayed" value="${s.days}"><button id="dp1" aria-label="One night more">+</button><span>${s.days === 1 ? 'night' : 'nights'}${d.ids.length > 1 ? ' this visit' : ''}</span></div>`
-			: `<dl class="f3"><div><dt>Nights</dt><dd>${num(d.days)}${d.ids.length > 1 ? `<small>over ${d.ids.length} visits</small>` : ''}</dd></div>${figs(s, P)}</dl>
+			: `<dl class="f3">${timed(t) ? `<div><dt>Nights</dt><dd>${num(d.days)}${d.ids.length > 1 ? `<small>over ${d.ids.length} visits</small>` : ''}</dd></div>` : ''}${figs(s, P)}</dl>
  <dl class="f2">${ds ? `<div><dt>Dates</dt><dd>${span(...ds[i])}</dd></div>` : ''}${i ? `<div><dt>Getting here</dt><dd class="gh">${icon(s.mode)}${far(legMi(t, i))}</dd></div>` : ''}</dl>`
  }
  ${P && s.pin ? `<dl>${figs(s, true)}</dl>` : ''}

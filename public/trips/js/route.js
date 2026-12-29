@@ -29,7 +29,7 @@ function list() {
 									: `<span class="md">${icon(s.mode)}${MODES[s.mode]}</span>`
 							}<span class="km">${far(legMi(t, i))}${counted(t, i) ? '' : ', not counted'}</span>${(s.via || []).map((v, j) => `<span class="via">via ${esc(v.n)}${e ? `<button data-vx="${i},${j}" aria-label="Remove ${esc(v.n)}">×</button>` : ''}</span>`).join('')}${e ? (S.via === i ? `<div class="vq"><input id="vq" type="text" role="combobox" aria-expanded="false" aria-controls="vhits" autocomplete="off" aria-label="Passing through" placeholder="Passing through…"><ul class="hits" id="vhits" role="listbox" hidden></ul></div>` : `<button class="addv" id="w${i}" data-v="${i}">+ via</button>`) : ''}</div></li>`
 						: '') +
-					`<li class="stop${i === S.sel ? ' on' : ''}" data-s="${i}"><span class="dot"><i class="${fut ? 'fut' : ''}" style="width:${r}px;height:${r}px"></i></span><button class="nm" id="s${i}" data-go="${i}"><b>${esc(s.n)}</b><span class="mut">${esc([s.r, s.c].filter(Boolean).join(', '))}${s.trips?.length ? `<br>${pl(s.trips.length, 'day trip')}` : ''}${s.hikes?.length ? `<br>${pl(s.hikes.length, 'hike')}, ${hk(d3.sum(s.hikes, (x) => x.km))}` : ''}</span></button><span class="days">${ds && ds[i][0] <= now && now < ds[i][1] ? '<em>You’re here</em>' : ''}${ds ? `<b>${span(...ds[i])}</b>` : ''}<span>${s.days ? pl(s.days, 'night') : 'passing'}</span></span>${e ? `<button class="star" id="f${i}" data-f="${i}" aria-pressed="${!!s.star}" aria-label="Favorite ${esc(s.n)}">${s.star ? '★' : '☆'}</button><span class="grip" title="Drag to reorder" aria-hidden="true"><svg viewBox="0 0 10 16"><circle cx="2" cy="2" r="1.500"/><circle cx="8" cy="2" r="1.500"/><circle cx="2" cy="8" r="1.500"/><circle cx="8" cy="8" r="1.500"/><circle cx="2" cy="14" r="1.500"/><circle cx="8" cy="14" r="1.500"/></svg></span>` : s.star ? '<span class="star">★</span>' : ''}${isHome(t, i) ? `<div class="hb">Not counted in the totals${e ? ` <button data-h="${i}" data-on="">Count it</button>` : ''}</div>` : e && t.stops.length > 2 && (!i || i === t.stops.length - 1) && s.cc !== t.stops[i ? i - 1 : 1].cc ? `<div class="hb"><button data-h="${i}" data-on="1">Leave out of totals</button></div>` : ''}</li>`
+					`<li class="stop${i === S.sel ? ' on' : ''}" data-s="${i}"><span class="dot"><i class="${fut ? 'fut' : ''}" style="width:${r}px;height:${r}px"></i></span><button class="nm" id="s${i}" data-go="${i}"><b>${esc(s.n)}</b><span class="mut">${esc([s.r, s.c].filter(Boolean).join(', '))}${s.trips?.length ? `<br>${pl(s.trips.length, 'day trip')}` : ''}${s.hikes?.length ? `<br>${pl(s.hikes.length, 'hike')}, ${hk(d3.sum(s.hikes, (x) => x.km))}` : ''}</span></button><span class="days">${ds && ds[i][0] <= now && now < ds[i][1] ? '<em>You’re here</em>' : ''}${ds ? `<b>${span(...ds[i])}</b>` : ''}<span>${s.days ? pl(s.days, 'night') : timed(t) ? 'passing' : ''}</span></span>${e ? `<button class="star" id="f${i}" data-f="${i}" aria-pressed="${!!s.star}" aria-label="Favorite ${esc(s.n)}">${s.star ? '★' : '☆'}</button><span class="grip" title="Drag to reorder" aria-hidden="true"><svg viewBox="0 0 10 16"><circle cx="2" cy="2" r="1.500"/><circle cx="8" cy="2" r="1.500"/><circle cx="2" cy="8" r="1.500"/><circle cx="8" cy="8" r="1.500"/><circle cx="2" cy="14" r="1.500"/><circle cx="8" cy="14" r="1.500"/></svg></span>` : s.star ? '<span class="star">★</span>' : ''}${isHome(t, i) ? `<div class="hb">Not counted in the totals${e ? ` <button data-h="${i}" data-on="">Count it</button>` : ''}</div>` : e && t.stops.length > 2 && (!i || i === t.stops.length - 1) && s.cc !== t.stops[i ? i - 1 : 1].cc ? `<div class="hb"><button data-h="${i}" data-on="1">Leave out of totals</button></div>` : ''}</li>`
 				);
 			})
 			.join('') ||
@@ -209,7 +209,7 @@ function panel() {
 		? [
 				[new Set(cn.map((s) => s.lat + ',' + s.lon)).size, 'places'],
 				[ls.length, 'countries'],
-				[days, 'nights'],
+				...(timed(t) ? [[days, 'nights']] : []),
 			]
 				.map(
 					([v, l]) =>
@@ -233,11 +233,11 @@ function panel() {
 			const a = provs?.get(l.cc),
 				k = new Set(
 					l.stops
-						.filter((s) => s.days > 0)
+						.filter((s) => s.days > 0 || !timed(t))
 						.map((s) => provOf(s)?.id)
 						.filter((x) => x !== undefined),
 				).size;
-			return `<li>${flag(l.cc)}<b>${esc(l.c)}</b><span class="mut">${pl(l.nights, 'night')}${a && a.length > 1 && k ? `, ${k} of ${a.length} provinces` : ''}</span></li>`;
+			return `<li>${flag(l.cc)}<b>${esc(l.c)}</b><span class="mut">${[timed(t) && pl(l.nights, 'night'), a && a.length > 1 && k && `${k} of ${a.length} provinces`].filter(Boolean).join(', ')}</span></li>`;
 		})
 		.join('');
 	const fv = n

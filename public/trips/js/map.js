@@ -329,7 +329,7 @@ function applyProv(m, reach) {
 							t.stops
 								.filter(
 									(s, i) =>
-										s.days > 0 &&
+										(s.days > 0 || !timed(t)) &&
 										!isHome(t, i) &&
 										(reach !== undefined ? i <= reach : !ds || ds[i][0] <= now),
 								)
