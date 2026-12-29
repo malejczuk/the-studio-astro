@@ -46,14 +46,13 @@ const fname = (x) =>
 	(trip()
 		.name.replace(/[^\p{L}\p{N} _-]/gu, '')
 		.trim() || 'My trip') + x;
-// Draws the open stop when one is zoomed in, or always the whole route when asked
-async function picture(route) {
+async function picture() {
 	await roadsReady();
 	const w = 1200,
 		h = 900,
 		st = await studio(w, h, 2);
 	try {
-		const one = !route && S.close >= 0,
+		const one = S.close >= 0,
 			t = trip(),
 			mi = d3.sum(t.stops, (s, i) => (i && counted(t, i) ? legMi(t, i) : 0)),
 			tot = d3.sum(core(t), (s) => s.days);
@@ -149,7 +148,8 @@ const vstate = (s) => {
 	$('vagain').hidden = s !== 'done';
 	$('vx').textContent = s === 'run' ? 'Stop' : 'Close';
 };
-$('video').onclick = () => {
+$('svideo').onclick = () => {
+	$('sdlg').close();
 	if (G.legs.length < 1) {
 		say('Add at least two stops to make a video.');
 		return;

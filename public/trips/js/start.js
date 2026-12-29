@@ -106,25 +106,17 @@ const siteSave = {
 		setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 	},
 };
-$('png').hidden = $('video').hidden = false;
-const savePicture = async (tell, route) => {
-	tell('Drawing the image…', true);
+$('spng').onclick = async () => {
+	const tell = (x) => ($('sm').textContent = x);
+	$('spng').disabled = true;
+	tell('Drawing the image…');
 	try {
-		await siteSave.save({ filename: fname('.png'), data: await picture(route) });
+		await siteSave.save({ filename: fname('.png'), data: await picture() });
 		tell('Image saved.');
 	} catch (e) {
 		tell(e?.code === 'declined' ? 'Image not saved.' : 'The image could not be saved.');
 	}
-};
-$('png').onclick = () => savePicture(say);
-$('spng').onclick = async () => {
-	$('spng').disabled = true;
-	await savePicture((x) => ($('sm').textContent = x), true);
 	$('spng').disabled = false;
-};
-$('svideo').onclick = () => {
-	$('sdlg').close();
-	$('video').click();
 };
 $('vsave').onclick = async () => {
 	try {

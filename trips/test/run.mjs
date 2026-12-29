@@ -361,15 +361,12 @@ try {
 	await wait(1500);
 
 	const image = page.waitForEvent('download', { timeout: 90000 });
-	await press(page, 'png');
+	await press(page, 'share');
+	await press(page, 'spng');
 	const png = path.join(out, 'route.png');
 	await (await image).saveAs(png);
 	check('the image is saved', fs.statSync(png).size > 100000, fs.statSync(png).size);
 
-	await press(page, 'share');
-	const shared = page.waitForEvent('download', { timeout: 90000 });
-	await press(page, 'spng');
-	check('the share box exports an image', (await shared).suggestedFilename().endsWith('.png'));
 	await press(page, 'svideo');
 	check('the share box opens the video maker', await page.evaluate(() => !document.getElementById('sdlg').open && document.getElementById('vdlg').open));
 	await page.evaluate(() => {

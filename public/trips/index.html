@@ -31,7 +31,7 @@ svg.i{width:20px;height:20px;fill:currentColor;display:block}
 #side{overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:14px;border-right:1px solid var(--line)}
 #side>*{flex:none}
 body.vd .rt{display:none!important}body:not(.vd) #days{display:none}
-#make{flex-wrap:wrap}#make button{padding:4px 8px;white-space:nowrap;flex:1 1 auto}#eg{flex-wrap:wrap}
+#eg{flex-wrap:wrap}
 #days{list-style:none;margin:0;padding:0}.day{display:grid;grid-template-columns:62px minmax(0,1fr);gap:10px;padding:12px 0;border-top:1px solid var(--line)}.day:first-child{border:0}
 .city{scroll-margin-top:40px;padding:14px 0 4px;border-top:2px solid var(--ink)}.city>.nm{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:0 8px;width:100%;padding:0}.city>.nm b{font-size:20px;font-weight:800}
 #days ol,#days ul{list-style:none;margin:0;padding:0}#days ul{display:grid;gap:6px}.any{display:grid;gap:6px;background:var(--soft);border-radius:8px;padding:8px;margin-top:6px}
@@ -79,7 +79,7 @@ h1{font-weight:800;font-size:30px;line-height:1.1;margin:4px 0}
 .md{display:inline-flex;align-items:center;gap:4px}.md svg.i{color:var(--ink)}.md select{border:0;background:none;padding:4px 2px;font-size:15px;color:var(--ink);field-sizing:content}
 .via{display:inline-flex;align-items:center;color:var(--ink)}.leg button{min-height:40px;padding:0 8px;border:0;background:none;color:var(--ink)}.via button{font-size:18px;color:var(--mut)!important}.addv{font-size:15px;font-weight:600}
 .vq{flex-basis:100%;position:relative;padding-bottom:8px}.vq input{width:100%;font-size:16px;color:var(--ink)}.vq .hits{color:var(--ink);font-size:16px}
-#make{display:flex;gap:8px}#make button{flex:1}
+#make button{width:100%}
 .seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--bg)}.seg button{border:0;border-radius:0;flex:1 0 auto;white-space:nowrap;padding:4px 11px}.seg button[aria-pressed=true]{background:var(--btn);color:var(--btnt);font-weight:600}
 </style>
 <aside id="side">
@@ -88,7 +88,7 @@ h1{font-weight:800;font-size:30px;line-height:1.1;margin:4px 0}
  <div class="row" id="bar"><select id="pick" aria-label="Choose a trip"></select><button id="new">New trip</button></div>
  <div><input id="name" aria-label="Trip name" maxlength="80" placeholder="Name this trip"><h1 id="h" hidden></h1>
  <label class="row mut" id="sd">Trip starts <input id="start" type="date" value=""></label><div class="mut" id="when"></div></div>
- <div id="make"><button id="video" class="go" hidden>Make a video</button><button id="png" hidden>Save image</button><button id="share" hidden>Share</button></div>
+ <div id="make"><button id="share" class="go" hidden>Share</button></div>
  <div class="seg" id="view" role="group" aria-label="View"><button value="route">Route</button><button value="days">Itinerary</button></div>
  <ol id="days"></ol>
  <dl id="stats" class="rt"></dl>
