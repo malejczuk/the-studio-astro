@@ -300,12 +300,6 @@ function style() {
 let riv = null,
 	provs = null,
 	showProv = pref('prov', 'on') === 'on';
-// A shared trip can ask to open without provinces. The visitor's own setting isn't changed
-const plainMap = () => {
-	if (!trip().plain) return;
-	showProv = false;
-	pvb();
-};
 const provOf = (s) => {
 	const l = provs?.get(s.cc);
 	if (!l) return null;
