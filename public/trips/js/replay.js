@@ -171,10 +171,11 @@ function film(m, view, secs, pad) {
 		},
 	};
 }
-function hud(g, w, h, dpr, q, total, safe = 0, sz = 1) {
+// hide leaves the date out, for a picture or video made with "Hide my dates" on
+function hud(g, w, h, dpr, q, total, safe = 0, sz = 1, hide = false) {
 	const t = trip(),
 		u = (Math.min(w, h) / 400) * sz,
-		ds = t.start ? pd(t.start) : null;
+		ds = t.start && !hide ? pd(t.start) : null;
 	g.setTransform(dpr, 0, 0, dpr, 0, 0);
 	g.textBaseline = 'alphabetic';
 	g.lineJoin = 'round';
@@ -189,7 +190,7 @@ function hud(g, w, h, dpr, q, total, safe = 0, sz = 1) {
 	g.textAlign = 'left';
 	g.font = `600 ${15 * u}px Overpass,sans-serif`;
 	g.fillText(t.name || 'My trip', x, y, w * 0.6);
-	const d = Math.min(total, Math.floor(q.day + 1e-6) + 1);
+	const d = Math.min(total, Math.floor(q.day + 1e-6));
 	g.font = `800 ${44 * u}px Overpass,sans-serif`;
 	y += 43 * u;
 	const s = `Day ${d}`;

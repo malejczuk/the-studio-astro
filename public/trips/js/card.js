@@ -72,27 +72,27 @@ function card() {
 	c.dataset.k = key;
 	if (q)
 		c.innerHTML = `${title(q, e)}<div class="mut">Day trip from ${esc(s.n)}, ${far(dist(s, q))} away</div><dl>${figs(q, e)}</dl>
- ${e ? `<label class="mut" for="dd">Date<input id="dd" type="date" value="${esc(q.date || '')}" ${ds ? `min="${iso(ds[i][0])}" max="${iso(ds[i][1])}"` : ''}></label>` : q.date ? `<div><b>${fmt(pd(q.date), 1)}</b></div>` : ''}
+ ${e ? `<label class="mut" for="dd">Date<input id="dd" type="date" value="${esc(q.date || '')}" ${ds ? `min="${iso(ds[i][0])}" max="${iso(ds[i][1])}"` : ''}></label>` : tripDay(t, i, q) ? `<div><b>${tripDay(t, i, q, 1)}</b></div>` : ''}
  ${e ? `<label class="mut">Notes<textarea id="cnote" maxlength="8000" placeholder="What was it like?">${esc(q.note)}</textarea></label>` : q.note ? `<p>${esc(q.note)}</p>` : ''}
  <div class="row act"><button id="bk">Back to ${esc(s.n)}</button>${e ? '<button id="rm">Remove</button>' : ''}</div>`;
 	else
 		c.innerHTML = `${title(s, P)}
  ${e ? `<div class="seg" id="tab" role="group" aria-label="Show"><button value="info" aria-pressed="${!P}">Info</button><button value="plan" aria-pressed="${P}">Plan</button></div>` : ''}
  <div class="nav"><button id="pv" ${i ? `aria-label="Previous stop, ${esc(t.stops[i - 1].n)}"` : 'disabled'}>‹ <span>${i ? esc(t.stops[i - 1].n) : 'Start'}</span></button><button id="fr">${up ? 'Zoom out' : 'Zoom in'}</button><button id="nx" ${t.stops[i + 1] ? `aria-label="Next stop, ${esc(t.stops[i + 1].n)}"` : 'disabled'}><span>${t.stops[i + 1] ? esc(t.stops[i + 1].n) : 'End'}</span> ›</button></div>
- ${d.ids.length > 1 ? `<div class="row act">${d.ids.map((q, j) => `<button id="v${j}" data-v="${q}" ${q === i ? 'class="go"' : ''}>${ds ? span(...ds[q]) : 'Visit ' + (j + 1)}</button>`).join('')}</div>` : ''}
+ ${d.ids.length > 1 ? `<div class="row act">${d.ids.map((q, j) => `<button id="v${j}" data-v="${q}" ${q === i ? 'class="go"' : ''}>${stay(t, q) || 'Visit ' + (j + 1)}</button>`).join('')}</div>` : ''}
  ${
 		P
 			? `<div class="two"><label class="mut">Arrive<input id="da" type="date" value="${ds ? iso(ds[i][0]) : ''}"></label><label class="mut">Leave<input id="dl" type="date" value="${ds ? iso(ds[i][1]) : ''}" ${ds ? `min="${iso(ds[i][0])}"` : ''}></label></div>
  <div class="row st"><button id="dm1" aria-label="One night less">−</button><input id="cd" inputmode="numeric" aria-label="Nights stayed" value="${s.days}"><button id="dp1" aria-label="One night more">+</button><span>${s.days === 1 ? 'night' : 'nights'}${d.ids.length > 1 ? ' this visit' : ''}</span></div>`
 			: `<dl class="f3"><div><dt>Nights</dt><dd>${num(d.days)}${d.ids.length > 1 ? `<small>over ${d.ids.length} visits</small>` : ''}</dd></div>${figs(s, P)}</dl>
- <dl class="f2">${ds ? `<div><dt>Dates</dt><dd>${span(...ds[i])}</dd></div>` : ''}${i ? `<div><dt>Getting here</dt><dd class="gh">${icon(s.mode)}${far(legMi(t, i))}</dd></div>` : ''}</dl>`
+ <dl class="f2">${stay(t, i) ? `<div><dt>${ds ? 'Dates' : 'When'}</dt><dd>${stay(t, i)}</dd></div>` : ''}${i ? `<div><dt>Getting here</dt><dd class="gh">${icon(s.mode)}${far(legMi(t, i))}</dd></div>` : ''}</dl>`
  }
  ${P && s.pin ? `<dl>${figs(s, true)}</dl>` : ''}
  ${P && (!i || i === t.stops.length - 1) ? `<label class="ck"><input type="checkbox" id="hm" ${s.home ? 'checked' : ''}><span>${i ? 'End' : 'Start'} point only: leave it out of the distance, countries and places</span></label>` : ''}
  ${e || todos(s).length ? `<button id="todo">Things to do${todos(s).length ? ` (${todos(s).length})` : ''}</button>` : ''}
  ${e ? `<label class="mut">Notes<textarea id="cnote" maxlength="8000" placeholder="What was it like?">${esc(s.note)}</textarea></label>` : s.note ? `<p>${esc(s.note)}</p>` : ''}
  ${P ? `<div class="hk"><b>Hikes${s.hikes?.length ? `, ${hk(d3.sum(s.hikes, (x) => x.km))}` : ''}</b>${(s.hikes || []).map((x, j) => `<div><input data-hn="${j}" aria-label="Hike name" maxlength="80" value="${esc(x.n)}"><input data-hk="${j}" inputmode="decimal" aria-label="Distance" value="${hk(x.km, 0)}"><span>${unit}</span><button data-hx="${j}" aria-label="Remove ${esc(x.n)}">×</button></div>`).join('')}<div><input id="hn" aria-label="New hike name" maxlength="80" placeholder="Add a hike"><input id="hd" inputmode="decimal" aria-label="Distance" placeholder="0"><span>${unit}</span><button id="ha" aria-label="Add hike">+</button></div></div>` : hks.length ? `<div><b>Hikes, ${hk(d3.sum(s.hikes, (x) => x.km))}</b>${s.hikes.map((x) => `<div class="hv"><span>${esc(x.n)}</span><span>${hk(x.km)}</span></div>`).join('')}</div>` : ''}
- ${tr.length || P ? `<div><b>Day trips</b>${tr.map((q, j) => `<button class="dt" data-d="${j}" id="dt${j}"><i></i><span>${esc(q.n)}</span><span class="mut">${q.date ? fmt(pd(q.date)) + ', ' : ''}${far(dist(s, q))}</span></button>`).join('')}${P ? `<input id="dq" type="text" role="combobox" aria-expanded="false" aria-controls="dhits" autocomplete="off" aria-label="Add a day trip" placeholder="Add a day trip"><ul class="hits" id="dhits" role="listbox" hidden></ul>` : ''}</div>` : ''}
+ ${tr.length || P ? `<div><b>Day trips</b>${tr.map((q, j) => `<button class="dt" data-d="${j}" id="dt${j}"><i></i><span>${esc(q.n)}</span><span class="mut">${tripDay(t, i, q) ? tripDay(t, i, q) + ', ' : ''}${far(dist(s, q))}</span></button>`).join('')}${P ? `<input id="dq" type="text" role="combobox" aria-expanded="false" aria-controls="dhits" autocomplete="off" aria-label="Add a day trip" placeholder="Add a day trip"><ul class="hits" id="dhits" role="listbox" hidden></ul>` : ''}</div>` : ''}
  ${P ? `<div class="row act"><button id="up" ${i ? '' : 'disabled'}>Move earlier</button><button id="dn" ${i < t.stops.length - 1 ? '' : 'disabled'}>Move later</button><button id="rm">Remove</button></div>` : ''}`;
 	c.scrollTop = was === key ? scr : 0;
 	c.querySelectorAll('#tab button').forEach(
@@ -162,6 +162,7 @@ function card() {
 	on('dd', 'change', (ev) =>
 		edit((t) => {
 			const v = ev.target.value;
+			delete get(t).day;
 			if (DAY.test(v)) get(t).date = v;
 			else delete get(t).date;
 		}),

@@ -111,8 +111,10 @@ async function embedTests(link) {
 	await ready(page);
 	await press(page, 'share');
 	await wait(600);
+	// Drawing the roads can keep the page busy for a while, so wait for the copy rather than a fixed time
+	await page.evaluate(() => navigator.clipboard.writeText('nothing yet'));
 	await press(page, 'slink');
-	await wait(300);
+	await until(() => page.evaluate(async () => (await navigator.clipboard.readText()) !== 'nothing yet'), 5000);
 	const plain = await page.evaluate(() => navigator.clipboard.readText());
 	const packed = await page.evaluate(() => pack(trip(), false));
 	check('the share link has the same form as before', plain === home + '#t=' + packed, plain);
@@ -130,6 +132,52 @@ async function embedTests(link) {
 	await page.evaluate(() => document.getElementById('snote').click());
 	await wait(600);
 	check('unless they are asked for', await notes((await copyCode()).match(/src="([^"]*)"/)[1]));
+
+	// Hiding dates takes them out of the link itself, not only off the screen
+	const open = (url) => page.evaluate((u) => unpack(u.split('#t=')[1]), url);
+	check('dates are shared unless they are hidden', (await open(plain)).start === sample.start);
+	await page.evaluate(() => {
+		trip().stops[1].trips = [{ ...trip().stops[2], trips: undefined, n: 'Sintra', date: '2030-05-02' }];
+		document.getElementById('shide').click();
+	});
+	await wait(600);
+	const hidden = (await copyCode()).match(/src="([^"]*)"/)[1];
+	const bare = await open(hidden);
+	check('hidden dates are not in the embed code', !/2030/.test(JSON.stringify(bare)) && bare.start === '' && bare.stops[1].trips[0].day === 1, bare);
+	await page.screenshot({ path: path.join(out, 'share.png') });
+	check('the share dialog fits the screen', await page.evaluate(() => document.getElementById('sdlg').scrollWidth <= document.getElementById('sdlg').clientWidth));
+	await press(page, 'scopy');
+	await wait(300);
+	const list = await page.evaluate(() => navigator.clipboard.readText());
+	check('nor in the text list, which keeps the day trip on its day', /Day 1: Lisbon\n  Day trip to Sintra/.test(list) && !/May/.test(list), list);
+	await press(page, 'sx');
+	await press(page, 'share');
+	await wait(600);
+	check('hiding dates is remembered', await page.evaluate(() => document.getElementById('shide').checked));
+	const guest = (await phone()).page;
+	await guest.goto(hidden.replace('?embed', ''));
+	await ready(guest);
+	await guest.evaluate(() => document.querySelector('#view [value=days]').click());
+	const days = await guest.textContent('#days');
+	check('a friend sees day numbers and no dates', /Day0/.test(days) && /Day1/.test(days) && days.includes('Sintra') && !/May|2030/.test(await guest.evaluate(() => document.getElementById('side').innerText)), days);
+	await guest.evaluate(() => document.querySelector('#view [value=route]').click());
+	const stays = await guest.evaluate(() => [...document.querySelectorAll('#stops .days b')].map((x) => x.textContent).join());
+	check('stops show days instead of dates', stays === 'Day 0,Days 0–3,Days 3–5,Days 5–9,Days 9–11,Day 11', stays);
+	check('days fit on a phone', (await guest.evaluate(() => document.documentElement.scrollWidth)) === 390);
+	await guest.evaluate(() => setSheet('full'));
+	await wait(600);
+	await guest.screenshot({ path: path.join(out, 'hidden-dates.png') });
+	await guest.goto(hidden);
+	await until(() => guest.evaluate(() => S.ready && !!cw && M.loaded()).catch(() => false));
+	await guest.evaluate(() => select(1));
+	await wait(1500);
+	const stop = await guest.evaluate(() => document.getElementById('card').innerText);
+	check('an embed’s stop card shows days too', stop.includes('Days 0–3') && stop.includes('Day 1, ') && !/May|2030/.test(stop), stop);
+	await guest.screenshot({ path: path.join(out, 'hidden-dates-embed.png') });
+	await guest.context().close();
+	await press(page, 'shide');
+	await page.evaluate(() => delete trip().stops[1].trips);
+	await press(page, 'sx');
 
 	// The visitor has their own trips and settings on the same site
 	await page.evaluate(() => {
@@ -337,7 +385,7 @@ try {
 	check('notes are left out unless asked for', !seen.text.includes('private note'));
 	check('looking saves nothing', (await saved(friend)).length === 0);
 	await press(friend, 'keepit');
-	await wait(1200);
+	await until(async () => (await saved(friend)).length, 5000);
 	check('a friend can save a copy', (await saved(friend)).length === 1 && !(await friend.evaluate(() => location.hash)));
 
 	const broken = (await phone()).page;
@@ -394,10 +442,24 @@ try {
 	// The first image can take well over a minute on a computer without a graphics card
 	const image = page.waitForEvent('download', { timeout: 240000 });
 	await press(page, 'share');
+	// Pictures and videos write their text on a canvas, so note what is written
+	await page.evaluate(() => {
+		document.getElementById('shide').click();
+		window.drawn = new Set();
+		const f = CanvasRenderingContext2D.prototype.fillText;
+		CanvasRenderingContext2D.prototype.fillText = function (x, ...a) {
+			if (this.canvas !== document.getElementById('over')) window.drawn.add(String(x));
+			return f.call(this, x, ...a);
+		};
+	});
+	const undatedText = () => page.evaluate(() => [...window.drawn].some((x) => x.includes('Sample trip')) && ![...window.drawn].some((x) => /2030/.test(x)));
 	await press(page, 'spng');
 	const png = path.join(out, 'route.png');
 	await (await image).saveAs(png);
 	check('the image is saved', fs.statSync(png).size > 100000, fs.statSync(png).size);
+
+	check('hidden dates are not in the image', await undatedText(), await page.evaluate(() => [...window.drawn]));
+	await page.evaluate(() => window.drawn.clear());
 
 	await press(page, 'svideo');
 	check('the share box opens the video maker', await page.evaluate(() => !document.getElementById('sdlg').open && document.getElementById('vdlg').open));
@@ -411,6 +473,7 @@ try {
 	});
 	const done = await until(() => page.evaluate(() => !document.getElementById('vout').hidden), 240000);
 	check('a video is made', done, await page.textContent('#vm'));
+	check('nor in the video', await undatedText(), await page.evaluate(() => [...window.drawn]));
 	if (done) {
 		const film = page.waitForEvent('download');
 		await press(page, 'vsave');
