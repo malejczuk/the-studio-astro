@@ -267,6 +267,12 @@ try {
 		return Math.round(d3.sum(w.slice(1), (p, i) => kmBetween(w[i], p)));
 	});
 	check('a route can turn where two roads cross', turn > 60 && turn < 110, turn);
+	// The source leaves Berat's road unconnected at both ends
+	const berat = await page.evaluate(() => {
+		const w = road({ lon: 19.9522, lat: 40.7058 }, { lon: 19.8189, lat: 41.3275 });
+		return w && Math.round(d3.sum(w.slice(1), (p, i) => kmBetween(w[i], p)));
+	});
+	check('a road with loose ends is joined to the rest', berat > 90 && berat < 140, berat);
 	const sea = await page.evaluate(() => road({ lon: -123.12, lat: 49.28 }, { lon: -123.37, lat: 48.43 }));
 	check('no road is drawn to an island without one', sea === null, sea?.length);
 

@@ -101,6 +101,87 @@ for p in lines:
         if a != b:
             near[a].add(b)
             near[b].add(a)
+
+# Some places only have a short road that touches no other. Join each separate piece to the nearest one,
+# unless there is sea between them
+REACH = 25.0  # km
+world = json.load(open('../../public/trips/world-10m.json'))
+(sx, sy), (tx, ty) = world['transform']['scale'], world['transform']['translate']
+used = collections.Counter()
+
+
+def count(x):
+    for y in x:
+        count(y) if isinstance(y, list) else used.update([y if y >= 0 else ~y])
+
+
+for g in world['objects']['countries']['geometries']:
+    count(g.get('arcs', []))
+coast = collections.defaultdict(list)
+for n, arc in enumerate(world['arcs']):
+    if used[n] != 1:  # an arc shared by two countries is a border, not a shore
+        continue
+    x = y = 0
+    p = []
+    for dx, dy in arc:
+        x, y = x + dx, y + dy
+        p.append(((x * sx + tx) * 1000, (y * sy + ty) * 1000))
+    for a, b in zip(p, p[1:]):
+        for i in range(int(min(a[0], b[0]) // CELL), int(max(a[0], b[0]) // CELL) + 1):
+            for j in range(int(min(a[1], b[1]) // CELL), int(max(a[1], b[1]) // CELL) + 1):
+                coast[i, j].append((a, b))
+
+
+def wet(a, b):
+    for i in range(min(a[0], b[0]) // CELL, max(a[0], b[0]) // CELL + 1):
+        for j in range(min(a[1], b[1]) // CELL, max(a[1], b[1]) // CELL + 1):
+            if any(crossing(a, b, c, d) for c, d in coast.get((i, j), ())):
+                return True
+    return False
+
+
+group = {}
+
+
+def top(q):
+    while group.setdefault(q, q) != q:
+        group[q] = group[group[q]]
+        q = group[q]
+    return q
+
+
+for a in near:
+    for b in near[a]:
+        group[top(a)] = top(b)
+size = collections.Counter(top(q) for q in near)
+spots = collections.defaultdict(list)
+for q in near:
+    spots[q[0] // 250, q[1] // 250].append(q)
+piece = {q: top(q) for q in near}
+gaps = []
+ends = []
+for a in near:
+    if size[piece[a]] > 2000:  # the big networks are reached from the small ones
+        continue
+    wide = 1 + int(REACH / (27.8 * max(0.1, math.cos(math.radians(a[1] / 1000)))))
+    best = {}
+    for i in range(-wide, wide + 1):
+        for j in (-1, 0, 1):
+            for b in spots.get((a[0] // 250 + i, a[1] // 250 + j), ()):
+                k = piece[b]
+                if k != piece[a] and km(a, b) < min(REACH, best.get(k, (REACH,))[0]):
+                    best[k] = (km(a, b), a, b)
+    gaps += best.values()
+    if best and len(near[a]) == 1:
+        ends.append(min(best.values()))
+filled = 0
+# Every loose end of a piece is joined, or it could only be reached from its far end
+for n, (d, a, b) in enumerate(sorted(ends) + sorted(gaps)):
+    if (n < len(ends) or top(a) != top(b)) and b not in near[a] and not wet(a, b):
+        group[top(a)] = top(b)
+        near[a].add(b)
+        near[b].add(a)
+        filled += 1
 done = set()
 
 
@@ -148,4 +229,4 @@ for junctions in (True, False):  # the second pass picks up rings with no juncti
                     row += [r[0] - q[0], r[1] - q[1]]
                 out.append(row)
 json.dump(out, open('../../public/trips/roads.json', 'w'), separators=(',', ':'))
-print(len(lines) - len(links), 'roads,', len(crossed), 'crossings,', len(links), 'joins,', len(out), 'stretches')
+print(len(lines) - len(links), 'roads,', len(crossed), 'crossings,', len(links), 'joins,', filled, 'gaps,', len(out), 'stretches')
