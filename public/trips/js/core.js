@@ -228,6 +228,9 @@ const clean = (t) => ({
 	name: String(t?.name ?? ''),
 	start: /^\d{4}-\d\d-\d\d$/.test(t?.start) ? t.start : '',
 	made: fin(t?.made, 0),
+	// Optional looks: every dot the same size, and provinces off when a shared link opens
+	...(t?.even ? { even: true } : {}),
+	...(t?.plain ? { plain: true } : {}),
 	stops: (Array.isArray(t?.stops) ? t.stops : []).map((s) => ({
 		...spot(s),
 		days: Math.max(0, fin(s.days, 1)),

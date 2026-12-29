@@ -7,6 +7,7 @@ async function startEmbed() {
 		if (!location.hash.startsWith('#t=')) throw Error('no trip');
 		S.trips.set('shared', await unpack(location.hash.slice(3)));
 		S.cur = 'shared';
+		plainMap();
 	} catch {
 		$('bad').hidden = false;
 		$('tools').hidden = $('load').hidden = true;

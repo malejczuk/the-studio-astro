@@ -8,6 +8,7 @@ const my = (la) => Math.log(Math.tan(Math.PI / 4 + (Math.max(-84, Math.min(84, l
 	unmy = (y) => ((2 * Math.atan(Math.exp(y)) - Math.PI / 2) * 180) / Math.PI;
 // Dots grow almost in step with nights, and long trips are scaled so the longest stay is never huge
 const rad = (d) => {
+	if (trip().even) return 6;
 	if (d <= 0) return 3.5;
 	const m = Math.max(1, G.maxd || 1),
 		R = Math.min(34, 2.4 + 3.9 * m ** 0.88);

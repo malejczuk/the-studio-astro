@@ -1,6 +1,8 @@
 {
 	"name": "Wilfred Clairmont, 1917–1919",
 	"start": "",
+	"even": true,
+	"plain": true,
 	"stops": [
 		{
 			"n": "Liverpool",

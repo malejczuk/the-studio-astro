@@ -24,6 +24,7 @@ How it fits together:
 - Every loaded trip passes through `clean()` and `spot()` in `core.js`. A new field must be added there or it is silently dropped.
 - Don't redraw a form while someone is typing in it.
 - Share links hold the whole trip after `#t=`. Links already sent must keep working, so only add optional fields.
+- A trip can carry `even: true` (all dots one size) and `plain: true` (a shared link or embed opens with provinces off). There are no buttons for them; Wilfred Clairmont's map uses both.
 - The storage key `route-map-trips` must not change, or people lose their trips.
 - Land, car and motorcycle legs follow roads from `roads.json` (Natural Earth, main roads only), found on the device by `js/roads.js`. A leg with no road route is drawn straight.
 - `sw.js` keeps map data and libraries on the device. After changing any `.json`, `sat/` or `lib/` file, raise `V` there.
