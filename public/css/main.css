@@ -197,6 +197,19 @@ footer ul {
   align-items: center;
 }
 
+/* Room for each class on one line: a wide enough text column, or stacked */
+@media (min-width: 900px) {
+  .yoga-teaching {
+    grid-template-columns: minmax(0, 1fr) minmax(28rem, 1fr);
+  }
+}
+
+@media (min-width: 769px) and (max-width: 899px) {
+  .yoga-teaching {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .yoga-section + .yoga-section {
   margin-top: 4rem;
 }
