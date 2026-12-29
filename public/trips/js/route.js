@@ -190,7 +190,7 @@ function panel() {
 	$('keepit').hidden = !sh;
 	$('bar').hidden = ex || (sh && S.trips.size < 2);
 	$('new').hidden = !(S.edit && S.ready);
-	$('share').hidden = t.stops.length < 1;
+	$('share').hidden = $('video').hidden = t.stops.length < 1;
 	$('view').hidden = !t.stops.length && !e;
 	$('safe').hidden = !e;
 	$('find').hidden = !e;
