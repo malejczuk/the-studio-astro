@@ -1,7 +1,7 @@
 ---
 layout: ../../layouts/BaseLayout.astro
 title: Yoga
-description: "I teach three weekly classes at Adarsha Yoga."
+description: "I teach four weekly classes at Adarsha Yoga."
 ---
 
 # Yoga
@@ -13,13 +13,14 @@ description: "I teach three weekly classes at Adarsha Yoga."
 <div class="pair-text">
 
 ## Teaching in Barcelona
-I teach three weekly classes at **Adarsha Yoga**:
-* **Mondays, 08:30-09:30** -- Hatha Vinyasa
-* **Wednesdays, 20:00-21:15** -- Hatha Vinyasa
-* **Fridays, 17:15-18:15** -- Hatha Fuerza
+I teach four weekly classes at **Adarsha Yoga**:
+* **Mondays, 20:15-21:15** -- Hatha Vinyasa I
+* **Tuesdays, 18:00-19:00** -- Hatha Fuerza
+* **Wednesdays, 20:15-21:15** -- Hatha Vinyasa I
+* **Thursdays, 18:00-19:00** -- Yoga Integral + Meditation
 
 Come to a class!
-See the [studio website](https://adarshayoga.es/yoga/) or contact me directly for more information.
+See the [studio website](https://adarshayoga.es/) or contact me directly for more information.
 
 </div>
 </div>
