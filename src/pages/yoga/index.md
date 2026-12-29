@@ -13,14 +13,14 @@ description: "I teach four weekly classes at Adarsha Yoga."
 <div class="pair-text">
 
 ## Teaching in Barcelona
-I teach four weekly classes at **Adarsha Yoga**:
+I teach four weekly classes at [**Adarsha Yoga**](https://adarshayoga.es/):
 * **Mondays, 20:15-21:15** -- Hatha Vinyasa&nbsp;I
 * **Tuesdays, 18:00-19:00** -- Hatha Vinyasa&nbsp;I
 * **Wednesdays, 20:15-21:15** -- Hatha Vinyasa&nbsp;I
 * **Fridays, 18:00-19:00** -- Hatha Fuerza
 
 Come to a class!
-See the [studio website](https://adarshayoga.es/) or contact me directly for more information.
+[Book online](https://www.momoyoga.com/adarsha-yoga/schedule) or contact me directly for more information.
 
 </div>
 </div>
