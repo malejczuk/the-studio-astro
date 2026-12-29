@@ -270,9 +270,14 @@ try {
 	const quiet = await page.evaluate(() => {
 		const at = (n, lon, lat, x) => ({ n, lon, lat, mode: 'car', days: 1, ...x }),
 			t = clean({ stops: [at('Tirana', 19.8189, 41.3275), at('Ksamil', 19.9997, 39.7689, { via: [at('Bend', 19.528, 41.311, { quiet: true })] })] });
-		return [t.stops[1].via[0].quiet, hop(t, 1)];
+		// Through Durrës: hidden, the route skips the way in to the city and back
+		const d = clean({ stops: [at('Tirana', 19.8189, 41.3275), at('Ksamil', 19.9997, 39.7689, { via: [at('Durrës', 19.4547, 41.3235)] })] }),
+			far = legMi(d, 1);
+		d.stops[1].via[0].quiet = true;
+		return [t.stops[1].via[0].quiet, hop(t, 1), far - legMi(d, 1), ways(d, 1).flat().some((p) => p[0] === 19.4547)];
 	});
-	check('a quiet via point is kept but not named', quiet[0] === true && !quiet[1].includes('Bend'), quiet);
+	check('a hidden via point is kept but not named', quiet[0] === true && !quiet[1].includes('Bend'), quiet);
+	check('a hidden via point adds no detour', quiet[2] > 3 && !quiet[3], quiet);
 	// The source leaves Berat's road unconnected at both ends
 	const berat = await page.evaluate(() => {
 		const w = road({ lon: 19.9522, lat: 40.7058 }, { lon: 19.8189, lat: 41.3275 });
