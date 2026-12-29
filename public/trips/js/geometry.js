@@ -15,6 +15,8 @@ const rad = (d) => {
 		R = Math.min(34, 2.4 + 3.9 * m ** 0.88);
 	return 4 + (R - 4) * Math.min(1, d / m) ** 0.88;
 };
+// The places passed through that are shown, without the quiet points that only bend the route
+const loud = (s) => (s.via || []).filter((v) => !v.quiet);
 const legMi = (t, i) => {
 	let m = 0,
 		a = t.stops[i - 1];
@@ -77,7 +79,7 @@ function geom() {
 						]);
 					}
 				}
-				if (w !== s) vias.push({ p: b, n: w.n, leg: i - 1, fut });
+				if (w !== s && !w.quiet) vias.push({ p: b, n: w.n, leg: i - 1, fut });
 				a = b;
 				o = w;
 			}

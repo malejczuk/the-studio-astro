@@ -244,7 +244,8 @@ const clean = (t) => ({
 					via: s.via
 						.map((v) => {
 							const { note, ...q } = spot(v);
-							return q;
+							// Quiet: it only bends the route, with no dot or name
+							return v?.quiet ? { ...q, quiet: true } : q;
 						})
 						.filter((v, i, a) => !i || v.n !== a[i - 1].n || v.lat !== a[i - 1].lat),
 				}

@@ -267,6 +267,12 @@ try {
 		return Math.round(d3.sum(w.slice(1), (p, i) => kmBetween(w[i], p)));
 	});
 	check('a route can turn where two roads cross', turn > 60 && turn < 110, turn);
+	const quiet = await page.evaluate(() => {
+		const at = (n, lon, lat, x) => ({ n, lon, lat, mode: 'car', days: 1, ...x }),
+			t = clean({ stops: [at('Tirana', 19.8189, 41.3275), at('Ksamil', 19.9997, 39.7689, { via: [at('Bend', 19.528, 41.311, { quiet: true })] })] });
+		return [t.stops[1].via[0].quiet, hop(t, 1)];
+	});
+	check('a quiet via point is kept but not named', quiet[0] === true && !quiet[1].includes('Bend'), quiet);
 	// The source leaves Berat's road unconnected at both ends
 	const berat = await page.evaluate(() => {
 		const w = road({ lon: 19.9522, lat: 40.7058 }, { lon: 19.8189, lat: 41.3275 });
