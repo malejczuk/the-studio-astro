@@ -339,7 +339,7 @@ async function blankTests() {
 	await open(2, 'da', '2027-03-20');
 	check('a date after two blank stops asks for the first', (await page.textContent('#msg')).includes('Lima') && (await page.inputValue('#da')) === '', await page.textContent('#msg'));
 	await open(1, 'da', '2027-03-14');
-	await wait(900);
+	await until(async () => JSON.stringify(await nights()) === '[4,null,2,null]', 5000);
 	check('an arrival date sets the nights before it only', JSON.stringify(await nights()) === '[4,null,2,null]', await nights());
 
 	await page.evaluate(() => document.querySelector('#view [value=days]').click());
@@ -355,7 +355,7 @@ async function blankTests() {
 	check('setting the nights fills in the dates', JSON.stringify(await dated()) === '["Mar 10–14","Mar 14–17","Mar 17–19","Mar 19"]', await dated());
 	await open(1, 'cd', '');
 	await open(0, 'cd', '0');
-	await wait(900);
+	await until(async () => JSON.stringify(await nights()) === '[0,null,2,null]', 5000);
 	check('nights can be cleared, and 0 stays 0', JSON.stringify(await nights()) === '[0,null,2,null]', await nights());
 	await page.screenshot({ path: path.join(out, 'blank-card.png') });
 
