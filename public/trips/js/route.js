@@ -191,6 +191,7 @@ function panel() {
 	$('h').textContent = t.name || 'Untitled trip';
 	if (document.activeElement !== $('name')) $('name').value = t.name;
 	if (document.activeElement !== $('start')) $('start').value = t.start;
+	$('start').setAttribute('value', t.start); // the blank style in index.html looks at the attribute
 	$('pick').innerHTML = [...S.trips]
 		.sort((a, b) => b[1].made - a[1].made)
 		.map(([id, x]) => `<option value="${esc(id)}">${esc(x.name || 'Untitled trip')}</option>`)

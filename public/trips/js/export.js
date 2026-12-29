@@ -148,7 +148,8 @@ const vstate = (s) => {
 	$('vagain').hidden = s !== 'done';
 	$('vx').textContent = s === 'run' ? 'Stop' : 'Close';
 };
-$('video').onclick = () => {
+$('svideo').onclick = () => {
+	$('sdlg').close();
 	if (G.legs.length < 1) {
 		say('Add at least two stops to make a video.');
 		return;

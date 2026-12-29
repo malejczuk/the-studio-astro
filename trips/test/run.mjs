@@ -282,10 +282,27 @@ try {
 	check('no road is drawn to an island without one', sea === null, sea?.length);
 
 	await page.evaluate(() => document.querySelector('#view [value=days]').click());
-	check('one row per date', (await page.locator('#days .day').count()) === 12, await page.locator('#days .day').count());
-	await page.locator('#days textarea').nth(1).fill('Tram 28, día ñ 日本\nLunch');
+	// 11 nights: a travel day has a row in the city you leave and in the one you reach
+	check('every city has its days, arriving to leaving', (await page.locator('#days .day').count()) === 17, await page.locator('#days .day').count());
+	check('text written earlier is still there', (await page.inputValue('#days textarea.plan')) === 'Old free text');
+	// Lisbon is the second stop: one idea by hand, then a pasted list
+	await page.locator('#a1-any').fill('Tram 28, día ñ 日本');
+	await page.locator('#a1-any').press('Enter');
+	await page.locator('#a1-any').fill('- Fado night\n2. Belém tower\n\n');
+	await page.locator('#a1-1').fill('Lunch at the market');
+	await page.locator('#a1-1').press('Enter');
+	await page.locator('#days select[data-k="1"][data-j="1"]').selectOption('2');
 	await wait(1200);
-	check('a day plan is saved', (await saved(page))[0].stops[1].plan?.[1]?.includes('日本'), await saved(page));
+	const todo = async () => (await saved(page))[0].stops[1].todo;
+	check('ideas and day items are saved', JSON.stringify((await todo())?.map((x) => [x.t, x.d ?? null])) === JSON.stringify([['Tram 28, día ñ 日本', null], ['Fado night', 2], ['Belém tower', null], ['Lunch at the market', 1]]), await todo());
+	await page.locator('#days .rmt[data-k="1"][data-j="2"]').click();
+	await wait(300);
+	await press(page, 'undo');
+	await wait(1200);
+	check('a removed item comes back with undo', (await todo()).length === 4, await todo());
+	await page.locator('#days select[data-k="1"][data-j="1"]').selectOption('3');
+	const lisbon = await page.locator('#days [data-c="1"] .day').last().evaluate((x) => [x.innerText.includes('Leaving'), x.querySelector('.td textarea')?.value]);
+	check('plans for the day you leave stay with that city', lisbon[0] && lisbon[1] === 'Fado night', lisbon);
 	check('nothing is wider than the screen', (await page.evaluate(() => document.documentElement.scrollWidth)) === 390);
 	await page.screenshot({ path: path.join(out, 'days.png') });
 
@@ -294,7 +311,7 @@ try {
 	await press(page, 'scopy');
 	await wait(300);
 	const text = await page.evaluate(() => navigator.clipboard.readText());
-	check('the text list has the plan', text.includes('Tram 28') && text.includes('Lisbon to Évora'), text);
+	check('the text list has the plan', text.includes('Tram 28') && text.includes('Any day in Lisbon') && text.includes('• Fado night') && text.includes('Lisbon to Évora'), text);
 	await press(page, 'slink');
 	await wait(300);
 	const link = await page.evaluate(() => navigator.clipboard.readText());
@@ -304,8 +321,8 @@ try {
 	const friend = (await phone()).page;
 	await friend.goto(link);
 	await ready(friend);
-	const seen = await friend.evaluate(() => ({ text: document.body.textContent, edit: document.querySelectorAll('#days textarea').length, plan: document.querySelector('#days p')?.textContent }));
-	check('a friend sees the plan and cannot edit it', seen.plan?.includes('日本') && seen.edit === 0, seen.plan);
+	const seen = await friend.evaluate(() => ({ text: document.body.textContent, edit: document.querySelectorAll('#days textarea').length, plan: document.getElementById('days').textContent }));
+	check('a friend sees the plan and cannot edit it', seen.plan.includes('日本') && seen.plan.includes('Old free text') && seen.edit === 0, seen.plan);
 	check('notes are left out unless asked for', !seen.text.includes('private note'));
 	check('looking saves nothing', (await saved(friend)).length === 0);
 	await press(friend, 'keepit');
@@ -326,6 +343,11 @@ try {
 	await press(page, 'nx');
 	await wait(2000);
 	check('next goes to the next stop', (await page.textContent('#card h2'))?.includes('Évora'));
+	await press(page, 'todo');
+	await wait(1000);
+	check('a card opens the things to do there', await page.locator('#days [data-c="2"]').isVisible());
+	await page.screenshot({ path: path.join(out, 'todo.png') });
+	await page.evaluate(() => document.querySelector('#view [value=route]').click());
 	await press(page, 'fit');
 	await wait(1500);
 
@@ -360,12 +382,14 @@ try {
 
 	// The first image can take well over a minute on a computer without a graphics card
 	const image = page.waitForEvent('download', { timeout: 240000 });
-	await press(page, 'png');
+	await press(page, 'share');
+	await press(page, 'spng');
 	const png = path.join(out, 'route.png');
 	await (await image).saveAs(png);
 	check('the image is saved', fs.statSync(png).size > 100000, fs.statSync(png).size);
 
-	await press(page, 'video');
+	await press(page, 'svideo');
+	check('the share box opens the video maker', await page.evaluate(() => !document.getElementById('sdlg').open && document.getElementById('vdlg').open));
 	await page.evaluate(() => {
 		document.querySelector('#vshape [value=square]').click();
 		document.querySelector('#vcam [value=all]').click();
