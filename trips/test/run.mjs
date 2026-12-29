@@ -181,7 +181,7 @@ async function embedTests(link) {
 	await guest.evaluate(() => select(1));
 	await wait(1500);
 	const stop = await guest.evaluate(() => document.getElementById('card').innerText);
-	check('an embed’s stop card shows days too', stop.includes('Days 0–3') && stop.includes('Day 1, ') && !/May|2030/.test(stop), stop);
+	check('an embed’s stop card shows days too', stop.includes('Days 0–3 of 11') && stop.includes('Day 1, ') && !/May|2030/.test(stop), stop);
 	await guest.screenshot({ path: path.join(out, 'hidden-dates-embed.png') });
 	await guest.context().close();
 	await press(page, 'shide');
@@ -333,10 +333,13 @@ async function blankTests() {
 		await page.fill('#' + id, v);
 		await page.evaluate((id) => document.getElementById(id)?.dispatchEvent(new Event('change')), id);
 	};
+	// The start date is still being saved, and "Saved" would replace the message looked for here
+	await until(async () => (await saved(page))[0].start === '2027-03-10', 5000);
+	await wait(200);
 	await open(2, 'da', '2027-03-20');
 	check('a date after two blank stops asks for the first', (await page.textContent('#msg')).includes('Lima') && (await page.inputValue('#da')) === '', await page.textContent('#msg'));
 	await open(1, 'da', '2027-03-14');
-	await wait(900);
+	await until(async () => JSON.stringify(await nights()) === '[4,null,2,null]', 5000);
 	check('an arrival date sets the nights before it only', JSON.stringify(await nights()) === '[4,null,2,null]', await nights());
 
 	await page.evaluate(() => document.querySelector('#view [value=days]').click());
@@ -352,7 +355,7 @@ async function blankTests() {
 	check('setting the nights fills in the dates', JSON.stringify(await dated()) === '["Mar 10–14","Mar 14–17","Mar 17–19","Mar 19"]', await dated());
 	await open(1, 'cd', '');
 	await open(0, 'cd', '0');
-	await wait(900);
+	await until(async () => JSON.stringify(await nights()) === '[0,null,2,null]', 5000);
 	check('nights can be cleared, and 0 stays 0', JSON.stringify(await nights()) === '[0,null,2,null]', await nights());
 	await page.screenshot({ path: path.join(out, 'blank-card.png') });
 
@@ -361,6 +364,21 @@ async function blankTests() {
 		return t.stops.map((_, i) => stay(t, i));
 	});
 	check('day numbers stop at the first blank stop too', JSON.stringify(shown) === '["Days 0–4","Day 4","",""]', shown);
+	// What the card says, with every night set, one blank, none at all, dates, and home at the start
+	const says = await page.evaluate(() => {
+		const of = (days, start = '', home) => {
+			const t = { ...trip(), start, stops: trip().stops.map(({ home: _, ...s }, i) => ({ ...s, days: days[i], ...(home && !i ? { home } : {}) })) };
+			return t.stops.map((_, i) => standing(t, i)?.join(' ') ?? '').join(', ');
+		};
+		return [of([1, 2, 0, 2]), of([4, null, 2, 1]), of([null, null, null, null]), of([1, null, 2, 1], '2030-03-10'), of([0, null, null, null], '', true)];
+	});
+	check('a card counts days out of the whole trip, or stops when days are unknown', JSON.stringify(says) === JSON.stringify([
+		'When Days 0–1 5, When Days 1–3 5, When Day 3 5, When Days 3–5 5',
+		'When Days 0–4 0, When Day 4 0, Stop 3 4, Stop 4 4',
+		'Stop 1 4, Stop 2 4, Stop 3 4, Stop 4 4',
+		'Dates Mar 10–11 0, Dates Mar 11 0, Stop 3 4, Stop 4 4',
+		', Stop 1 3, Stop 2 3, Stop 3 3',
+	]), says);
 
 	const copy = await page.evaluate(async () => (await unpack(await pack(trip()))).stops.map((s) => s.days));
 	check('blank nights survive sharing', JSON.stringify(copy) === '[0,null,2,null]', copy);
