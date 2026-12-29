@@ -27,8 +27,8 @@ const photography = defineCollection({
 		/** Shown in search results and link previews; defaults to the caption, if any. */
 		description: z.string().optional(),
 		shot_on: z.string().optional(),
-		/** Folder under src/images/ holding the gallery's photos, e.g. "photography/azores". */
-		gallery_folder: z.string(),
+		/** Folder under src/images/ holding the gallery's photos, e.g. "photography/azores". Leave out until there are some. */
+		gallery_folder: z.string().optional(),
 		/** Photo under src/images/ shown on the Photography index card. */
 		cover_image: z.string(),
 		/** Description of each photo for screen readers and image search, by file name. */
