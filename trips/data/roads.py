@@ -25,14 +25,52 @@ for f in json.load(open('src/ne_10m_roads.geojson'))['features']:
         if len(p) > 1:
             lines.append(p)
 
-# Join loose ends to the nearest point of another road
+# Where two roads cross, or a loose end stops near another road, both get a shared point so a route can turn there.
+# The source often leaves that point out.
 CELL = 50  # thousandths of a degree
 grid = collections.defaultdict(list)
 uses = collections.Counter()
 for n, p in enumerate(lines):
-    for q in p:
-        grid[q[0] // CELL, q[1] // CELL].append((n, q))
-        uses[q] += 1
+    uses.update(p)
+    for i, (a, b) in enumerate(zip(p, p[1:])):
+        for x in range(min(a[0], b[0]) // CELL, max(a[0], b[0]) // CELL + 1):
+            for y in range(min(a[1], b[1]) // CELL, max(a[1], b[1]) // CELL + 1):
+                grid[x, y].append((n, i))
+extra = collections.defaultdict(list)  # (road, step) -> points to add along that step
+
+
+def crossing(a, b, c, d):
+    ux, uy, vx, vy = b[0] - a[0], b[1] - a[1], d[0] - c[0], d[1] - c[1]
+    det = ux * vy - uy * vx
+    if not det:
+        return None
+    t = ((c[0] - a[0]) * vy - (c[1] - a[1]) * vx) / det
+    u = ((c[0] - a[0]) * uy - (c[1] - a[1]) * ux) / det
+    return (round(a[0] + t * ux), round(a[1] + t * uy)) if 0 <= t <= 1 and 0 <= u <= 1 else None
+
+
+crossed = set()
+for cell in grid.values():
+    for k, (n, i) in enumerate(cell):
+        a, b = lines[n][i : i + 2]
+        for m, j in cell[:k]:
+            c, d = lines[m][j : j + 2]
+            if m == n or a in (c, d) or b in (c, d) or (n, i, m, j) in crossed:
+                continue
+            q = crossing(a, b, c, d)
+            if q:
+                crossed.add((n, i, m, j))
+                extra[n, i].append(q)
+                extra[m, j].append(q)
+
+
+def closest(e, a, b):
+    k = math.cos(math.radians(e[1] / 1000))
+    dx, dy = (b[0] - a[0]) * k, b[1] - a[1]
+    u = max(0, min(1, ((e[0] - a[0]) * k * dx + (e[1] - a[1]) * dy) / (dx * dx + dy * dy)))
+    return (round(a[0] + u * (b[0] - a[0])), round(a[1] + u * (b[1] - a[1])))
+
+
 links = []
 for n, p in enumerate(lines):
     for e in (p[0], p[-1]):
@@ -41,11 +79,18 @@ for n, p in enumerate(lines):
         best = None
         for i in (-1, 0, 1):
             for j in (-1, 0, 1):
-                for m, q in grid.get((e[0] // CELL + i, e[1] // CELL + j), ()):
-                    if m != n and km(e, q) < GAP and (not best or km(e, q) < km(e, best)):
-                        best = q
+                for m, k in grid.get((e[0] // CELL + i, e[1] // CELL + j), ()):
+                    if m != n:
+                        q = closest(e, *lines[m][k : k + 2])
+                        if km(e, q) < GAP and (not best or km(e, q) < km(e, best[0])):
+                            best = q, m, k
         if best:
-            links.append([e, best])
+            links.append([e, best[0]])
+            extra[best[1:]].append(best[0])
+for n, p in enumerate(lines):
+    lines[n] = [p[0]]
+    for i, (a, b) in enumerate(zip(p, p[1:])):
+        lines[n] += sorted(extra.get((n, i), ()), key=lambda q: km(a, q)) + [b]
 lines += links
 
 # Cut the network into stretches that run from one junction to the next
@@ -102,4 +147,4 @@ for junctions in (True, False):  # the second pass picks up rings with no juncti
                     row += [r[0] - q[0], r[1] - q[1]]
                 out.append(row)
 json.dump(out, open('../../public/trips/roads.json', 'w'), separators=(',', ':'))
-print(len(lines) - len(links), 'roads,', len(links), 'joins,', len(out), 'stretches')
+print(len(lines) - len(links), 'roads,', len(crossed), 'crossings,', len(links), 'joins,', len(out), 'stretches')

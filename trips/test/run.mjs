@@ -261,6 +261,13 @@ try {
 	const legs = await page.evaluate(() => G.legs.map((l) => l.onRoad));
 	check('car and bus legs follow roads, planes and boats do not', String(legs) === 'false,true,true,false,false', legs);
 
+	// The road out of Bansko meets the main road at a crossing the source data leaves out
+	const turn = await page.evaluate(() => {
+		const w = road({ lon: 23.4885, lat: 41.8383 }, { lon: 23.1167, lat: 42.2667 });
+		return Math.round(d3.sum(w.slice(1), (p, i) => kmBetween(w[i], p)));
+	});
+	check('a route can turn where two roads cross', turn > 60 && turn < 110, turn);
+
 	await page.evaluate(() => document.querySelector('#view [value=days]').click());
 	check('one row per date', (await page.locator('#days .day').count()) === 12, await page.locator('#days .day').count());
 	await page.locator('#days textarea').nth(1).fill('Tram 28, día ñ 日本\nLunch');
