@@ -130,6 +130,7 @@ h1{font-weight:800;font-size:30px;line-height:1.1;margin:4px 0}
 dialog{border:0;border-radius:10px;padding:22px;width:min(520px,calc(100vw - 32px));background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0006}dialog::backdrop{background:#0d1c24aa}
 .len{display:grid;grid-template-columns:1fr 74px auto;gap:10px;align-items:center}.len input[type=range]{padding:0;border:0;accent-color:var(--red);width:100%}.len input[type=number]{padding:6px 8px}
 .opt{display:grid;grid-template-columns:80px 1fr;align-items:center;margin-bottom:10px}progress{width:100%;height:12px;accent-color:var(--red)}#vid{display:block;max-width:100%;max-height:60vh;margin:0 auto 14px;border-radius:8px;background:#000}#vdlg p{margin:10px 0}
+#sout{margin:12px 0}@media(max-width:640px){#sout{gap:6px;flex-wrap:nowrap}#sout button{flex:1 1 auto;padding:4px 6px;font-size:15px;white-space:nowrap}}
 dialog h2{margin:0 0 6px;font-size:26px;font-weight:800;line-height:1.1}dialog p{margin:0 0 12px}dialog textarea{width:100%;height:230px;line-height:1.5}
 @media(max-width:640px){#card{left:8px!important;right:8px;bottom:42px;top:auto!important;width:auto;max-width:none;max-height:58%;padding:14px;gap:10px}#hint{bottom:calc(var(--sh,0px) + 14px)}#load{bottom:calc(var(--sh,0px) + 14px)}}
 /* Embed mode: the map, the stop card and a few buttons */
@@ -154,9 +155,9 @@ body.embed{display:block}.embed #map{position:fixed;inset:0}
 <dialog id="sdlg" aria-labelledby="st"><h2 id="st">Share this trip</h2>
 <div id="ssite"><p>Anyone with the link can see the route and the day-by-day plan. They don’t need an account, and they can’t change your copy.</p>
 <label class="ck"><input type="checkbox" id="snote"><span>Include my notes on each place</span></label>
-<div class="row" style="margin:12px 0"><button id="slink" class="go">Share link</button><button id="sembed">Copy embed code</button></div><p class="mut" id="slen"></p></div>
+<div class="row" id="sout"><button id="slink" class="go">Share link</button><button id="svideo">Export video</button><button id="spng">Export image</button></div><p class="mut" id="slen"></p></div>
 <p>Or send the plan as plain text, with what’s happening each day.</p><div class="row"><button id="scopy">Copy day-by-day list</button></div>
-<p style="margin-top:12px">Or export the route to post or send.</p><div class="row"><button id="svideo">Export video</button><button id="spng">Export image</button></div>
+<p style="margin-top:12px">Or put the map on your own website.</p><div class="row"><button id="sembed">Copy embed code</button></div>
 <p id="sm" role="status" style="min-height:22px;margin-top:12px"></p><div class="row" style="justify-content:flex-end"><button id="sx">Close</button></div></dialog>
 <dialog id="vdlg" aria-labelledby="vt"><h2 id="vt">Make a video</h2>
 <div id="vset"><p class="mut">Your route, with the day, the date and the distance counting up.</p>
