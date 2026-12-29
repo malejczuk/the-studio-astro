@@ -84,9 +84,11 @@ const copy = async (x) => {
 };
 let link = '',
 	linkNo = 0;
-// The same link with ?embed, in a frame as wide as the page it is pasted into
+// The same link with ?embed, in a frame as wide as the page it is pasted into. It keeps the Provinces and
+// Scale dots buttons as they are set now
+const embedLook = () => '?embed' + (showProv ? '' : '&prov=off') + (sized ? '' : '&sized=off');
 const embedCode = (url, name) =>
-	`<iframe src="${esc(url.replace('#t=', '?embed#t='))}" title="${esc('Route map: ' + (name || 'My trip'))}" loading="lazy" style="display:block;width:100%;height:70vh;min-height:360px;max-height:600px;border:0;border-radius:8px"></iframe>`;
+	`<iframe src="${esc(url.replace('#t=', embedLook() + '#t='))}" title="${esc('Route map: ' + (name || 'My trip'))}" loading="lazy" style="display:block;width:100%;height:70vh;min-height:360px;max-height:600px;border:0;border-radius:8px"></iframe>`;
 const relink = async () => {
 	link = '';
 	const no = ++linkNo,

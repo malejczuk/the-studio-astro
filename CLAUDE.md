@@ -36,6 +36,7 @@ How it fits together:
 `/trips/?embed#t=…` shows one shared route inside another page's iframe. The Share dialog's "Copy embed code" makes that iframe.
 
 - Read-only: the map, stop cards, zoom, Whole route, Play route, "Go to first stop" and "Open full map". A missing or broken link shows a message, never the example.
+- "Copy embed code" keeps the Provinces and Scale dots buttons as set, by adding `&prov=off` and `&sized=off` to the address. Without them an embed shows both. The visitor's own settings never count, and "Open full map" doesn't carry them.
 - It must not read or write localStorage. The iframe is often on the same site as the visitor's own trips. So check `EMBED` (in `core.js`) before adding anything that saves, creates or changes a trip.
 - A new button or panel must be hidden in the embed styles in `index.html`, unless visitors should get it.
 - One finger or the plain scroll wheel scrolls the page around it (MapLibre's cooperative gestures).
