@@ -26,13 +26,14 @@ How it fits together:
 - Share links hold the whole trip after `#t=`. Links already sent must keep working, so only add optional fields.
 - "Hide my dates" in the Share dialog uses `undated()` in `core.js`, which takes every date out of the link itself. A new field that holds a date must be removed there too. A trip without dates shows "Days 5–10" where dates would be.
 - The storage key `route-map-trips` must not change, or people lose their trips.
+- Land, car and motorcycle legs follow roads from `roads.json` (Natural Earth, main roads only), found on the device by `js/roads.js`. A leg with no road route is drawn straight.
 - `sw.js` keeps map data and libraries on the device. After changing any `.json`, `sat/` or `lib/` file, raise `V` there.
 
 ### Embed mode
 
 `/trips/?embed#t=…` shows one shared route inside another page's iframe. The Share dialog's "Copy embed code" makes that iframe.
 
-- Read-only: the map, stop cards, zoom, Whole route, Play route and "Open full map". A missing or broken link shows a message, never the example.
+- Read-only: the map, stop cards, zoom, Whole route, Play route, "Go to first stop" and "Open full map". A missing or broken link shows a message, never the example.
 - It must not read or write localStorage. The iframe is often on the same site as the visitor's own trips. So check `EMBED` (in `core.js`) before adding anything that saves, creates or changes a trip.
 - A new button or panel must be hidden in the embed styles in `index.html`, unless visitors should get it.
 - One finger or the plain scroll wheel scrolls the page around it (MapLibre's cooperative gestures).

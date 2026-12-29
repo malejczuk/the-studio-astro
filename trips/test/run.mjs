@@ -198,7 +198,7 @@ async function embedTests(link) {
 	hostPage = host(code);
 	let f = await framed(page);
 	const seen = await controls(f);
-	check('an embed shows only its buttons and the link', seen.join() === 'play,fit,zi,zo,full', seen);
+	check('an embed shows only its buttons and the link', seen.join() === 'play,fit,zi,zo,first,full', seen);
 	check('it keeps to the defaults, not the visitor’s settings', (await f.evaluate(() => unit + look)) === 'kmsat');
 	check('the whole route is in the frame', await inFrame(f));
 	const size = await f.evaluate(() => [cw, innerWidth, ch, innerHeight]);
@@ -208,8 +208,11 @@ async function embedTests(link) {
 	check('“Open full map” opens the share link in a new tab', full[0] === src.replace('?embed', '') && full[1] === '_blank', full);
 	await page.screenshot({ path: path.join(out, 'embed-phone.png') });
 
-	await f.evaluate(() => select(1));
+	// The sample starts from home, which is not a stop on the trip
+	await f.locator('#first').tap();
 	await wait(2500);
+	const began = await f.evaluate(() => [S.sel, S.close, document.getElementById('first').checkVisibility(), document.activeElement.id]);
+	check('“Go to first stop” opens the first stop and makes way for its card', began.join() === '1,1,false,nx', began);
 	const card = await controls(f);
 	check('a stop card can be read but not changed', card.includes('nx') && !card.some((x) => ['sr', 'rm', 'cnote', 'tab', 'new', 'mine', 'keepit'].includes(x)) && (await f.locator('#card input, #card textarea, #card select').count()) === 0, card);
 	await page.screenshot({ path: path.join(out, 'embed-phone-card.png') });
@@ -229,8 +232,10 @@ async function embedTests(link) {
 	await wait(2500);
 	check('the route plays', await f.evaluate(() => !!show));
 	await page.screenshot({ path: path.join(out, 'embed-phone-play.png') });
+	check('the first-stop button is away while it plays', !(await f.locator('#first').isVisible()));
 	await press(f, 'play');
 	await wait(1200);
+	check('and back with the whole route', await f.locator('#first').isVisible());
 	const touched = await f.evaluate(() => window.touched);
 	check('an embed never reads or writes storage', !touched.length && (await page.evaluate(() => JSON.stringify({ ...localStorage }))) === before, touched);
 
@@ -303,6 +308,24 @@ try {
 	await ready(page);
 	const totals = (await page.textContent('#stats')) + (await page.textContent('#lands'));
 	check('home is left out of the totals', totals.includes('11') && !totals.includes('Spain'), totals);
+	await until(() => page.evaluate(() => net && G.legs[1].onRoad));
+	const legs = await page.evaluate(() => G.legs.map((l) => l.onRoad));
+	check('car and bus legs follow roads, planes and boats do not', String(legs) === 'false,true,true,false,false', legs);
+
+	// The road out of Bansko meets the main road at a crossing the source data leaves out
+	const turn = await page.evaluate(() => {
+		const w = road({ lon: 23.4885, lat: 41.8383 }, { lon: 23.1167, lat: 42.2667 });
+		return Math.round(d3.sum(w.slice(1), (p, i) => kmBetween(w[i], p)));
+	});
+	check('a route can turn where two roads cross', turn > 60 && turn < 110, turn);
+	// The source leaves Berat's road unconnected at both ends
+	const berat = await page.evaluate(() => {
+		const w = road({ lon: 19.9522, lat: 40.7058 }, { lon: 19.8189, lat: 41.3275 });
+		return w && Math.round(d3.sum(w.slice(1), (p, i) => kmBetween(w[i], p)));
+	});
+	check('a road with loose ends is joined to the rest', berat > 90 && berat < 140, berat);
+	const sea = await page.evaluate(() => road({ lon: -123.12, lat: 49.28 }, { lon: -123.37, lat: 48.43 }));
+	check('no road is drawn to an island without one', sea === null, sea?.length);
 
 	await page.evaluate(() => document.querySelector('#view [value=days]').click());
 	check('one row per date', (await page.locator('#days .day').count()) === 12, await page.locator('#days .day').count());
@@ -352,7 +375,37 @@ try {
 	await press(page, 'fit');
 	await wait(1500);
 
-	const image = page.waitForEvent('download', { timeout: 90000 });
+	const sizes = () => page.evaluate(() => [new Set(G.dots.map((d) => rad(d.days))).size, new Set([...document.querySelectorAll('#stops .dot i')].map((x) => x.style.width)).size]);
+	const scaled = await sizes();
+	check('dots grow with the nights stayed', scaled.every((n) => n > 1), scaled);
+	await press(page, 'sized');
+	const even = await sizes();
+	check('“Scale dots” off makes every dot the same', even.join() === '1,1', even);
+	check('and the choice is kept', (await page.evaluate(() => localStorage['route-map-sized'])) === 'off');
+	await press(page, 'sized');
+
+	// Every tenth of a second of the replay, looking for lines flung far off the screen
+	const stray = await page.evaluate(() => {
+		const f = film(M, 'follow', 0, FP(cw, ch)),
+			draw = ctx.lineTo;
+		let n = 0;
+		ctx.lineTo = (x, y) => {
+			if (Math.abs(x) > 2e4 || Math.abs(y) > 2e4) n++;
+		};
+		for (let x = 0; x < f.dur; x += 0.1) {
+			const q = f.at(x);
+			M.jumpTo(q.cam);
+			paint(ctx, M, cw, ch, 1, { film: q });
+		}
+		ctx.lineTo = draw;
+		return n;
+	});
+	check('the replay draws no stray lines', !stray, stray);
+	await press(page, 'fit');
+	await wait(1500);
+
+	// The first image can take well over a minute on a computer without a graphics card
+	const image = page.waitForEvent('download', { timeout: 240000 });
 	await press(page, 'png');
 	const png = path.join(out, 'route.png');
 	await (await image).saveAs(png);
