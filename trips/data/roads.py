@@ -14,7 +14,8 @@ def km(a, b):
 lines = []
 for f in json.load(open('src/ne_10m_roads.geojson'))['features']:
     g = f['geometry']
-    if not g or f['properties'].get('featurecla') == 'Ferry':
+    # Some ferries are filed as roads, and only their type gives them away
+    if not g or 'Ferry' in (f['properties'].get('featurecla') or '') + (f['properties'].get('type') or ''):
         continue
     for l in [g['coordinates']] if g['type'] == 'LineString' else g['coordinates']:
         p = []

@@ -267,6 +267,8 @@ try {
 		return Math.round(d3.sum(w.slice(1), (p, i) => kmBetween(w[i], p)));
 	});
 	check('a route can turn where two roads cross', turn > 60 && turn < 110, turn);
+	const sea = await page.evaluate(() => road({ lon: -123.12, lat: 49.28 }, { lon: -123.37, lat: 48.43 }));
+	check('no road is drawn to an island without one', sea === null, sea?.length);
 
 	await page.evaluate(() => document.querySelector('#view [value=days]').click());
 	check('one row per date', (await page.locator('#days .day').count()) === 12, await page.locator('#days .day').count());
@@ -336,7 +338,8 @@ try {
 	await press(page, 'fit');
 	await wait(1500);
 
-	const image = page.waitForEvent('download', { timeout: 90000 });
+	// The first image can take well over a minute on a computer without a graphics card
+	const image = page.waitForEvent('download', { timeout: 240000 });
 	await press(page, 'png');
 	const png = path.join(out, 'route.png');
 	await (await image).saveAs(png);
