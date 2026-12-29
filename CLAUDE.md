@@ -26,6 +26,7 @@ How it fits together:
 - Don't redraw a form while someone is typing in it.
 - A `via` point with `quiet: true` ("Hide on map") only bends the route: no dot, no name, and no detour in to the place and back.
 - Share links hold the whole trip after `#t=`. Links already sent must keep working, so only add optional fields.
+- "Hide my dates" in the Share dialog uses `undated()` in `core.js`, which takes every date out of the link itself. A new field that holds a date must be removed there too. A trip without dates shows "Days 5–10" where dates would be. Days are counted from 0 everywhere, Kristoff's choice.
 - The storage key `route-map-trips` must not change, or people lose their trips.
 - Land, car and motorcycle legs follow roads from `roads.json` (Natural Earth, main roads only), found on the device by `js/roads.js`. A leg with no road route is drawn straight.
 - `sw.js` keeps map data and libraries on the device. After changing any `.json`, `sat/` or `lib/` file, raise `V` there.

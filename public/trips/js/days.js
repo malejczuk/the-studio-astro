@@ -29,17 +29,20 @@ function dayRows(t) {
 				date = st && ok ? plus(st, D) : null,
 				out = o === s.days && i < last,
 				// A day trip dated outside its own stay goes with the city you are in that day. With no end
-				// to the stay, or no date for it, a stop's dated day trips all go on its first row
+				// to the stay, or no date for it, a stop's own day trips go on its first row. One whose date
+				// was hidden counts its day from arriving at its own stop
 				trips =
 					!ok || blank(t, i)
-						? (s.trips || []).filter((q) => q.date && !o)
-						: date
-							? t.stops.flatMap((x, k) => {
-									if (!known(t, k) || blank(t, k)) return [];
-									const own = D >= base[k] && D <= base[k] + x.days;
-									return (x.trips || []).filter((q) => q.date === iso(date) && (own ? k === i : !out));
-								})
-							: [],
+						? (s.trips || []).filter((q) =>
+								q.day !== undefined && !blank(t, i) ? q.day === o : (q.date || q.day !== undefined) && !o,
+							)
+						: t.stops.flatMap((x, k) => {
+								if (!known(t, k) || blank(t, k)) return [];
+								const own = D >= base[k] && D <= base[k] + x.days;
+								return (x.trips || []).filter((q) =>
+									q.date ? date && q.date === iso(date) && (own ? k === i : !out) : k === i && q.day === o,
+								);
+							}),
 				acts = todos(s).filter((x) => dayOf(s, x.a) === o),
 				arr = o === 0 && i > 0;
 			R.push({ D: ok ? D : null, date, i, o, arr, acts, trips, leaving: out && o > 0, bare: out && !arr && !acts.length && !trips.length && !s.plan?.[o] });
@@ -63,7 +66,7 @@ let view = pref('view', 'route');
 const drafts = new Map();
 const addId = (k, o) => `a${k}-${o ?? 'any'}`;
 const dayName = (t, D) => {
-	if (!t.start) return 'Day ' + (D + 1);
+	if (!t.start) return 'Day ' + D;
 	const d = plus(pd(t.start), D);
 	return `${wd(d)}, ${fmt(d)}`;
 };
@@ -74,7 +77,7 @@ function item(t, k, { a, j }, e) {
 	if (!e) return `<li class="td"><div><p>${esc(a.t)}</p></div></li>`;
 	const opts = Array.from(
 		{ length: Math.min(s.days, 400) + 1 },
-		(_, o) => `<option value="${o}" ${o === on ? 'selected' : ''}>${known(t, k) ? dayName(t, b + o) : `Day ${o + 1} there`}</option>`,
+		(_, o) => `<option value="${o}" ${o === on ? 'selected' : ''}>${known(t, k) ? dayName(t, b + o) : `Day ${o} there`}</option>`,
 	).join('');
 	return `<li class="td ed"><div><textarea rows="1" id="t${k}-${j}" data-k="${k}" data-j="${j}" maxlength="300" aria-label="Thing to do">${esc(a.t)}</textarea></div><label class="when">${on === null ? '+ Day' : 'Move'}<select data-k="${k}" data-j="${j}" aria-label="Day for ${esc(a.t)}"><option value="">Any day</option>${opts}</select></label><button class="rmt" data-k="${k}" data-j="${j}" aria-label="Remove ${esc(a.t)}">×</button></li>`;
 }
@@ -86,14 +89,14 @@ const ul = (x) => (x.length ? `<ul>${x.join('')}</ul>` : '');
 function dayRow(t, d, e, now) {
 	const p = t.stops[d.i].plan?.[d.o] || '',
 		today = d.date && iso(d.date) === now,
-		when = d.date ? fmt(d.date) : d.D === null ? `day ${d.o + 1} there` : 'day ' + (d.D + 1);
+		when = d.date ? fmt(d.date) : d.D === null ? `day ${d.o} there` : 'day ' + d.D;
 	// Free text written before there were lists stays editable until it is emptied
 	const note = !p
 		? ''
 		: e
 			? `<textarea rows="1" class="plan" id="p${d.i}-${d.o}" data-i="${d.i}" data-o="${d.o}" maxlength="2000" aria-label="Plan for ${when}">${esc(p)}</textarea>`
 			: `<p>${esc(p)}</p>`;
-	return `<li class="day${today ? ' today' : ''}"><div class="dn">${d.D === null ? '' : `<b>${d.date ? wd(d.date) : 'Day'}</b><span>${d.date ? fmt(d.date) : d.D + 1}</span>`}${today ? '<span>Today</span>' : ''}${d.leaving ? '<span>Leaving</span>' : ''}</div><div class="db">${d.arr ? `<div class="tr">${icon(t.stops[d.i].mode)}<span>${esc(hop(t, d.i))}</span></div>` : ''}${d.trips.map((q) => `<div class="tr"><i class="dd"></i><span>Day trip to ${esc(q.n)}</span></div>`).join('')}${note}${ul(d.acts.map((x) => item(t, d.i, x, e)))}${e ? adder(d.i, d.o, `Add something in ${t.stops[d.i].n} on ${when}`, 'Add to this day') : ''}</div></li>`;
+	return `<li class="day${today ? ' today' : ''}"><div class="dn">${d.D === null ? '' : `<b>${d.date ? wd(d.date) : 'Day'}</b><span>${d.date ? fmt(d.date) : d.D}</span>`}${today ? '<span>Today</span>' : ''}${d.leaving ? '<span>Leaving</span>' : ''}</div><div class="db">${d.arr ? `<div class="tr">${icon(t.stops[d.i].mode)}<span>${esc(hop(t, d.i))}</span></div>` : ''}${d.trips.map((q) => `<div class="tr"><i class="dd"></i><span>Day trip to ${esc(q.n)}</span></div>`).join('')}${note}${ul(d.acts.map((x) => item(t, d.i, x, e)))}${e ? adder(d.i, d.o, `Add something in ${t.stops[d.i].n} on ${when}`, 'Add to this day') : ''}</div></li>`;
 }
 function days(force) {
 	const el = $('days'),

@@ -264,7 +264,7 @@ const clean = (t) => ({
 				}
 			: {}),
 		...(Array.isArray(s.trips) && s.trips.length
-			? { trips: s.trips.map((d) => ({ ...spot(d), ...(DAY.test(d?.date) ? { date: d.date } : {}) })) }
+			? { trips: s.trips.map((d) => ({ ...spot(d), ...(DAY.test(d?.date) ? { date: d.date } : Number.isInteger(d?.day) && d.day >= 0 ? { day: d.day } : {}) })) }
 			: {}),
 	})),
 });
@@ -297,6 +297,22 @@ const span = (a, b) =>
 		: a.getMonth() === b.getMonth()
 			? fmt(a) + '–' + b.getDate()
 			: fmt(a) + ' – ' + fmt(b);
+// A copy with no dates in it. A day trip's date becomes a count of days since arriving at its stop (0),
+// so it keeps its place in the day-by-day plan
+function undated(t) {
+	const o = JSON.parse(JSON.stringify(t)),
+		ds = dates(t);
+	o.start = '';
+	o.stops.forEach((s, i) => {
+		for (const q of s.trips || []) {
+			const n = ds && known(t, i) && q.date ? gap(ds[i][0], pd(q.date)) : -1;
+			if (q.date) delete q.day;
+			delete q.date;
+			if (n >= 0 && (blank(t, i) || n <= s.days)) q.day = n;
+		}
+	});
+	return o;
+}
 function dates(t) {
 	if (!t.start) return null;
 	let n = 0;
@@ -306,6 +322,22 @@ function dates(t) {
 		return [a, plus(pd(t.start), n)];
 	});
 }
+// When you are at a stop: its dates, or "Days 5–10" in a trip without dates. The day you set off is day 0, so a
+// day's number is the nights slept so far, and day 10 is the day you leave. Empty when the trip has no nights to count,
+// or when an earlier stop's nights aren't set
+function stay(t, i) {
+	if (!known(t, i)) return '';
+	const ds = dates(t);
+	if (ds) return span(...ds[i]);
+	if (!d3.sum(t.stops, (s) => s.days)) return '';
+	const a = dayNo(t, i),
+		n = t.stops[i].days;
+	return n < 1 ? 'Day ' + a : `Days ${a}–${a + n}`;
+}
+const dayNo = (t, i) => d3.sum(t.stops.slice(0, i), (s) => s.days),
+	// A day trip's date, or its day number once dates are hidden
+	tripDay = (t, i, q, y) =>
+		q.date ? fmt(pd(q.date), y) : q.day === undefined || !known(t, i) ? '' : 'Day ' + (dayNo(t, i) + q.day);
 
 // A first or last stop can be left out of the totals: home, usually
 const isHome = (t, i) => !!t.stops[i]?.home && (i === 0 || i === t.stops.length - 1),
@@ -317,8 +349,6 @@ const timed = (t) => t.stops.some((s) => s.days > 0);
 // whether the arrival at stop i can be worked out
 const blank = (t, i) => t.stops[i].days === null && !isHome(t, i),
 	known = (t, i) => !t.stops.slice(0, i).some((s, k) => blank(t, k));
-// The dates at a stop, or '' when they can't be worked out
-const stay = (t, i) => (t.start && known(t, i) ? span(...dates(t)[i]) : '');
 const lands = (t) => {
 	const m = new Map();
 	for (const s of core(t))
