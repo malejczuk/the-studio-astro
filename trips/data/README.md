@@ -10,7 +10,7 @@ Put the downloads in `trips/data/src/` (git ignores it), then run the scripts fr
 | `flags.json`, `provinces.json` | `npm i`, then `node provinces-1.mjs && node provinces-2.mjs` | `adm1.geojson` (Natural Earth 1:10m admin 1). Run `places.py` first |
 | `sat/*.webp` | `python3 satellite.py` (needs opencv, numpy, pillow) | Natural Earth 1:10m shaded relief as `sr.tif`, a land color image as `alb.jpg`, NASA Blue Marble `world.topo.bathy.200407.3x5400x2700.jpg`, and Natural Earth `ne_10m_land.geojson` and `ne_10m_lakes.geojson` |
 | `world-50m.json`, `world-10m.json` | copied | `countries-50m.json` and `countries-10m.json` from npm `world-atlas@2.0.2` |
-| `roads.json` | `python3 roads.py` | `ne_10m_roads.geojson` (Natural Earth 1:10m roads) |
+| `roads.json` | `python3 roads.py` | `ne_10m_roads.geojson` (Natural Earth 1:10m roads), and `world-10m.json` in the app for the shoreline |
 | `rivers.json` | none kept | Rivers (Natural Earth) were converted once and the script was not kept |
 
 ## Add a missing place

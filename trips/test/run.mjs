@@ -261,6 +261,21 @@ try {
 	const legs = await page.evaluate(() => G.legs.map((l) => l.onRoad));
 	check('car and bus legs follow roads, planes and boats do not', String(legs) === 'false,true,true,false,false', legs);
 
+	// The road out of Bansko meets the main road at a crossing the source data leaves out
+	const turn = await page.evaluate(() => {
+		const w = road({ lon: 23.4885, lat: 41.8383 }, { lon: 23.1167, lat: 42.2667 });
+		return Math.round(d3.sum(w.slice(1), (p, i) => kmBetween(w[i], p)));
+	});
+	check('a route can turn where two roads cross', turn > 60 && turn < 110, turn);
+	// The source leaves Berat's road unconnected at both ends
+	const berat = await page.evaluate(() => {
+		const w = road({ lon: 19.9522, lat: 40.7058 }, { lon: 19.8189, lat: 41.3275 });
+		return w && Math.round(d3.sum(w.slice(1), (p, i) => kmBetween(w[i], p)));
+	});
+	check('a road with loose ends is joined to the rest', berat > 90 && berat < 140, berat);
+	const sea = await page.evaluate(() => road({ lon: -123.12, lat: 49.28 }, { lon: -123.37, lat: 48.43 }));
+	check('no road is drawn to an island without one', sea === null, sea?.length);
+
 	await page.evaluate(() => document.querySelector('#view [value=days]').click());
 	check('one row per date', (await page.locator('#days .day').count()) === 12, await page.locator('#days .day').count());
 	await page.locator('#days textarea').nth(1).fill('Tram 28, día ñ 日本\nLunch');
@@ -338,7 +353,8 @@ try {
 	await press(page, 'fit');
 	await wait(1500);
 
-	const image = page.waitForEvent('download', { timeout: 90000 });
+	// The first image can take well over a minute on a computer without a graphics card
+	const image = page.waitForEvent('download', { timeout: 240000 });
 	await press(page, 'png');
 	const png = path.join(out, 'route.png');
 	await (await image).saveAs(png);
