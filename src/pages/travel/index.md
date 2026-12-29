@@ -12,6 +12,8 @@ I recommend such a trip to anyone.
 I will flesh out this page with more information; for now I will just leave my itinerary below.
 If you have any questions, reach out to me.
 
+Try out my trip planning app [here](/trips/).
+
 ## 2024
 
 ### Mexico (3 weeks)
