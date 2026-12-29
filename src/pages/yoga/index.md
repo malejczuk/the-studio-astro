@@ -14,9 +14,9 @@ description: "I teach four weekly classes at Adarsha Yoga."
 
 ## Teaching in Barcelona
 I teach four weekly classes at **Adarsha Yoga**:
-* **Mondays, 20:15-21:15** -- Hatha Vinyasa I
-* **Tuesdays, 18:00-19:00** -- Hatha Vinyasa I
-* **Wednesdays, 20:15-21:15** -- Hatha Vinyasa I
+* **Mondays, 20:15-21:15** -- Hatha Vinyasa&nbsp;I
+* **Tuesdays, 18:00-19:00** -- Hatha Vinyasa&nbsp;I
+* **Wednesdays, 20:15-21:15** -- Hatha Vinyasa&nbsp;I
 * **Fridays, 18:00-19:00** -- Hatha Fuerza
 
 Come to a class!
