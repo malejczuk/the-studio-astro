@@ -1,5 +1,5 @@
 // Big map files are kept after the first visit, so the app opens with a weak signal. Page and code always try the network first.
-const V = 'v2',
+const V = 'v3',
 	BIG = /\/(sat|lib)\/|\.(json|png)$/;
 self.addEventListener('install', (e) => {
 	self.skipWaiting();
@@ -11,6 +11,7 @@ self.addEventListener('install', (e) => {
 					'./',
 					'js/core.js',
 					'js/geometry.js',
+					'js/roads.js',
 					'js/map.js',
 					'js/draw.js',
 					'js/camera.js',
@@ -23,6 +24,7 @@ self.addEventListener('install', (e) => {
 					'js/paste.js',
 					'js/replay.js',
 					'js/export.js',
+					'js/embed.js',
 					'js/start.js',
 					'lib/d3.min.js',
 					'lib/topojson.min.js',

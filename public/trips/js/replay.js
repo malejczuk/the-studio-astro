@@ -37,6 +37,16 @@ $('pvs').onclick = () => {
 	pvb();
 	restyle();
 };
+const szb = () => $('sized').setAttribute('aria-pressed', sized);
+szb();
+$('sized').onclick = () => {
+	sized = !sized;
+	keep('sized', sized ? 'on' : 'off');
+	szb();
+	list();
+	card();
+	redraw();
+};
 setSeg('unit', unit);
 onSeg('unit', (v) => {
 	unit = v;

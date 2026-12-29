@@ -48,6 +48,7 @@ const fname = (x) =>
 		.trim() || 'My trip') + x;
 // Draws the open stop when one is zoomed in, or always the whole route when asked
 async function picture(route) {
+	await roadsReady();
 	const w = 1200,
 		h = 900,
 		st = await studio(w, h, 2);
@@ -196,6 +197,7 @@ async function render(onp, job) {
 		W = w * px,
 		H = h * px,
 		k = await pickCodec(W, H);
+	await roadsReady();
 	if (!k) throw Error('This browser can’t make videos. Try Chrome, Edge or an up-to-date Safari.');
 	await document.fonts?.load('800 20px Overpass').catch(() => {});
 	for (let i = 0; !riv && i < 80; i++) await sleep(100);

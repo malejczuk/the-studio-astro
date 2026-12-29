@@ -164,6 +164,7 @@ const dark = () => {
 	return t ? t === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches;
 };
 const pref = (k, d) => {
+		if (EMBED) return d;
 		try {
 			return localStorage.getItem('route-map-' + k) || d;
 		} catch {
@@ -171,11 +172,13 @@ const pref = (k, d) => {
 		}
 	},
 	keep = (k, v) => {
+		if (EMBED) return;
 		try {
 			localStorage.setItem('route-map-' + k, v);
 		} catch {}
 	};
-let look = pref('look', 'sat');
+let look = pref('look', 'sat'),
+	sized = pref('sized', 'on') === 'on';
 const pal = () => (look === 'sat' ? V : dark() ? D : L);
 const none = { type: 'FeatureCollection', features: [] };
 function style() {
@@ -376,7 +379,8 @@ const makeMap = (el, o) =>
 		...o,
 	});
 try {
-	M = makeMap($('gl'), { center: [15, 25], zoom: 1.3, dragRotate: true });
+	// In an embed, one finger or the plain scroll wheel moves the page around it, not the map
+	M = makeMap($('gl'), { center: [15, 25], zoom: 1.3, dragRotate: true, cooperativeGestures: EMBED });
 } catch (e) {
 	$('load').textContent = 'This browser can’t draw the 3D map. Try a recent Chrome, Safari, Edge or Firefox.';
 }

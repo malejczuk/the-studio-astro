@@ -31,6 +31,10 @@ const line = (m, v) =>
 		? `<svg class="ln" viewBox="0 0 4 44" aria-hidden="true"><path d="M2 2V42" stroke="var(--red)" stroke-width="${WID[m]}" stroke-dasharray="${DASH[m]}" stroke-linecap="${BUTT[m] ? 'butt' : 'round'}"/></svg>`
 		: `<svg viewBox="0 0 46 10" aria-hidden="true"><path d="M3 5H43" stroke="var(--red)" stroke-width="${WID[m]}" stroke-dasharray="${DASH[m]}" stroke-linecap="${BUTT[m] ? 'butt' : 'round'}"/></svg>`;
 
+// ?embed shows one shared route inside another page: read-only, and nothing is read from or saved on the device
+const EMBED = new URLSearchParams(location.search).has('embed');
+document.body.classList.toggle('embed', EMBED);
+
 // Example shown only while no trip is saved
 const EX = {
 	name: 'Andes to Atlantic',
@@ -262,7 +266,9 @@ const clean = (t) => ({
 			: {}),
 	})),
 });
-const trip = () => S.trips.get(S.cur) || EX,
+// An embed never shows the example: until its link opens, it has no stops
+const BLANK = { name: '', start: '', stops: [] };
+const trip = () => S.trips.get(S.cur) || (EMBED ? BLANK : EX),
 	isEx = () => !S.trips.has(S.cur),
 	shared = () => S.cur === 'shared' && S.trips.has('shared'),
 	can = () => S.edit && S.ready && !isEx() && !shared();

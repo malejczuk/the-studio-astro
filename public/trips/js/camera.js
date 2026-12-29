@@ -35,11 +35,16 @@ function whole(m, pad, P = corePts(), max = 7.5) {
 			bearing: 0,
 		};
 	m.setPadding({ top: 0, right: 0, bottom: 0, left: 0 });
-	const c = m.cameraForBounds(b, { padding: pad, maxZoom: max, bearing: 0 });
+	// A very small frame can have less room than the padding asks for
+	const c =
+		m.cameraForBounds(b, { padding: pad, maxZoom: max, bearing: 0 }) ||
+		m.cameraForBounds(b, { maxZoom: max, bearing: 0 });
 	return { center: [c.center.lng, c.center.lat], zoom: c.zoom, pitch: 0, bearing: 0 };
 }
 const PAD = () =>
-	phone()
+	EMBED // no panel to leave room for, only the buttons on top and the link underneath
+		? { top: 76, right: 40, bottom: 52, left: 40 }
+		: phone()
 		? { top: 112, right: 46, bottom: Math.min(sheetH, ch * 0.55) + 30, left: 46 }
 		: { top: 84, right: 84, bottom: 46, left: 70 };
 const go = (c, ms = 900) => {
@@ -58,7 +63,7 @@ const snapH = (k) => {
 };
 function setSheet(k, quiet) {
 	sheet_ = k;
-	const on = phone();
+	const on = phone() && !EMBED;
 	sheetH = on ? snapH(k) : 0;
 	document.body.style.setProperty('--sh', sheetH + 'px');
 	document.body.dataset.sheet = on ? k : '';
@@ -128,7 +133,7 @@ function setSheet(k, quiet) {
 	});
 }
 const tuck = () => {
-		if (phone() && sheet_ !== 'down') {
+		if (phone() && !EMBED && sheet_ !== 'down') {
 			before = sheet_ === 'full' ? 'half' : sheet_;
 			setSheet('down', true);
 		}
@@ -207,6 +212,8 @@ function connectMap() {
 			M.resize();
 			redraw();
 			setTimeout(redraw, 60);
+			// An embed keeps the whole route in view when the page resizes its frame
+			if (EMBED && !first && fitted && S.close < 0 && !show) fit(0);
 		}
 		if (first) {
 			first = false;

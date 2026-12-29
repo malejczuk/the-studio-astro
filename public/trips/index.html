@@ -84,7 +84,7 @@ h1{font-weight:800;font-size:30px;line-height:1.1;margin:4px 0}
 </style>
 <aside id="side">
  <button id="grab" hidden><i></i></button>
- <div id="eg" hidden><span id="egt"></span><div class="row"><button id="keepit" hidden>Save a copy</button><button id="mine">Make my own</button></div></div>
+ <div id="eg" hidden><span id="egt"></span><div class="row"><button id="keepit" hidden>Edit trip</button><button id="mine">Make my own</button></div></div>
  <div class="row" id="bar"><select id="pick" aria-label="Choose a trip"></select><button id="new">New trip</button></div>
  <div><input id="name" aria-label="Trip name" maxlength="80" placeholder="Name this trip"><h1 id="h" hidden></h1>
  <label class="row mut" id="sd">Trip starts <input id="start" type="date" value=""></label><div class="mut" id="when"></div></div>
@@ -102,12 +102,12 @@ h1{font-weight:800;font-size:30px;line-height:1.1;margin:4px 0}
  <div class="row"><button id="del" class="plain">Delete trip</button><span id="msg" class="mut" role="status"></span></div>
  <div class="seg" id="unit" role="group" aria-label="Units"><button value="km">Kilometers, meters</button><button value="mi">Miles, feet</button></div>
  <p class="mut" id="safe" style="margin:0" hidden>Your trips are saved on this device only. On an iPhone, add this page to your Home Screen first and plan from there: Safari can clear a site’s saved data if you don’t visit for a week. A share link with your notes also works as a backup.</p>
- <p class="mut" style="margin:0">Population, elevation and provinces: GeoNames (CC BY 4.0). Satellite color: NASA Blue Marble. Relief and borders: Natural Earth. Province borders are approximate. Lines show the order of travel, not the exact road.</p>
+ <p class="mut" style="margin:0">Population, elevation and provinces: GeoNames (CC BY 4.0). Satellite color: NASA Blue Marble. Relief and borders: Natural Earth. Province borders are approximate. Land, car and motorcycle legs follow main roads (Natural Earth), roughly. Other lines show the order of travel.</p>
 </aside>
 <style>
 #map{position:relative;background:radial-gradient(circle at 50% 45%,#13233a,#05080d 75%);overflow:hidden}
 #gl{position:absolute;inset:0}#c{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#map.pin canvas{cursor:crosshair!important}
-#pvs[aria-pressed=true]{background:var(--btn);color:var(--btnt)}#tools button{padding:4px 11px}#tools .seg{pointer-events:auto}#tools .seg button{min-height:42px}#map.film #tools>*:not(#play):not(#cam){display:none}
+#pvs[aria-pressed=true],#sized[aria-pressed=true]{background:var(--btn);color:var(--btnt)}#tools button{padding:4px 11px}#tools .seg{pointer-events:auto}#tools .seg button{min-height:42px}#map.film #tools>*:not(#play):not(#cam){display:none}
 @media(max-width:640px){#tools .z{display:none}#tools button{padding:4px 10px;font-size:15px}#map.near #tools>*:not(#fit){display:none}}
 #load{color:#fff}
 #tools{position:absolute;right:12px;top:12px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;left:12px;pointer-events:none}#tools button{pointer-events:auto;font-weight:600}
@@ -132,17 +132,29 @@ dialog{border:0;border-radius:10px;padding:22px;width:min(520px,calc(100vw - 32p
 .opt{display:grid;grid-template-columns:80px 1fr;align-items:center;margin-bottom:10px}progress{width:100%;height:12px;accent-color:var(--red)}#vid{display:block;max-width:100%;max-height:60vh;margin:0 auto 14px;border-radius:8px;background:#000}#vdlg p{margin:10px 0}
 dialog h2{margin:0 0 6px;font-size:26px;font-weight:800;line-height:1.1}dialog p{margin:0 0 12px}dialog textarea{width:100%;height:230px;line-height:1.5}
 @media(max-width:640px){#card{left:8px!important;right:8px;bottom:42px;top:auto!important;width:auto;max-width:none;max-height:58%;padding:14px;gap:10px}#hint{bottom:calc(var(--sh,0px) + 14px)}#load{bottom:calc(var(--sh,0px) + 14px)}}
+/* Embed mode: the map, the stop card and a few buttons */
+body.embed{display:block}.embed #map{position:fixed;inset:0}
+.embed #side,.embed #wide,.embed #cam,.embed #look,.embed #pvs,.embed #sized,.embed dialog{display:none!important}
+.embed #tools{gap:6px}.embed #tools button{padding:4px 10px;font-size:15px}.embed #tools .z{padding:0;font-size:22px}
+.embed #tools>#play:not([hidden]),.embed #tools>#fit,.embed #tools>.z{display:block!important}
+.embed #map.film #tools>:not(#play),.embed #map.film #full{display:none!important}
+#full{position:absolute;left:8px;bottom:8px;min-height:36px;display:flex;align-items:center;padding:0 12px;border-radius:6px;background:var(--bg);color:var(--ink);font-size:14px;font-weight:600}
+.embed #load{left:auto;right:12px}
+#bad{position:absolute;inset:0;margin:0;display:grid;place-content:center;padding:24px;text-align:center;background:var(--bg);color:var(--ink);font-weight:600}
+@media(max-width:640px){.embed #card{bottom:52px}}
+@media(max-width:360px){.embed #tools{left:6px;right:6px}.embed #tools button{padding:4px 8px;font-size:14px}.embed #tools .z{width:40px;padding:0;font-size:22px}}
 </style>
 <main id="map"><div id="gl"></div><canvas id="c" aria-hidden="true"></canvas>
- <div id="tools"><button id="wide">Hide list</button><button id="play" class="go">Play route</button><div class="seg" id="cam" role="group" aria-label="Replay camera"><button value="follow">Follow</button><button value="all">Stay wide</button></div><div class="seg" id="look" role="group" aria-label="Map style"><button value="sat">Satellite</button><button value="map">Map</button></div><button id="pvs" aria-pressed="true">Provinces</button><button id="fit">Whole route</button><button class="z" id="zi" aria-label="Zoom in">+</button><button class="z" id="zo" aria-label="Zoom out">−</button></div>
- <div id="load">Drawing the map…</div><div id="hint" hidden></div><section id="card" aria-label="Stop details" hidden></section></main>
+ <div id="tools"><button id="wide">Hide list</button><button id="play" class="go">Play route</button><div class="seg" id="cam" role="group" aria-label="Replay camera"><button value="follow">Follow</button><button value="all">Stay wide</button></div><button id="sized" aria-pressed="true" title="Scale dots by nights stayed">Scale dots</button><div class="seg" id="look" role="group" aria-label="Map style"><button value="sat">Satellite</button><button value="map">Map</button></div><button id="pvs" aria-pressed="true">Provinces</button><button id="fit">Whole route</button><button class="z" id="zi" aria-label="Zoom in">+</button><button class="z" id="zo" aria-label="Zoom out">−</button></div>
+ <div id="load">Drawing the map…</div><div id="hint" hidden></div><section id="card" aria-label="Stop details" hidden></section>
+ <a id="full" target="_blank" rel="noopener" hidden>Open full map</a><p id="bad" role="alert" hidden>This map link is missing or incomplete, so there is no route to show.</p></main>
 <dialog id="dlg" aria-labelledby="dt"><h2 id="dt">Paste your route</h2><p class="mut">One city per line, in order. Add days, and “by plane” or “by boat” for how you got there. “On foot”, “by car” and “by motorcycle” work too, and so does “via Shkodër”. Lines with dates work too, like “Berat: Aug 9-11, booked”. Start a line with + for a day trip from the city above it.</p>
 <textarea id="txt" aria-label="Cities" placeholder="Lima, Peru, 4 days&#10;Cusco, 6 days, by plane&#10;Puno, 2 days&#10;La Paz, 1 week"></textarea><p id="dm" role="status" style="margin-top:10px"></p>
 <div class="row" style="justify-content:flex-end"><button id="dx">Cancel</button><button class="go" id="dgo">Add to map</button></div></dialog>
 <dialog id="sdlg" aria-labelledby="st"><h2 id="st">Share this trip</h2>
 <div id="ssite"><p>Anyone with the link can see the route and the day-by-day plan. They don’t need an account, and they can’t change your copy.</p>
 <label class="ck"><input type="checkbox" id="snote"><span>Include my notes on each place</span></label>
-<div class="row" style="margin:12px 0"><button id="slink" class="go">Share link</button></div><p class="mut" id="slen"></p></div>
+<div class="row" style="margin:12px 0"><button id="slink" class="go">Share link</button><button id="sembed">Copy embed code</button></div><p class="mut" id="slen"></p></div>
 <p>Or send the plan as plain text, with what’s happening each day.</p><div class="row"><button id="scopy">Copy day-by-day list</button></div>
 <p style="margin-top:12px">Or export the route to post or send.</p><div class="row"><button id="svideo">Export video</button><button id="spng">Export image</button></div>
 <p id="sm" role="status" style="min-height:22px;margin-top:12px"></p><div class="row" style="justify-content:flex-end"><button id="sx">Close</button></div></dialog>
@@ -161,6 +173,7 @@ dialog h2{margin:0 0 6px;font-size:26px;font-weight:800;line-height:1.1}dialog p
 <script src="lib/mp4-muxer.js"></script>
 <script src="js/core.js"></script>
 <script src="js/geometry.js"></script>
+<script src="js/roads.js"></script>
 <script src="js/map.js"></script>
 <script src="js/draw.js"></script>
 <script src="js/camera.js"></script>
@@ -173,6 +186,7 @@ dialog h2{margin:0 0 6px;font-size:26px;font-weight:800;line-height:1.1}dialog p
 <script src="js/paste.js"></script>
 <script src="js/replay.js"></script>
 <script src="js/export.js"></script>
+<script src="js/embed.js"></script>
 <script src="js/start.js"></script>
-<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+<script>if("serviceWorker" in navigator&&!EMBED)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
 </body></html>

@@ -51,6 +51,7 @@ const dirty = new Set(),
 let busy = false,
 	st;
 function save(id = S.cur) {
+	if (EMBED) return;
 	dirty.add(id);
 	clearTimeout(st);
 	st = setTimeout(flush, 700);
@@ -89,6 +90,7 @@ async function flush() {
 }
 const nid = () => 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 function create() {
+	if (EMBED) return;
 	const id = nid();
 	S.trips.set(id, { name: 'My trip', start: '', made: Date.now(), stops: [] });
 	S.cur = id;

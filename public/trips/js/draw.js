@@ -16,13 +16,34 @@ function paint(g, m, w, h, dpr, o) {
 		mid = m.getCenter(),
 		hid = (p) => {
 			if (d3.geoDistance([mid.lng, mid.lat], p) > (z > 5 ? 0.7 : 1.5)) return true;
-			if (z > 5) return false;
+			// Behind a tilted camera, or barely in front of it, a point lands millions of pixels away
+			// and drags stray lines with it
+			if (z > 5) {
+				const at = new maplibregl.LngLat(near(p[0], mid.lng), p[1]),
+					q = m.project(at);
+				return m.transform.lngLatToCameraDepth(at, 0) > 1 || Math.abs(q.x) > 1e4 || Math.abs(q.y) > 1e4;
+			}
 			try {
 				return m.transform.isLocationOccluded(new maplibregl.LngLat(near(p[0], m.getCenter().lng), p[1]));
 			} catch {
 				return false;
 			}
 		};
+	// A line's points on screen. Where it goes out of view, it is cut at the edge rather than a whole step short
+	const path = (pts) => {
+		const gone = pts.map(hid);
+		return pts.map((p, k) => {
+			if (!gone[k]) return sc(p);
+			let a = pts[k - 1] && !gone[k - 1] ? pts[k - 1] : pts[k + 1] && !gone[k + 1] ? pts[k + 1] : null,
+				b = p;
+			if (!a) return null;
+			for (let n = 0; n < 8; n++) {
+				const q = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+				hid(q) ? (b = q) : (a = q);
+			}
+			return sc(a);
+		});
+	};
 	const F = o.film,
 		pr = F ? F.prog : Infinity;
 	let head = null;
@@ -74,7 +95,7 @@ function paint(g, m, w, h, dpr, o) {
 			const wait = F ? pr <= i : l.fut;
 			if (wait === !!pass) return;
 			const n = l.pts.length - 1,
-				s = l.pts.map((p) => (hid(p) ? null : sc(p))),
+				s = path(l.pts),
 				a = s[0],
 				b = s[n],
 				len = a && b ? Math.hypot(b[0] - a[0], b[1] - a[1]) : 0;
@@ -97,15 +118,15 @@ function paint(g, m, w, h, dpr, o) {
 				stroke([tip, ...s.slice(k + 1)], l.mode, C.later, W * 0.8, 0.5);
 				stroke([...s.slice(0, k + 1), tip], l.mode, C.red, W, 1);
 				if (tip) {
-					const c = s[Math.max(0, k - 1)] || x,
-						e = s[Math.min(n, k + 2)] || y;
+					const c = s[l.onRoad ? Math.round(along(l, Math.max(0, pr - i - 0.03)).k) : Math.max(0, k - 1)] || x,
+						e = s[l.onRoad ? Math.round(along(l, Math.min(1, pr - i + 0.03)).k) : Math.min(n, k + 2)] || y;
 					head = { p: tip, mode: l.mode, an: Math.atan2(e[1] - c[1], e[0] - c[0]) };
 				}
 			}
 			if (!F && len > 56 * u) {
-				let k = Math.round(n / 2);
-				const p = s[k],
-					v = s[k - 1];
+				const k = l.onRoad ? Math.max(1, Math.round(along(l, 0.5).k)) : Math.round(n / 2),
+					p = s[k],
+					v = s[l.onRoad ? Math.round(along(l, 0.45).k) : k - 1];
 				if (p && v) marks.push([p, l.mode, Math.atan2(p[1] - v[1], p[0] - v[0]), later]);
 			}
 		});

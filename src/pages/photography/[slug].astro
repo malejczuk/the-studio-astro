@@ -24,5 +24,5 @@ const { Content } = await render(gallery);
   <Content />
 </div>
 
-<Gallery folder={gallery_folder} title={title} alt={alt} />
+{gallery_folder && <Gallery folder={gallery_folder} title={title} alt={alt} />}
 </BaseLayout>
