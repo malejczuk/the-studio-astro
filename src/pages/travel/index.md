@@ -10,7 +10,7 @@ I backpacked around Latin America from September 2024 to September 2025.
 It was the most enriching experience of my life; I recommend such a trip to anyone.
 You can find my itinerary below.
 
-Try out my trip planning app [here](/trips/).
+Check out my trip planning app [here](/trips/).
 
 ## 2024
 
