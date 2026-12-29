@@ -14,7 +14,7 @@ const { title, shot_on, gallery_folder, cover_image, alt } = gallery.data;
 const description = gallery.data.description ?? (gallery.body?.trim().replace(/\s+/g, ' ') || undefined);
 const { Content } = await render(gallery);
 ---
-<BaseLayout title={title} description={description} image={{ path: cover_image, alt: title }}>
+<BaseLayout title={title} description={description} image={cover_image ? { path: cover_image, alt: title } : undefined}>
 <div class="gallery-header">
 <h1>{title}</h1>
 {shot_on && <h3>Shot on: {shot_on}</h3>}

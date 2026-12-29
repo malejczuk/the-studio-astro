@@ -47,6 +47,7 @@ const fname = (x) =>
 		.name.replace(/[^\p{L}\p{N} _-]/gu, '')
 		.trim() || 'My trip') + x;
 async function picture() {
+	await roadsReady();
 	const w = 1200,
 		h = 900,
 		st = await studio(w, h, 2);
@@ -147,7 +148,8 @@ const vstate = (s) => {
 	$('vagain').hidden = s !== 'done';
 	$('vx').textContent = s === 'run' ? 'Stop' : 'Close';
 };
-$('video').onclick = () => {
+$('svideo').onclick = () => {
+	$('sdlg').close();
 	if (G.legs.length < 1) {
 		say('Add at least two stops to make a video.');
 		return;
@@ -195,6 +197,7 @@ async function render(onp, job) {
 		W = w * px,
 		H = h * px,
 		k = await pickCodec(W, H);
+	await roadsReady();
 	if (!k) throw Error('This browser can’t make videos. Try Chrome, Edge or an up-to-date Safari.');
 	await document.fonts?.load('800 20px Overpass').catch(() => {});
 	for (let i = 0; !riv && i < 80; i++) await sleep(100);

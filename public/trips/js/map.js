@@ -177,7 +177,8 @@ const pref = (k, d) => {
 			localStorage.setItem('route-map-' + k, v);
 		} catch {}
 	};
-let look = pref('look', 'sat');
+let look = pref('look', 'sat'),
+	sized = pref('sized', 'on') === 'on';
 const pal = () => (look === 'sat' ? V : dark() ? D : L);
 const none = { type: 'FeatureCollection', features: [] };
 function style() {

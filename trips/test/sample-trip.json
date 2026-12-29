@@ -1,6 +1,6 @@
 {"name":"Sample trip","start":"2030-05-01","made":1,"stops":[
 {"n":"Madrid","r":"Madrid","cc":"ES","c":"Spain","lat":40.4165,"lon":-3.7026,"pop":3255944,"ele":665,"days":0,"mode":"land","note":"","home":true},
-{"n":"Lisbon","r":"Lisbon","cc":"PT","c":"Portugal","lat":38.7169,"lon":-9.1399,"pop":517802,"ele":45,"days":3,"mode":"air","note":"private note"},
+{"n":"Lisbon","r":"Lisbon","cc":"PT","c":"Portugal","lat":38.7169,"lon":-9.1399,"pop":517802,"ele":45,"days":3,"mode":"air","note":"private note","plan":["","Old free text"]},
 {"n":"Évora","r":"Évora","cc":"PT","c":"Portugal","lat":38.5667,"lon":-7.9,"pop":55620,"ele":300,"days":2,"mode":"car","note":""},
 {"n":"Lagos","r":"Faro","cc":"PT","c":"Portugal","lat":37.1022,"lon":-8.6742,"pop":18831,"ele":20,"days":4,"mode":"land","note":""},
 {"n":"Tangier","r":"Tanger-Tetouan-Al Hoceima","cc":"MA","c":"Morocco","lat":35.7673,"lon":-5.7998,"pop":688356,"ele":40,"days":2,"mode":"sea","note":""},

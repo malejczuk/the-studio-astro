@@ -1,5 +1,6 @@
 ---
 title: Salkantay, Perú
+trip: "2025-08"
 shot_on: iPhone 16 Pro
 gallery_folder: "photography/salkantay"
 cover_image: "photography/salkantay/salkantay - 15.jpeg"

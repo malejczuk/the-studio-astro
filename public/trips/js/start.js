@@ -106,15 +106,17 @@ const siteSave = {
 		setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 	},
 };
-$('png').hidden = $('video').hidden = false;
-$('png').onclick = async () => {
-	say('Drawing the image…', true);
+$('spng').onclick = async () => {
+	const tell = (x) => ($('sm').textContent = x);
+	$('spng').disabled = true;
+	tell('Drawing the image…');
 	try {
 		await siteSave.save({ filename: fname('.png'), data: await picture() });
-		say('Image saved.');
+		tell('Image saved.');
 	} catch (e) {
-		say(e?.code === 'declined' ? 'Image not saved.' : 'The image could not be saved.');
+		tell(e?.code === 'declined' ? 'Image not saved.' : 'The image could not be saved.');
 	}
+	$('spng').disabled = false;
 };
 $('vsave').onclick = async () => {
 	try {
@@ -134,7 +136,7 @@ $('vsave').onclick = async () => {
 		try {
 			S.trips.set('shared', await unpack(location.hash.slice(3)));
 			S.cur = 'shared';
-			if (trip().stops.some((s) => s.plan)) view = 'days';
+			if (trip().stops.some((s) => s.plan || s.todo)) view = 'days';
 		} catch {
 			say('This link is incomplete, so the trip could not be opened. Ask for it again.', true);
 		}

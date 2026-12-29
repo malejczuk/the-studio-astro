@@ -37,6 +37,16 @@ $('pvs').onclick = () => {
 	pvb();
 	restyle();
 };
+const szb = () => $('sized').setAttribute('aria-pressed', sized);
+szb();
+$('sized').onclick = () => {
+	sized = !sized;
+	keep('sized', sized ? 'on' : 'off');
+	szb();
+	list();
+	card();
+	redraw();
+};
 setSeg('unit', unit);
 onSeg('unit', (v) => {
 	unit = v;
@@ -58,14 +68,15 @@ function film(m, view, secs, pad) {
 		n = t.stops,
 		w = m.getContainer().clientWidth,
 		h = m.getContainer().clientHeight,
-		roomy = (P) => {
-			const { alt, ...a } = pad,
-				x = whole(m, a, P),
+		roomy = (P, { alt, run, ...a }) => {
+			const x = whole(m, a, P),
 				y = alt && whole(m, alt, P);
 			return y && y.zoom > x.zoom ? y : x;
 		},
-		all = roomy(corePts()),
-		full = roomy(allPts()),
+		// The end card needs a lot of room, so the map only makes way for it at the end
+		all = roomy(corePts(), pad),
+		snug = roomy(corePts(), pad.run),
+		full = roomy(allPts(), pad.run),
 		seg = [],
 		base = [0],
 		km = [0],
@@ -74,7 +85,7 @@ function film(m, view, secs, pad) {
 		base.push(base[i] + s.days);
 		if (i) km.push(km[i - 1] + (counted(t, i) ? legMi(t, i) : 0));
 	});
-	const wide = (i) => (counted(t, Math.max(0, Math.min(n.length - 2, i)) + 1) ? all : full);
+	const wide = (i) => (counted(t, Math.max(0, Math.min(n.length - 2, i)) + 1) ? snug : full);
 	// 0 leaves the day count out: it can't be right while a stop on the way has no nights set
 	const total = known(t, n.length - 1) ? base[n.length] : 0;
 	const zl = G.legs.map((l) => {
@@ -209,8 +220,8 @@ function hud(g, w, h, dpr, q, total, safe = 0, sz = 1) {
 			ls = lands(t),
 			cs = ls.length,
 			B = sumBox(w, h, u, safe, sz),
-			{ c, bw, bh, cells, per } = B,
-			bx = (w - bw) / 2,
+			{ c, bx, bw, bh, cells, per } = B,
+			mid = bx + bw / 2,
 			by = h - bh - B.gap,
 			e = n.filter((s) => s.ele !== null).sort((a, b) => b.ele - a.ele)[0],
 			R = [
@@ -242,18 +253,18 @@ function hud(g, w, h, dpr, q, total, safe = 0, sz = 1) {
 		if (cs === 1) {
 			F(600, 15);
 			const nw = g.measureText(ls[0].c).width;
-			flagRow(g, ls, w / 2 - (nw + 32 * c) / 2, y, c, 'left');
+			flagRow(g, ls, mid - (nw + 32 * c) / 2, y, c, 'left');
 			g.textAlign = 'left';
-			g.fillText(ls[0].c, w / 2 - (nw + 32 * c) / 2 + 32 * c, y + 13 * c);
+			g.fillText(ls[0].c, mid - (nw + 32 * c) / 2 + 32 * c, y + 13 * c);
 			g.textAlign = 'center';
-		} else flagRow(g, ls.slice(0, 11), w / 2, y, c, 'center');
+		} else flagRow(g, ls.slice(0, 11), mid, y, c, 'center');
 		y += 30 * c;
 		g.fillStyle = '#ffffff2e';
 		g.fillRect(bx + 16 * c, y, bw - 32 * c, 1 * c);
 		for (let k = 0; k < cells.length; k += per) {
 			const row = cells.slice(k, k + per),
 				W = (bw - 16 * c) / Math.max(row.length, Math.min(per, 3)),
-				x0 = w / 2 - (W * row.length) / 2;
+				x0 = mid - (W * row.length) / 2;
 			row.forEach(([m, a, b], i) => {
 				const cx = x0 + W * (i + 0.5);
 				F(800, 16);
@@ -277,13 +288,14 @@ function hud(g, w, h, dpr, q, total, safe = 0, sz = 1) {
 		if (e) {
 			F(600, 14.5);
 			g.fillStyle = '#fff';
-			g.fillText(`Highest stop: ${e.n}, ${high(e.ele, e.est)}`, w / 2, y + 22 * c, bw - 20 * c);
+			g.fillText(`Highest stop: ${e.n}, ${high(e.ele, e.est)}`, mid, y + 22 * c, bw - 20 * c);
 		}
 		g.globalAlpha = 1;
 		g.textAlign = 'left';
 	}
 }
-// The end card grows with the number of ways traveled, and the map makes room for it
+// The end card grows with the number of ways traveled, and the map makes room for it. In a wide frame it
+// sits in the bottom left corner with the map beside it, because the map would be tiny above it
 function sumBox(w, h, u, safe, sz = 1) {
 	const t = trip(),
 		{ by, hikes, hikeKm } = byMode(t),
@@ -296,10 +308,20 @@ function sumBox(w, h, u, safe, sz = 1) {
 		tall = h > w * 1.2,
 		broad = w > h * 1.3,
 		c = tall || sz < 1 ? u : u * 0.74,
-		per = broad ? 7 : 4,
-		bw = Math.min(w - 32 * u, (broad ? Math.max(370, cells.length * 92) : 370) * c),
+		side = w > h * 1.5 && sz === 1,
+		per = broad && !side ? 7 : 4,
+		bw = Math.min(w - 32 * u, (broad && !side ? Math.max(370, cells.length * 92) : 370) * c),
 		bh = (110 + 46 * Math.ceil(cells.length / per) + (core(t).some((s) => s.ele !== null) ? 30 : 0)) * c;
-	return { c, cells, per, bw, bh, gap: Math.max(14 * u, safe * 1.2) };
+	return {
+		c,
+		cells,
+		per,
+		side,
+		bx: side ? 16 * u : (w - bw) / 2,
+		bw,
+		bh,
+		gap: side ? Math.max(16 * u, safe * 0.7) : Math.max(14 * u, safe * 1.2),
+	};
 }
 function flagRow(g, ls, x, y, u, al) {
 	const W = 25.5 * u,
@@ -346,15 +368,22 @@ const SAFE = () => 58,
 		const tall = h > w * 1.2,
 			B = sumBox(w, h, Math.min(w, h) / 400, safe),
 			bottom = Math.min(h * 0.56, B.bh + B.gap + h * 0.045);
-		return tall
-			? { top: h * 0.24, right: w * 0.14, bottom, left: w * 0.12 }
-			: {
-					top: safe + h * 0.07,
-					right: w * 0.14,
-					bottom,
-					left: Math.min(w * 0.52, Math.min(w, h) * 0.6),
-					alt: { top: safe + h * 0.29, right: w * 0.14, bottom, left: w * 0.1 },
-				};
+		// bottom: room for the end card. run: the same frame before the card shows
+		const pads = (bottom) =>
+			tall
+				? { top: h * 0.24, right: w * 0.14, bottom, left: w * 0.12 }
+				: {
+						top: safe + h * 0.07,
+						right: w * 0.14,
+						bottom,
+						left: Math.min(w * 0.52, Math.min(w, h) * 0.6),
+						alt: { top: safe + h * 0.29, right: w * 0.14, bottom, left: w * 0.1 },
+					};
+		const run = pads(h * 0.09),
+			end = B.side
+				? { top: safe + h * 0.07, right: w * 0.1, bottom: h * 0.09, left: B.bx + B.bw + w * 0.07 }
+				: pads(bottom);
+		return { ...end, run };
 	};
 function stopFilm() {
 	cancelAnimationFrame(running);
