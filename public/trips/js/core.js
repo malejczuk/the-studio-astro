@@ -188,6 +188,8 @@ EX.stops[0].plan = [
 	'Surf lesson in Miraflores, ceviche after',
 	'Huaca Pucllana at sunset',
 ];
+EX.stops[0].todo = [{ t: 'Larco Museum' }, { t: 'Paragliding off the Miraflores cliffs' }, { t: 'Pisco sour at Bar Cordano', d: 1 }];
+EX.stops[1].todo = [{ t: 'Rainbow Mountain' }, { t: 'Cooking class' }, { t: 'Sunset from San Cristóbal', d: 1 }];
 EX.stops[1].plan = [
 	'Coca tea and absolutely nothing else',
 	'San Pedro market, then San Blas on foot',
@@ -236,6 +238,16 @@ const clean = (t) => ({
 		...(Array.isArray(s.plan) && s.plan.some((x) => x)
 			? { plan: Array.from(s.plan, (x) => String(x ?? '')) }
 			: {}),
+		...(Array.isArray(s.todo) && s.todo.some((x) => String(x?.t ?? '').trim())
+			? {
+					todo: s.todo
+						.filter((x) => String(x?.t ?? '').trim())
+						.map((x) => ({
+							t: String(x.t),
+							...(Number.isInteger(x.d) && x.d >= 0 ? { d: x.d } : {}),
+						})),
+				}
+			: {}),
 		...(Array.isArray(s.hikes) && s.hikes.length
 			? { hikes: s.hikes.map((x) => ({ n: String(x?.n ?? ''), km: Math.max(0, fin(x?.km, 0)) })) }
 			: {}),
@@ -244,7 +256,8 @@ const clean = (t) => ({
 					via: s.via
 						.map((v) => {
 							const { note, ...q } = spot(v);
-							return q;
+							// Quiet: it only bends the route, with no dot or name
+							return v?.quiet ? { ...q, quiet: true } : q;
 						})
 						.filter((v, i, a) => !i || v.n !== a[i - 1].n || v.lat !== a[i - 1].lat),
 				}
@@ -308,8 +321,8 @@ function dates(t) {
 		return [a, plus(pd(t.start), n)];
 	});
 }
-// When you are at a stop: its dates, or "Days 5–10" in a trip without dates. Both ends count, as with dates:
-// day 10 is the day you leave. Empty when the trip has no nights to count
+// When you are at a stop: its dates, or "Days 5–10" in a trip without dates. The day you set off is day 0, so a
+// day's number is the nights slept so far, and day 10 is the day you leave. Empty when the trip has no nights to count
 function stay(t, i) {
 	const ds = dates(t);
 	if (ds) return span(...ds[i]);
@@ -318,7 +331,7 @@ function stay(t, i) {
 		n = t.stops[i].days;
 	return n < 1 ? 'Day ' + a : `Days ${a}–${a + n}`;
 }
-const dayNo = (t, i) => d3.sum(t.stops.slice(0, i), (s) => s.days) + 1,
+const dayNo = (t, i) => d3.sum(t.stops.slice(0, i), (s) => s.days),
 	// A day trip's date, or its day number once dates are hidden
 	tripDay = (t, i, q, y) =>
 		q.date ? fmt(pd(q.date), y) : q.day === undefined ? '' : 'Day ' + (dayNo(t, i) + q.day);

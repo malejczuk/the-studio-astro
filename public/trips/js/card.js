@@ -89,6 +89,7 @@ function card() {
  }
  ${P && s.pin ? `<dl>${figs(s, true)}</dl>` : ''}
  ${P && (!i || i === t.stops.length - 1) ? `<label class="ck"><input type="checkbox" id="hm" ${s.home ? 'checked' : ''}><span>${i ? 'End' : 'Start'} point only: leave it out of the distance, countries and places</span></label>` : ''}
+ ${e || todos(s).length ? `<button id="todo">Things to do${todos(s).length ? ` (${todos(s).length})` : ''}</button>` : ''}
  ${e ? `<label class="mut">Notes<textarea id="cnote" maxlength="8000" placeholder="What was it like?">${esc(s.note)}</textarea></label>` : s.note ? `<p>${esc(s.note)}</p>` : ''}
  ${P ? `<div class="hk"><b>Hikes${s.hikes?.length ? `, ${hk(d3.sum(s.hikes, (x) => x.km))}` : ''}</b>${(s.hikes || []).map((x, j) => `<div><input data-hn="${j}" aria-label="Hike name" maxlength="80" value="${esc(x.n)}"><input data-hk="${j}" inputmode="decimal" aria-label="Distance" value="${hk(x.km, 0)}"><span>${unit}</span><button data-hx="${j}" aria-label="Remove ${esc(x.n)}">×</button></div>`).join('')}<div><input id="hn" aria-label="New hike name" maxlength="80" placeholder="Add a hike"><input id="hd" inputmode="decimal" aria-label="Distance" placeholder="0"><span>${unit}</span><button id="ha" aria-label="Add hike">+</button></div></div>` : hks.length ? `<div><b>Hikes, ${hk(d3.sum(s.hikes, (x) => x.km))}</b>${s.hikes.map((x) => `<div class="hv"><span>${esc(x.n)}</span><span>${hk(x.km)}</span></div>`).join('')}</div>` : ''}
  ${tr.length || P ? `<div><b>Day trips</b>${tr.map((q, j) => `<button class="dt" data-d="${j}" id="dt${j}"><i></i><span>${esc(q.n)}</span><span class="mut">${tripDay(t, i, q) ? tripDay(t, i, q) + ', ' : ''}${far(dist(s, q))}</span></button>`).join('')}${P ? `<input id="dq" type="text" role="combobox" aria-expanded="false" aria-controls="dhits" autocomplete="off" aria-label="Add a day trip" placeholder="Add a day trip"><ul class="hits" id="dhits" role="listbox" hidden></ul>` : ''}</div>` : ''}
@@ -109,6 +110,7 @@ function card() {
 		card();
 		redraw();
 	});
+	on('todo', 'click', () => showTodo(i));
 	on('fr', 'click', () => (up ? zoomOut() : closeUp(i)));
 	on('pv', 'click', () => {
 		select(i - 1);

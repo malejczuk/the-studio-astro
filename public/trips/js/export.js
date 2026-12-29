@@ -104,7 +104,7 @@ function stats(g, w, h, mi, tot) {
 	c.width = w * 2;
 	c.height = h * 2;
 	const x = c.getContext('2d');
-	hud(x, w, h, 2, { sum: 1, mi, day: tot }, tot, 0, 0.62);
+	hud(x, w, h, 2, { sum: 1, mi, day: tot }, tot, 0, 0.62, $('shide').checked);
 	const y = Math.round((h - sumBox(w, h, (Math.min(w, h) / 400) * 0.62, 0, 0.62).bh - 40) * 2);
 	g.setTransform(1, 0, 0, 1, 0, 0);
 	g.drawImage(c, 0, y, w * 2, h * 2 - y, 0, y, w * 2, h * 2 - y);
@@ -148,7 +148,9 @@ const vstate = (s) => {
 	$('vagain').hidden = s !== 'done';
 	$('vx').textContent = s === 'run' ? 'Stop' : 'Close';
 };
-$('video').onclick = () => {
+$('svideo').onclick = () => {
+	$('vdate').hidden = !trip().start || $('shide').checked;
+	$('sdlg').close();
 	if (G.legs.length < 1) {
 		say('Add at least two stops to make a video.');
 		return;
@@ -195,6 +197,7 @@ async function render(onp, job) {
 		px = 2,
 		W = w * px,
 		H = h * px,
+		hide = $('shide').checked,
 		k = await pickCodec(W, H);
 	await roadsReady();
 	if (!k) throw Error('This browser can’t make videos. Try Chrome, Edge or an up-to-date Safari.');
@@ -227,7 +230,7 @@ async function render(onp, job) {
 						ds: vs.shape === 'tall' ? 1 : 0.72,
 						block: hudBox(w, h, safe),
 					});
-					hud(g, w, h, px, q, f.total, safe);
+					hud(g, w, h, px, q, f.total, safe, 1, hide);
 				},
 				q.i,
 			);

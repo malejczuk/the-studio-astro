@@ -51,15 +51,20 @@ async function unpack(c) {
 }
 const asText = (t) => {
 	const out = [t.name || 'My trip'];
-	for (const d of dayRows(t)) {
+	for (const d of dayRows(t).filter((d) => !d.bare)) {
 		const s = t.stops[d.i];
 		out.push(
 			'',
-			`${d.date ? `${wd(d.date)}, ${fmt(d.date)}` : 'Day ' + (d.D + 1)}: ${s.n}`,
-			...d.arr.map((k) => `  ${hop(t, k)}`),
+			`${d.date ? `${wd(d.date)}, ${fmt(d.date)}` : 'Day ' + d.D}: ${s.n}`,
+			...(d.arr ? [`  ${hop(t, d.i)}`] : []),
 			...d.trips.map((q) => `  Day trip to ${q.n}`),
 			...(s.plan?.[d.o] ? s.plan[d.o].split('\n').map((x) => '  ' + x) : []),
+			...d.acts.map((x) => `  • ${x.a.t}`),
 		);
+	}
+	for (const s of t.stops) {
+		const any = anyDay(s);
+		if (any.length) out.push('', `Any day in ${s.n}:`, ...any.map((x) => `  • ${x.a.t}`));
 	}
 	return out.join('\n');
 };

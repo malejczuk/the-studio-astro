@@ -27,7 +27,7 @@ function list() {
 											)
 											.join('')}</select></label>`
 									: `<span class="md">${icon(s.mode)}${MODES[s.mode]}</span>`
-							}<span class="km">${far(legMi(t, i))}${counted(t, i) ? '' : ', not counted'}</span>${(s.via || []).map((v, j) => `<span class="via">via ${esc(v.n)}${e ? `<button data-vx="${i},${j}" aria-label="Remove ${esc(v.n)}">×</button>` : ''}</span>`).join('')}${e ? (S.via === i ? `<div class="vq"><input id="vq" type="text" role="combobox" aria-expanded="false" aria-controls="vhits" autocomplete="off" aria-label="Passing through" placeholder="Passing through…"><ul class="hits" id="vhits" role="listbox" hidden></ul></div>` : `<button class="addv" id="w${i}" data-v="${i}">+ via</button>`) : ''}</div></li>`
+							}<span class="km">${far(legMi(t, i))}${counted(t, i) ? '' : ', not counted'}</span>${(s.via || []).map((v, j) => (v.quiet && !e ? '' : `<span class="via">via ${esc(v.n)}${e ? `<button class="vh" data-vh="${i},${j}" aria-label="${v.quiet ? 'Show' : 'Hide'} ${esc(v.n)} on the map">${v.quiet ? 'Show on map' : 'Hide on map'}</button><button data-vx="${i},${j}" aria-label="Remove ${esc(v.n)}">×</button>` : ''}</span>`)).join('')}${e ? (S.via === i ? `<div class="vq"><input id="vq" type="text" role="combobox" aria-expanded="false" aria-controls="vhits" autocomplete="off" aria-label="Passing through" placeholder="Passing through…"><ul class="hits" id="vhits" role="listbox" hidden></ul></div>` : `<button class="addv" id="w${i}" data-v="${i}">+ via</button>`) : ''}</div></li>`
 						: '') +
 					`<li class="stop${i === S.sel ? ' on' : ''}" data-s="${i}"><span class="dot"><i class="${fut ? 'fut' : ''}" style="width:${r}px;height:${r}px"></i></span><button class="nm" id="s${i}" data-go="${i}"><b>${esc(s.n)}</b><span class="mut">${esc([s.r, s.c].filter(Boolean).join(', '))}${s.trips?.length ? `<br>${pl(s.trips.length, 'day trip')}` : ''}${s.hikes?.length ? `<br>${pl(s.hikes.length, 'hike')}, ${hk(d3.sum(s.hikes, (x) => x.km))}` : ''}</span></button><span class="days">${ds && ds[i][0] <= now && now < ds[i][1] ? '<em>You’re here</em>' : ''}${stay(t, i) ? `<b>${stay(t, i)}</b>` : ''}<span>${s.days ? pl(s.days, 'night') : 'passing'}</span></span>${e ? `<button class="star" id="f${i}" data-f="${i}" aria-pressed="${!!s.star}" aria-label="Favorite ${esc(s.n)}">${s.star ? '★' : '☆'}</button><span class="grip" title="Drag to reorder" aria-hidden="true"><svg viewBox="0 0 10 16"><circle cx="2" cy="2" r="1.500"/><circle cx="8" cy="2" r="1.500"/><circle cx="2" cy="8" r="1.500"/><circle cx="8" cy="8" r="1.500"/><circle cx="2" cy="14" r="1.500"/><circle cx="8" cy="14" r="1.500"/></svg></span>` : s.star ? '<span class="star">★</span>' : ''}${isHome(t, i) ? `<div class="hb">Not counted in the totals${e ? ` <button data-h="${i}" data-on="">Count it</button>` : ''}</div>` : e && t.stops.length > 2 && (!i || i === t.stops.length - 1) && s.cc !== t.stops[i ? i - 1 : 1].cc ? `<div class="hb"><button data-h="${i}" data-on="1">Leave out of totals</button></div>` : ''}</li>`
 				);
@@ -66,6 +66,7 @@ $('stops').addEventListener('click', (e) => {
 	const g = e.target.closest('[data-go]'),
 		v = e.target.closest('[data-v]'),
 		x = e.target.closest('[data-vx]'),
+		q = e.target.closest('[data-vh]'),
 		f = e.target.closest('[data-f]'),
 		h = e.target.closest('[data-h]');
 	if (dragged) return;
@@ -82,6 +83,15 @@ $('stops').addEventListener('click', (e) => {
 			t.stops[i].via.splice(j, 1);
 			if (!t.stops[i].via.length) delete t.stops[i].via;
 		});
+	} else if (q) {
+		const [i, j] = q.dataset.vh.split(',').map(Number),
+			{ n, quiet } = trip().stops[i].via[j];
+		edit((t) => {
+			const v = t.stops[i].via[j];
+			if (v.quiet) delete v.quiet;
+			else v.quiet = true;
+		});
+		say(quiet ? `${n} shows on the map again.` : `${n} is hidden. The route still goes that way.`);
 	} else if (v) {
 		S.via = +v.dataset.v;
 		list();
@@ -191,6 +201,7 @@ function panel() {
 	$('h').textContent = t.name || 'Untitled trip';
 	if (document.activeElement !== $('name')) $('name').value = t.name;
 	if (document.activeElement !== $('start')) $('start').value = t.start;
+	$('start').setAttribute('value', t.start); // the blank style in index.html looks at the attribute
 	$('pick').innerHTML = [...S.trips]
 		.sort((a, b) => b[1].made - a[1].made)
 		.map(([id, x]) => `<option value="${esc(id)}">${esc(x.name || 'Untitled trip')}</option>`)
