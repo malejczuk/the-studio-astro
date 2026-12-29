@@ -24,13 +24,15 @@ const photography = defineCollection({
 	loader: glob({ pattern: '*.md', base: './src/content/photography' }),
 	schema: z.object({
 		title: z.string(),
+		/** Month of the trip, "YYYY-MM". Orders the Photography index, newest first. Not shown. */
+		trip: z.string().regex(/^\d{4}-\d\d$/),
 		/** Shown in search results and link previews; defaults to the caption, if any. */
 		description: z.string().optional(),
 		shot_on: z.string().optional(),
 		/** Folder under src/images/ holding the gallery's photos, e.g. "photography/azores". Leave out until there are some. */
 		gallery_folder: z.string().optional(),
-		/** Photo under src/images/ shown on the Photography index card. */
-		cover_image: z.string(),
+		/** Photo under src/images/ shown on the Photography index card. Leave out until there is one. */
+		cover_image: z.string().optional(),
 		/** Description of each photo for screen readers and image search, by file name. */
 		alt: z.record(z.string(), z.string()).default({}),
 	}),

@@ -1,5 +1,6 @@
 ---
 title: São Miguel, Azores
+trip: "2026-01"
 shot_on: Pentax MX, Kodak Gold 200
 gallery_folder: "photography/azores"
 cover_image: "photography/azores/azores - 1.jpeg"
