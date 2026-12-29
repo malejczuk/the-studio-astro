@@ -6,6 +6,8 @@ description: "I backpacked around Latin America from September 2024 to September
 
 # Travel
 
+Try out my trip planning app [here](/trips/).
+
 I backpacked around Latin America from September 2024 to September 2025.
 It was the most enriching experience of my life, and I use the word enriching literally: I became extraordinarily rich (though not in the monetary sense).
 I recommend such a trip to anyone.
