@@ -165,7 +165,7 @@ $('dgo').onclick = async () => {
 			bad.push(l);
 			continue;
 		}
-		const s = toStop(m, p.days ?? 1, p.mode || 'land');
+		const s = toStop(m, p.days, p.mode || 'land');
 		if (p.via && prev) {
 			const v = match(p.via, prev, true, true)[0] || match(p.via, prev, false, true)[0];
 			if (v) {

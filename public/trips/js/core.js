@@ -230,7 +230,8 @@ const clean = (t) => ({
 	made: fin(t?.made, 0),
 	stops: (Array.isArray(t?.stops) ? t.stops : []).map((s) => ({
 		...spot(s),
-		days: Math.max(0, fin(s.days, 1)),
+		// null: nights not set yet. 0: passing through. Missing: 1, as in old links
+		days: s.days === null ? null : Math.max(0, fin(s.days, 1)),
 		mode: MODES[s.mode] ? s.mode : 'land',
 		...(s.home ? { home: true } : {}),
 		...(Array.isArray(s.plan) && s.plan.some((x) => x)
@@ -297,6 +298,14 @@ function dates(t) {
 const isHome = (t, i) => !!t.stops[i]?.home && (i === 0 || i === t.stops.length - 1),
 	counted = (t, i) => !isHome(t, i) && !isHome(t, i - 1),
 	core = (t) => t.stops.filter((s, i) => !isHome(t, i));
+// With no nights on any stop, the length of the stays is unknown: nights and days are left out, not shown as 0
+const timed = (t) => t.stops.some((s) => s.days > 0);
+// A stop whose nights aren't set yet. Every date and day number after it is unknown, so known(t, i) asks
+// whether the arrival at stop i can be worked out
+const blank = (t, i) => t.stops[i].days === null && !isHome(t, i),
+	known = (t, i) => !t.stops.slice(0, i).some((s, k) => blank(t, k));
+// The dates at a stop, or '' when they can't be worked out
+const stay = (t, i) => (t.start && known(t, i) ? span(...dates(t)[i]) : '');
 const lands = (t) => {
 	const m = new Map();
 	for (const s of core(t))

@@ -241,6 +241,68 @@ async function embedTests(link) {
 	await desk.close();
 }
 
+// New stops have no nights until someone sets them, and nothing after a blank stop claims a date
+async function blankTests() {
+	const { page, context } = await phone();
+	await page.goto(home);
+	await ready(page);
+	await press(page, 'mine');
+	await page.fill('#txt', 'Lima, Peru\nCusco, Peru\nPuno, Peru, 2 nights');
+	await press(page, 'dgo');
+	await until(() => page.evaluate(() => !document.getElementById('dlg').open));
+	await page.fill('#q', 'La Paz, Bolivia');
+	await page.locator('#hits li').first().click();
+	await wait(1500);
+	const nights = async () => (await saved(page))[0].stops.map((s) => s.days);
+	check('new stops start with blank nights', JSON.stringify(await nights()) === '[null,null,2,null]', await nights());
+	check('the nights box is empty on a new stop', (await page.inputValue('#cd')) === '');
+
+	const dated = () => page.evaluate(() => trip().stops.map((_, i) => stay(trip(), i)));
+	await page.evaluate(() => {
+		const x = document.getElementById('start');
+		x.value = '2027-03-10';
+		x.dispatchEvent(new Event('change'));
+	});
+	check('dates stop at the first blank stop', JSON.stringify(await dated()) === '["Mar 10","","",""]', await dated());
+	check('the trip has no end date yet', (await page.textContent('#when')) === 'From Mar 10, 2027', await page.textContent('#when'));
+
+	const open = async (i, id, v) => {
+		await page.evaluate((i) => (select(i), document.querySelector('#tab [value=plan]').click()), i);
+		await page.fill('#' + id, v);
+		await page.evaluate((id) => document.getElementById(id)?.dispatchEvent(new Event('change')), id);
+	};
+	await open(2, 'da', '2027-03-20');
+	check('a date after two blank stops asks for the first', (await page.textContent('#msg')).includes('Lima') && (await page.inputValue('#da')) === '', await page.textContent('#msg'));
+	await open(1, 'da', '2027-03-14');
+	await wait(900);
+	check('an arrival date sets the nights before it only', JSON.stringify(await nights()) === '[4,null,2,null]', await nights());
+
+	await page.evaluate(() => document.querySelector('#view [value=days]').click());
+	const rows = await page.evaluate(() => dayRows(trip()).map((d) => [d.num, trip().stops[d.i].n]));
+	check('every stop is in the day by day list', JSON.stringify(rows) === '[[1,"Lima"],[2,"Lima"],[3,"Lima"],[4,"Lima"],[5,"Cusco"],[null,"Puno"],[null,"Puno"],[null,"La Paz"]]', rows);
+	await page.locator('#days').scrollIntoViewIfNeeded();
+	await page.screenshot({ path: path.join(out, 'blank-days.png'), fullPage: true });
+	check('nothing is wider than the screen with blank nights', (await page.evaluate(() => document.documentElement.scrollWidth)) === 390);
+	await page.evaluate(() => document.querySelector('#view [value=route]').click());
+
+	await open(1, 'cd', '3');
+	await wait(900);
+	check('setting the nights fills in the dates', JSON.stringify(await dated()) === '["Mar 10–14","Mar 14–17","Mar 17–19","Mar 19"]', await dated());
+	await open(1, 'cd', '');
+	await open(0, 'cd', '0');
+	await wait(900);
+	check('nights can be cleared, and 0 stays 0', JSON.stringify(await nights()) === '[0,null,2,null]', await nights());
+	await page.screenshot({ path: path.join(out, 'blank-card.png') });
+
+	const copy = await page.evaluate(async () => (await unpack(await pack(trip()))).stops.map((s) => s.days));
+	check('blank nights survive sharing', JSON.stringify(copy) === '[0,null,2,null]', copy);
+	await page.reload();
+	await ready(page);
+	check('blank nights survive a reload', JSON.stringify(await page.evaluate(() => trip().stops.map((s) => s.days))) === '[0,null,2,null]');
+	await page.evaluate(() => document.getElementById('stops').scrollIntoView());
+	await page.screenshot({ path: path.join(out, 'blank-route.png') });
+	await context.close();
+}
 const ready = async (page) => {
 	await until(() => page.evaluate(() => !document.getElementById('share').hidden));
 	await wait(2500);
@@ -340,6 +402,7 @@ try {
 	check('a pasted list becomes stops', (await order()) === 'Cusco > Huacachina', await order());
 	await wait(1200);
 
+	await blankTests();
 	await embedTests(link);
 
 	await context.setOffline(true);
