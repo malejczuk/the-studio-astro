@@ -35,8 +35,11 @@ const high = (m, est) => {
 	const v = unit === 'km' ? m : ft(m);
 	return num(est ? Math.round(v / 10) * 10 : v) + (unit === 'km' ? ' m' : ' ft');
 };
+// A visitor sees no figures for a place that has none, such as a forest camp
 const figs = (s, e) =>
-	`<div><dt>Elevation${s.pin && e ? (unit === 'km' ? ' (m)' : ' (ft)') : ''}</dt><dd>${s.pin && e ? `<input id="ce" inputmode="numeric" aria-label="Elevation" value="${s.ele === null ? '' : Math.round(unit === 'km' ? s.ele : ft(s.ele))}">` : s.ele === null ? 'Unknown' : (s.est ? '~' : '') + high(s.ele, s.est)}</dd></div><div><dt>Population</dt><dd>${s.pin && e ? `<input id="cp" inputmode="numeric" aria-label="Population" value="${s.pop ?? ''}">` : s.pop ? num(s.pop) : 'Unknown'}</dd></div>`;
+	!e && !can() && s.ele === null && !s.pop
+		? ''
+		: `<div><dt>Elevation${s.pin && e ? (unit === 'km' ? ' (m)' : ' (ft)') : ''}</dt><dd>${s.pin && e ? `<input id="ce" inputmode="numeric" aria-label="Elevation" value="${s.ele === null ? '' : Math.round(unit === 'km' ? s.ele : ft(s.ele))}">` : s.ele === null ? 'Unknown' : (s.est ? '~' : '') + high(s.ele, s.est)}</dd></div><div><dt>Population</dt><dd>${s.pin && e ? `<input id="cp" inputmode="numeric" aria-label="Population" value="${s.pop ?? ''}">` : s.pop ? num(s.pop) : 'Unknown'}</dd></div>`;
 const starB = (s) =>
 	can()
 		? `<button class="star" id="sr" aria-pressed="${!!s.star}" aria-label="Favorite" title="Favorite">${s.star ? '★' : '☆'}</button>`
