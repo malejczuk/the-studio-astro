@@ -14,6 +14,8 @@
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Overpass,"Segoe UI",system-ui,sans-serif;display:grid;grid-template-columns:minmax(310px,380px) minmax(0,1fr);overflow:hidden}
 button,input,select,textarea{font:inherit;color:inherit}
+/* Safari writes today's date in a date box that has no date yet. Leave it blank until someone taps it */
+input[type=date][value=""]:not(:focus,:focus-within)::-webkit-datetime-edit,input[type=date][value=""]:not(:focus,:focus-within)::-webkit-date-and-time-value{opacity:0}
 button,select{cursor:pointer;min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:4px 14px}
 button:hover{background:var(--soft)}button:disabled{opacity:.4;cursor:default}
 button.go{background:var(--btn);color:var(--btnt);border-color:var(--btn);font-weight:600}button.go:hover{opacity:.88}
@@ -33,11 +35,11 @@ body.vd .rt{display:none!important}body:not(.vd) #days{display:none}
 #days{list-style:none;margin:0;padding:0}.day{display:grid;grid-template-columns:62px minmax(0,1fr);gap:10px;padding:12px 0;border-top:1px solid var(--line)}.day:first-child{border:0}
 .city{scroll-margin-top:40px;padding:14px 0 4px;border-top:2px solid var(--ink)}.city>.nm{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:0 8px;width:100%;padding:0}.city>.nm b{font-size:20px;font-weight:800}
 #days ol,#days ul{list-style:none;margin:0;padding:0}#days ul{display:grid;gap:6px}.any{display:grid;gap:6px;background:var(--soft);border-radius:8px;padding:8px;margin-top:6px}
-.td{display:flex;gap:4px;align-items:start}.td>div{flex:1}.td small{display:block;font-size:13px;color:var(--mut)}.db .td p,.any .td p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.td:not(.ed)::before{content:"•"}
+.td{display:flex;gap:4px;align-items:start}.td>div{flex:1}.db .td p,.any .td p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.td:not(.ed)::before{content:"•"}
 .when{position:relative;display:grid;place-items:center;min-width:52px;min-height:44px;padding:0 4px;font-size:14px;font-weight:600;cursor:pointer}.when select{position:absolute;inset:0;width:100%;opacity:0;font-size:16px}.when:focus-within{outline:3px solid var(--red)}
 .rmt{flex:none;width:32px;padding:0;border:0;background:none;font-size:20px;color:var(--mut)}
 .addt{display:flex;gap:4px;align-items:start}.addt textarea{flex:1}.addt button{flex:none;width:44px;padding:0;font-size:22px}
-.dn b{display:block;font-weight:800;font-size:17px;line-height:1.2}.dn span{font-size:14px;color:var(--mut)}.day.today .dn b{color:var(--red)}
+.dn b{display:block;font-weight:800;font-size:17px;line-height:1.2}.dn span{display:block;font-size:14px;color:var(--mut)}.day.today .dn b{color:var(--red)}
 .db{display:grid;gap:6px;align-content:start}.db p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 #days textarea{display:block;width:100%;resize:none;overflow:hidden;line-height:1.4;font-size:16px;padding:9px 10px}.tr{display:grid;grid-template-columns:20px 1fr;gap:8px;font-size:15px;color:var(--mut);align-items:center}.tr svg.i{color:var(--red)}.dd{width:12px;height:12px;border-radius:50%;background:var(--ink);justify-self:center}
 #grab{display:none}
@@ -85,7 +87,7 @@ h1{font-weight:800;font-size:30px;line-height:1.1;margin:4px 0}
  <div id="eg" hidden><span id="egt"></span><div class="row"><button id="keepit" hidden>Save a copy</button><button id="mine">Make my own</button></div></div>
  <div class="row" id="bar"><select id="pick" aria-label="Choose a trip"></select><button id="new">New trip</button></div>
  <div><input id="name" aria-label="Trip name" maxlength="80" placeholder="Name this trip"><h1 id="h" hidden></h1>
- <label class="row mut" id="sd">Trip starts <input id="start" type="date"></label><div class="mut" id="when"></div></div>
+ <label class="row mut" id="sd">Trip starts <input id="start" type="date" value=""></label><div class="mut" id="when"></div></div>
  <div id="make"><button id="video" class="go" hidden>Make a video</button><button id="png" hidden>Save image</button><button id="share" hidden>Share</button></div>
  <div class="seg" id="view" role="group" aria-label="View"><button value="route">Route</button><button value="days">Itinerary</button></div>
  <ol id="days"></ol>
@@ -142,6 +144,7 @@ dialog h2{margin:0 0 6px;font-size:26px;font-weight:800;line-height:1.1}dialog p
 <label class="ck"><input type="checkbox" id="snote"><span>Include my notes on each place</span></label>
 <div class="row" style="margin:12px 0"><button id="slink" class="go">Share link</button></div><p class="mut" id="slen"></p></div>
 <p>Or send the plan as plain text, with what’s happening each day.</p><div class="row"><button id="scopy">Copy day-by-day list</button></div>
+<p style="margin-top:12px">Or export the route to post or send.</p><div class="row"><button id="svideo">Export video</button><button id="spng">Export image</button></div>
 <p id="sm" role="status" style="min-height:22px;margin-top:12px"></p><div class="row" style="justify-content:flex-end"><button id="sx">Close</button></div></dialog>
 <dialog id="vdlg" aria-labelledby="vt"><h2 id="vt">Make a video</h2>
 <div id="vset"><p class="mut">Your route, with the day, the date and the distance counting up.</p>

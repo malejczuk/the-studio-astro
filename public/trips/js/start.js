@@ -107,14 +107,24 @@ const siteSave = {
 	},
 };
 $('png').hidden = $('video').hidden = false;
-$('png').onclick = async () => {
-	say('Drawing the image…', true);
+const savePicture = async (tell, route) => {
+	tell('Drawing the image…', true);
 	try {
-		await siteSave.save({ filename: fname('.png'), data: await picture() });
-		say('Image saved.');
+		await siteSave.save({ filename: fname('.png'), data: await picture(route) });
+		tell('Image saved.');
 	} catch (e) {
-		say(e?.code === 'declined' ? 'Image not saved.' : 'The image could not be saved.');
+		tell(e?.code === 'declined' ? 'Image not saved.' : 'The image could not be saved.');
 	}
+};
+$('png').onclick = () => savePicture(say);
+$('spng').onclick = async () => {
+	$('spng').disabled = true;
+	await savePicture((x) => ($('sm').textContent = x), true);
+	$('spng').disabled = false;
+};
+$('svideo').onclick = () => {
+	$('sdlg').close();
+	$('video').click();
 };
 $('vsave').onclick = async () => {
 	try {

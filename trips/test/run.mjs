@@ -75,7 +75,8 @@ try {
 	check('home is left out of the totals', totals.includes('11') && !totals.includes('Spain'), totals);
 
 	await page.evaluate(() => document.querySelector('#view [value=days]').click());
-	check('one row per date', (await page.locator('#days .day').count()) === 12, await page.locator('#days .day').count());
+	// 11 nights: a travel day has a row in the city you leave and in the one you reach
+	check('every city has its days, arriving to leaving', (await page.locator('#days .day').count()) === 17, await page.locator('#days .day').count());
 	check('text written earlier is still there', (await page.inputValue('#days textarea.plan')) === 'Old free text');
 	// Lisbon is the second stop: one idea by hand, then a pasted list
 	await page.locator('#a1-any').fill('Tram 28, día ñ 日本');
@@ -92,6 +93,9 @@ try {
 	await press(page, 'undo');
 	await wait(1200);
 	check('a removed item comes back with undo', (await todo()).length === 4, await todo());
+	await page.locator('#days select[data-k="1"][data-j="1"]').selectOption('3');
+	const lisbon = await page.locator('#days [data-c="1"] .day').last().evaluate((x) => [x.innerText.includes('Leaving'), x.querySelector('.td textarea')?.value]);
+	check('plans for the day you leave stay with that city', lisbon[0] && lisbon[1] === 'Fado night', lisbon);
 	check('nothing is wider than the screen', (await page.evaluate(() => document.documentElement.scrollWidth)) === 390);
 	await page.screenshot({ path: path.join(out, 'days.png') });
 
@@ -146,7 +150,12 @@ try {
 	await (await image).saveAs(png);
 	check('the image is saved', fs.statSync(png).size > 100000, fs.statSync(png).size);
 
-	await press(page, 'video');
+	await press(page, 'share');
+	const shared = page.waitForEvent('download', { timeout: 90000 });
+	await press(page, 'spng');
+	check('the share box exports an image', (await shared).suggestedFilename().endsWith('.png'));
+	await press(page, 'svideo');
+	check('the share box opens the video maker', await page.evaluate(() => !document.getElementById('sdlg').open && document.getElementById('vdlg').open));
 	await page.evaluate(() => {
 		document.querySelector('#vshape [value=square]').click();
 		document.querySelector('#vcam [value=all]').click();

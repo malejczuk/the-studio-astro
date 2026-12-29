@@ -46,12 +46,13 @@ const fname = (x) =>
 	(trip()
 		.name.replace(/[^\p{L}\p{N} _-]/gu, '')
 		.trim() || 'My trip') + x;
-async function picture() {
+// Draws the open stop when one is zoomed in, or always the whole route when asked
+async function picture(route) {
 	const w = 1200,
 		h = 900,
 		st = await studio(w, h, 2);
 	try {
-		const one = S.close >= 0,
+		const one = !route && S.close >= 0,
 			t = trip(),
 			mi = d3.sum(t.stops, (s, i) => (i && counted(t, i) ? legMi(t, i) : 0)),
 			tot = d3.sum(core(t), (s) => s.days);
