@@ -97,15 +97,15 @@ function paint(g, m, w, h, dpr, o) {
 				stroke([tip, ...s.slice(k + 1)], l.mode, C.later, W * 0.8, 0.5);
 				stroke([...s.slice(0, k + 1), tip], l.mode, C.red, W, 1);
 				if (tip) {
-					const c = s[Math.max(0, k - 1)] || x,
-						e = s[Math.min(n, k + 2)] || y;
+					const c = s[l.onRoad ? Math.round(along(l, Math.max(0, pr - i - 0.03)).k) : Math.max(0, k - 1)] || x,
+						e = s[l.onRoad ? Math.round(along(l, Math.min(1, pr - i + 0.03)).k) : Math.min(n, k + 2)] || y;
 					head = { p: tip, mode: l.mode, an: Math.atan2(e[1] - c[1], e[0] - c[0]) };
 				}
 			}
 			if (!F && len > 56 * u) {
-				let k = Math.round(n / 2);
-				const p = s[k],
-					v = s[k - 1];
+				const k = l.onRoad ? Math.max(1, Math.round(along(l, 0.5).k)) : Math.round(n / 2),
+					p = s[k],
+					v = s[l.onRoad ? Math.round(along(l, 0.45).k) : k - 1];
 				if (p && v) marks.push([p, l.mode, Math.atan2(p[1] - v[1], p[0] - v[0]), later]);
 			}
 		});

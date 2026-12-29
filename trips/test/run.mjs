@@ -257,6 +257,9 @@ try {
 	await ready(page);
 	const totals = (await page.textContent('#stats')) + (await page.textContent('#lands'));
 	check('home is left out of the totals', totals.includes('11') && !totals.includes('Spain'), totals);
+	await until(() => page.evaluate(() => net && G.legs[1].onRoad));
+	const legs = await page.evaluate(() => G.legs.map((l) => l.onRoad));
+	check('car and bus legs follow roads, planes and boats do not', String(legs) === 'false,true,true,false,false', legs);
 
 	await page.evaluate(() => document.querySelector('#view [value=days]').click());
 	check('one row per date', (await page.locator('#days .day').count()) === 12, await page.locator('#days .day').count());
