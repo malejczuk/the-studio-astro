@@ -314,6 +314,15 @@ try {
 	await press(page, 'fit');
 	await wait(1500);
 
+	const sizes = () => page.evaluate(() => [new Set(G.dots.map((d) => rad(d.days))).size, new Set([...document.querySelectorAll('#stops .dot i')].map((x) => x.style.width)).size]);
+	const scaled = await sizes();
+	check('dots grow with the nights stayed', scaled.every((n) => n > 1), scaled);
+	await press(page, 'sized');
+	const even = await sizes();
+	check('“Scale dots” off makes every dot the same', even.join() === '1,1', even);
+	check('and the choice is kept', (await page.evaluate(() => localStorage['route-map-sized'])) === 'off');
+	await press(page, 'sized');
+
 	// Every tenth of a second of the replay, looking for lines flung far off the screen
 	const stray = await page.evaluate(() => {
 		const f = film(M, 'follow', 0, FP(cw, ch)),
