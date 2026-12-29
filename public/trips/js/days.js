@@ -50,7 +50,7 @@ const HOW = {
 	sea: 'by boat',
 };
 const hop = (t, k) =>
-	`${t.stops[k - 1].n} to ${t.stops[k].n}${t.stops[k].via?.length ? ' via ' + t.stops[k].via.map((v) => v.n).join(' and ') : ''}, ${far(legMi(t, k))} ${HOW[t.stops[k].mode]}`;
+	`${t.stops[k - 1].n} to ${t.stops[k].n}${loud(t.stops[k]).length ? ' via ' + loud(t.stops[k]).map((v) => v.n).join(' and ') : ''}, ${far(legMi(t, k))} ${HOW[t.stops[k].mode]}`;
 let view = pref('view', 'route');
 // What has been typed in an "add" box but not added yet, so a redraw keeps it
 const drafts = new Map();

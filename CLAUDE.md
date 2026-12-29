@@ -23,6 +23,7 @@ How it fits together:
 - `S` holds the app's state and `trip()` returns the open trip. Change a trip with `edit(t => …)`, which handles undo, redraw and saving.
 - Every loaded trip passes through `clean()` and `spot()` in `core.js`. A new field must be added there or it is silently dropped.
 - Don't redraw a form while someone is typing in it.
+- A `via` point with `quiet: true` ("Hide on map") only bends the route: no dot, no name, and no detour in to the place and back.
 - Share links hold the whole trip after `#t=`. Links already sent must keep working, so only add optional fields.
 - The storage key `route-map-trips` must not change, or people lose their trips.
 - Land, car and motorcycle legs follow roads from `roads.json` (Natural Earth, main roads only), found on the device by `js/roads.js`. A leg with no road route is drawn straight.
