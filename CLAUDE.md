@@ -24,6 +24,7 @@ How it fits together:
 - Every loaded trip passes through `clean()` and `spot()` in `core.js`. A new field must be added there or it is silently dropped.
 - Don't redraw a form while someone is typing in it.
 - Share links hold the whole trip after `#t=`. Links already sent must keep working, so only add optional fields.
+- "Hide my dates" in the Share dialog uses `undated()` in `core.js`, which takes every date out of the link itself. A new field that holds a date must be removed there too. A trip without dates shows "Days 5–10" where dates would be.
 - The storage key `route-map-trips` must not change, or people lose their trips.
 - `sw.js` keeps map data and libraries on the device. After changing any `.json`, `sat/` or `lib/` file, raise `V` there.
 

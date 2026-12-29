@@ -26,7 +26,9 @@ function dayRows(t) {
 			i,
 			o,
 			arr: n.map((_, k) => k).filter((k) => k && base[k] === D),
-			trips: date ? n.flatMap((s) => (s.trips || []).filter((q) => q.date === iso(date))) : [],
+			trips: n.flatMap((s, k) =>
+				(s.trips || []).filter((q) => (q.date ? date && q.date === iso(date) : base[k] + q.day === D)),
+			),
 		});
 	}
 	return R;

@@ -250,7 +250,7 @@ const clean = (t) => ({
 				}
 			: {}),
 		...(Array.isArray(s.trips) && s.trips.length
-			? { trips: s.trips.map((d) => ({ ...spot(d), ...(DAY.test(d?.date) ? { date: d.date } : {}) })) }
+			? { trips: s.trips.map((d) => ({ ...spot(d), ...(DAY.test(d?.date) ? { date: d.date } : Number.isInteger(d?.day) && d.day >= 0 ? { day: d.day } : {}) })) }
 			: {}),
 	})),
 });
@@ -283,6 +283,22 @@ const span = (a, b) =>
 		: a.getMonth() === b.getMonth()
 			? fmt(a) + '–' + b.getDate()
 			: fmt(a) + ' – ' + fmt(b);
+// A copy with no dates in it. A day trip's date becomes a count of days since arriving at its stop (0),
+// so it keeps its place in the day-by-day plan
+function undated(t) {
+	const o = JSON.parse(JSON.stringify(t)),
+		ds = dates(t);
+	o.start = '';
+	o.stops.forEach((s, i) => {
+		for (const q of s.trips || []) {
+			const n = ds && q.date ? gap(ds[i][0], pd(q.date)) : -1;
+			if (q.date) delete q.day;
+			delete q.date;
+			if (n >= 0 && n <= s.days) q.day = n;
+		}
+	});
+	return o;
+}
 function dates(t) {
 	if (!t.start) return null;
 	let n = 0;
@@ -292,6 +308,20 @@ function dates(t) {
 		return [a, plus(pd(t.start), n)];
 	});
 }
+// When you are at a stop: its dates, or "Days 5–10" in a trip without dates. Both ends count, as with dates:
+// day 10 is the day you leave. Empty when the trip has no nights to count
+function stay(t, i) {
+	const ds = dates(t);
+	if (ds) return span(...ds[i]);
+	if (!d3.sum(t.stops, (s) => s.days)) return '';
+	const a = dayNo(t, i),
+		n = t.stops[i].days;
+	return n < 1 ? 'Day ' + a : `Days ${a}–${a + n}`;
+}
+const dayNo = (t, i) => d3.sum(t.stops.slice(0, i), (s) => s.days) + 1,
+	// A day trip's date, or its day number once dates are hidden
+	tripDay = (t, i, q, y) =>
+		q.date ? fmt(pd(q.date), y) : q.day === undefined ? '' : 'Day ' + (dayNo(t, i) + q.day);
 
 // A first or last stop can be left out of the totals: home, usually
 const isHome = (t, i) => !!t.stops[i]?.home && (i === 0 || i === t.stops.length - 1),

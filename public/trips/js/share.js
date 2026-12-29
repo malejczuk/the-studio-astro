@@ -7,8 +7,8 @@ const b64 = (u) => {
 		return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 	},
 	un64 = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
-async function pack(t, notes) {
-	const o = clean(JSON.parse(JSON.stringify(t)));
+async function pack(t, notes, hide) {
+	const o = clean(hide ? undated(t) : JSON.parse(JSON.stringify(t)));
 	delete o.made;
 	for (const s of o.stops) {
 		if (!notes) delete s.note;
@@ -77,13 +77,17 @@ const copy = async (x) => {
 		return ok;
 	}
 };
-let link = '';
+let link = '',
+	linkNo = 0;
 // The same link with ?embed, in a frame as wide as the page it is pasted into
 const embedCode = (url, name) =>
 	`<iframe src="${esc(url.replace('#t=', '?embed#t='))}" title="${esc('Route map: ' + (name || 'My trip'))}" loading="lazy" style="display:block;width:100%;height:70vh;min-height:360px;max-height:600px;border:0;border-radius:8px"></iframe>`;
 const relink = async () => {
 	link = '';
-	const c = await pack(trip(), $('snote').checked).catch(() => '');
+	const no = ++linkNo,
+		c = await pack(trip(), $('snote').checked, $('shide').checked).catch(() => '');
+	// A box was changed while this link was being made, so a newer one is on its way
+	if (no !== linkNo) return;
 	link = c && location.origin + location.pathname + '#t=' + c;
 	$('slen').textContent =
 		link.length > 12000
@@ -93,11 +97,18 @@ const relink = async () => {
 $('share').onclick = () => {
 	$('sm').textContent = '';
 	$('snote').checked = false;
+	// Remembered on this device, so dates someone hid once don't slip into the next link
+	$('shide').checked = pref('hidedates', 'off') === 'on';
+	$('shidel').hidden = !trip().start && !trip().stops.some((s) => s.trips?.some((q) => q.date));
 	relink();
 	$('sdlg').showModal();
 };
 $('sx').onclick = () => $('sdlg').close();
 $('snote').onchange = relink;
+$('shide').onchange = () => {
+	keep('hidedates', $('shide').checked ? 'on' : 'off');
+	relink();
+};
 $('slink').onclick = async () => {
 	if (!link) return;
 	if (navigator.share && matchMedia('(pointer:coarse)').matches) {
@@ -119,7 +130,7 @@ $('sembed').onclick = async () => {
 		: 'Could not copy the embed code.';
 };
 $('scopy').onclick = async () => {
-	$('sm').textContent = (await copy(asText(trip())))
+	$('sm').textContent = (await copy(asText($('shide').checked ? undated(trip()) : trip())))
 		? 'Copied. Paste it into WhatsApp or an email.'
 		: 'Could not copy the list.';
 };
