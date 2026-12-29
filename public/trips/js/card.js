@@ -57,6 +57,7 @@ function card() {
 	const e = can(),
 		i = S.sel,
 		ds = dates(t),
+		st = standing(t, i),
 		d = same(i),
 		q = S.day >= 0 ? s.trips?.[S.day] : null,
 		on = (id, ev, f) => $(id)?.addEventListener(ev, f),
@@ -85,7 +86,7 @@ function card() {
 			? `<div class="two"><label class="mut">Arrive<input id="da" type="date" value="${ds && known(t, i) ? iso(ds[i][0]) : ''}"></label><label class="mut">Leave<input id="dl" type="date" value="${ds && known(t, i + 1) ? iso(ds[i][1]) : ''}" ${ds && known(t, i) ? `min="${iso(ds[i][0])}"` : ''}></label></div>
  <div class="row st"><button id="dm1" aria-label="One night less" ${s.days ? '' : 'disabled'}>−</button><input id="cd" inputmode="numeric" aria-label="Nights stayed" placeholder="–" value="${s.days ?? ''}"><button id="dp1" aria-label="One night more">+</button><span>${s.days === 1 ? 'night' : 'nights'}${d.ids.length > 1 ? ' this visit' : ''}</span></div>`
 			: `<dl class="f3">${timed(t) && (d.days || !d.ids.some((k) => t.stops[k].days === null)) ? `<div><dt>Nights</dt><dd>${num(d.days)}${d.ids.length > 1 ? `<small>over ${d.ids.length} visits</small>` : ''}</dd></div>` : ''}${figs(s, P)}</dl>
- <dl class="f2">${stay(t, i) ? `<div><dt>${ds ? 'Dates' : 'When'}</dt><dd>${stay(t, i)}</dd></div>` : ''}${i ? `<div><dt>Getting here</dt><dd class="gh">${icon(s.mode)}${far(legMi(t, i))}</dd></div>` : ''}</dl>`
+ <dl class="f2">${st ? `<div><dt>${st[0]}</dt><dd>${st[1]}${st[2] ? ` <small class="of">of ${st[2]}</small>` : ''}</dd></div>` : ''}${i ? `<div><dt>Getting here</dt><dd class="gh">${icon(s.mode)}${far(legMi(t, i))}</dd></div>` : ''}</dl>`
  }
  ${P && s.pin ? `<dl>${figs(s, true)}</dl>` : ''}
  ${P && (!i || i === t.stops.length - 1) ? `<label class="ck"><input type="checkbox" id="hm" ${s.home ? 'checked' : ''}><span>${i ? 'End' : 'Start'} point only: leave it out of the distance, countries and places</span></label>` : ''}

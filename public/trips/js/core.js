@@ -207,6 +207,17 @@ const timed = (t) => t.stops.some((s) => s.days > 0);
 // whether the arrival at stop i can be worked out
 const blank = (t, i) => t.stops[i].days === null && !isHome(t, i),
 	known = (t, i) => !t.stops.slice(0, i).some((s, k) => blank(t, k));
+// What a stop card says about when you are there, as [label, value, "of" total]: dates, or "Days 0–1 of 5", or
+// "Stop 1 of 4" when neither can be worked out. A blank stop anywhere leaves the days without a total, and home
+// isn't one of the stops
+function standing(t, i) {
+	const at = stay(t, i),
+		n = t.stops.length;
+	if (at && t.start) return ['Dates', at, 0];
+	if (at) return ['When', at, known(t, n) ? dayNo(t, n) : 0];
+	const all = core(t).length;
+	return isHome(t, i) || all < 2 ? null : ['Stop', i + 1 - isHome(t, 0), all];
+}
 const lands = (t) => {
 	const m = new Map();
 	for (const s of core(t))
