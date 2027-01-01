@@ -122,7 +122,7 @@ const off1 = (a, b) => {
 	return a.slice(i + 1) === b.slice(i + 1) || a.slice(i) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i);
 };
 // The place a pasted line means. A name that fits only somewhere far away may be a misspelling of a place near the
-// last stop, so that one wins, unless you flew. If the name is exactly that of a sizable city, only a place nearby
+// last stop, so that one wins, unless you flew. Places without a population are too small and too many to guess at. If the name is exactly that of a sizable city, only a place nearby
 // with the very same name and a tenth of its people wins: Kingston after Ottawa is in Ontario, not Jamaica
 const SIZABLE = 50000;
 function best(text, prev, flew) {
@@ -134,7 +134,7 @@ function best(text, prev, flew) {
 	if (!prev || text.includes(',') || k.length < 5 || (m && dist(prev, m) < 600)) return m;
 	return (
 		places
-			.filter((p) => Math.abs(p.lat - prev.lat) < 4 && (sure ? p.k === k && p.pop > same.pop / 10 : off1(p.k, k)) && dist(prev, p) < 250)
+			.filter((p) => (p.pop || p.est) && Math.abs(p.lat - prev.lat) < 4 && (sure ? p.k === k && p.pop > same.pop / 10 : off1(p.k, k)) && dist(prev, p) < 250)
 			.sort((a, b) => dist(prev, a) - dist(prev, b))[0] || m
 	);
 }

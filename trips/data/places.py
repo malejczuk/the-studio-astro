@@ -61,6 +61,28 @@ for l in open(H/'extra-places.txt',encoding='utf8'):
     if not rg: print('no region',n)
     ex.append([n,cc,rg,la,lo,pop,e,'|'.join(norm(x) for x in f[6:] if x),1])
 small+=ex
+# Towns from OpenStreetMap that GeoNames leaves out (see towns.py). They come without population or elevation
+CA={'AB':'01','BC':'02','MB':'03','NB':'04','NL':'05','NS':'07','ON':'08','PE':'09','QC':'10','SK':'11','YT':'12','NT':'13','NU':'14'}
+spot=collections.defaultdict(list)
+def keep(r): spot[r[1],round(r[3]*5),round(r[4]*5)].append((r[3],r[4],[norm(r[0])]+(r[7].split('|') if len(r)>7 else [])))
+for r in big+small: keep(r)
+def listed(cc,n,la,lo):
+    for i in(-1,0,1):
+        for j in(-1,0,1):
+            for a,o,ns in spot.get((cc,round(la*5)+i,round(lo*5)+j),()):
+                d=math.hypot(a-la,(o-lo)*math.cos(math.radians(la)))
+                # the same name close by, or nearly the same name on the same spot
+                if d<.12 and n in ns or d<.05 and any(x[:4]==n[:4] for x in ns): return True
+more=[]
+for l in open(R+'towns.tsv',encoding='utf8'):
+    cc,iso,n,la,lo,_=l.rstrip('\n').split('\t'); la=float(la); lo=float(lo); k=norm(n)
+    # names in other alphabets can't be typed or drawn here
+    if cc not in ctry or len(k)<2 or not all('LATIN' in unicodedata.name(c,'') for c in n if c.isalpha()) or listed(cc,k,la,lo): continue
+    rg=CA.get(iso[3:],'') if cc=='CA' else region(cc,n,la,lo,'')
+    if rg: used.add(cc+'.'+rg)
+    more.append([n,cc,rg,la,lo,0,None]); keep(more[-1])
+print(len(more),'more from OpenStreetMap',collections.Counter(r[1] for r in more).most_common(12))
+small+=more
 def w(n,a): 
     s='[\n'+',\n'.join(json.dumps(x,ensure_ascii=False,separators=(',',':')) for x in a)+'\n]'
     open(OUT+n,'w',encoding='utf8').write(s); print(n,len(a),len(s.encode())//1024,'KB')
