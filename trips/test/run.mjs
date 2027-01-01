@@ -412,6 +412,17 @@ async function blankTests() {
 		', Stop 1 3, Stop 2 3, Stop 3 3',
 	]), says);
 
+	// With no dates and no nights anywhere, the itinerary has no days to name
+	const none = await page.evaluate(() => {
+		const of = (days, start = '') => {
+			const t = { ...trip(), start, stops: trip().stops.map(({ home, ...s }, i) => ({ ...s, days: days[i], todo: [{ t: 'Museum' }, { t: 'Market', d: 0 }] })) };
+			return { days: dayRows(t).map((d) => d.D).join(), card: plans(t, 0).html.replace(/<[^>]+>/g, ' ').replace(/ +/g, ' ').trim(), passing: t.stops.map((_, i) => passing(t, i)).join() };
+		};
+		return [of([0, null, null, null]), of([0, 0, 2, 0]), of([0, null, null, null], '2030-03-10')];
+	});
+	check('without dates or nights there is no Day 0', none[0].days === ',,,' && none[0].card === 'Museum Market' && none[2].days === '0,0,,', none);
+	check('only a stop on the way is passing through', none[0].passing === 'false,false,false,false' && none[1].passing === 'false,true,false,false', none);
+
 	const copy = await page.evaluate(async () => (await unpack(await pack(trip()))).stops.map((s) => s.days));
 	check('blank nights survive sharing', JSON.stringify(copy) === '[0,null,2,null]', copy);
 	await page.reload();
@@ -514,7 +525,12 @@ async function planTests() {
 	});
 	await wait(100);
 	check('a redraw doesn’t take what was typed in the next box', (await page.inputValue('#ppop2')).includes('7'));
-	await page.fill('#pn2', 'Our farm');
+	await page.evaluate(() => {
+		document.getElementById('pn2').focus();
+		document.getElementById('pn2').select();
+	});
+	await wait(200);
+	await page.keyboard.type('Our farm');
 	await page.locator('#pn2').blur();
 	await wait(100);
 	check('a place of your own is named in the itinerary', await page.evaluate(() => trip().stops[2].n === 'Our farm' && trip().stops[2].ele === 310));

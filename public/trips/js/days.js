@@ -14,9 +14,13 @@ const dayOf = (s, a) => (a.d !== undefined && a.d <= s.days ? a.d : null);
 const todos = (s) => (s.todo || []).map((a, j) => ({ a, j })).filter((x) => x.a.t.trim());
 const anyDay = (s) => todos(s).filter((x) => dayOf(s, x.a) === null);
 
+// Days have a date or a number once the trip has a start date or any nights, as far as they can be worked out
+const numbered = (t, i) => known(t, i) && !!(t.start || timed(t));
+
 // Day by day: a row for each day in each city, from the day you arrive to the day you leave.
 // A day you travel is in both cities, so what you do before leaving stays with the city you leave.
-// A stop with no nights set has one row. After it, D is null: nobody knows yet which day it is
+// A stop with no nights set has one row. After it, D is null: nobody knows yet which day it is. A loose row is
+// the only one at a stop and has no day, so it says nothing that "any day" doesn't
 function dayRows(t) {
 	const base = stayBase(t),
 		st = t.start ? pd(t.start) : null,
@@ -45,7 +49,8 @@ function dayRows(t) {
 							}),
 				acts = todos(s).filter((x) => dayOf(s, x.a) === o),
 				arr = o === 0 && i > 0;
-			R.push({ D: ok ? D : null, date, i, o, arr, acts, trips, leaving: out && o > 0, bare: out && !arr && !acts.length && !trips.length && !s.plan?.[o] });
+			const n = numbered(t, i);
+			R.push({ D: n ? D : null, loose: !n && !s.days, date, i, o, arr, acts, trips, leaving: out && o > 0, bare: out && !arr && !acts.length && !trips.length && !s.plan?.[o] });
 		}
 	});
 	return R;
@@ -75,12 +80,13 @@ const dayName = (t, D) => {
 function item(t, k, { a, j }) {
 	const s = t.stops[k],
 		b = stayBase(t)[k],
-		on = dayOf(s, a);
+		on = dayOf(s, a),
+		free = !numbered(t, k) && !s.days && on === null; // no days to choose from
 	const opts = Array.from(
 		{ length: Math.min(s.days, 400) + 1 },
-		(_, o) => `<option value="${o}" ${o === on ? 'selected' : ''}>${known(t, k) ? dayName(t, b + o) : `Day ${o} there`}</option>`,
+		(_, o) => `<option value="${o}" ${o === on ? 'selected' : ''}>${numbered(t, k) ? dayName(t, b + o) : `Day ${o} there`}</option>`,
 	).join('');
-	return `<li class="td ed"><div><textarea rows="1" id="t${k}-${j}" data-k="${k}" data-j="${j}" maxlength="300" aria-label="Thing to do">${esc(a.t)}</textarea></div><label class="when">${on === null ? '+ Day' : 'Move'}<select data-k="${k}" data-j="${j}" aria-label="Day for ${esc(a.t)}"><option value="">Any day</option>${opts}</select></label><button class="rmt" data-k="${k}" data-j="${j}" aria-label="Remove ${esc(a.t)}">×</button></li>`;
+	return `<li class="td ed"><div><textarea rows="1" id="t${k}-${j}" data-k="${k}" data-j="${j}" maxlength="300" aria-label="Thing to do">${esc(a.t)}</textarea></div>${free ? '' : `<label class="when">${on === null ? '+ Day' : 'Move'}<select data-k="${k}" data-j="${j}" aria-label="Day for ${esc(a.t)}"><option value="">Any day</option>${opts}</select></label>`}<button class="rmt" data-k="${k}" data-j="${j}" aria-label="Remove ${esc(a.t)}">×</button></li>`;
 }
 const adder = (k, o, label, hint) => {
 	const id = addId(k, o);
@@ -95,7 +101,8 @@ function dayRow(t, d, now) {
 	const note = !p
 		? ''
 		: `<textarea rows="1" class="plan" id="p${d.i}-${d.o}" data-i="${d.i}" data-o="${d.o}" maxlength="2000" aria-label="Plan for ${when}">${esc(p)}</textarea>`;
-	return `<li class="day${today ? ' today' : ''}"><div class="dn">${d.D === null ? '' : `<b>${d.date ? wd(d.date) : 'Day'}</b><span>${d.date ? fmt(d.date) : d.D}</span>`}${today ? '<span>Today</span>' : ''}${d.leaving ? '<span>Leaving</span>' : ''}</div><div class="db">${d.arr ? `<div class="tr">${icon(t.stops[d.i].mode) || '<i></i>'}<span>${esc(hop(t, d.i))}</span></div>` : ''}${d.trips.map((q) => `<div class="tr"><i class="dd"></i><span>Day trip to ${esc(q.n)}</span></div>`).join('')}${note}${ul(d.acts.map((x) => item(t, d.i, x)))}${adder(d.i, d.o, `Add something in ${t.stops[d.i].n} on ${when}`, 'Add to this day')}</div></li>`;
+	if (d.loose && !d.arr && !d.trips.length && !p && !d.acts.length) return '';
+	return `<li class="day${today ? ' today' : ''}${d.loose ? ' loose' : ''}"><div class="dn">${d.D === null ? '' : `<b>${d.date ? wd(d.date) : 'Day'}</b><span>${d.date ? fmt(d.date) : d.D}</span>`}${today ? '<span>Today</span>' : ''}${d.leaving ? '<span>Leaving</span>' : ''}</div><div class="db">${d.arr ? `<div class="tr">${icon(t.stops[d.i].mode) || '<i></i>'}<span>${esc(hop(t, d.i))}</span></div>` : ''}${d.trips.map((q) => `<div class="tr"><i class="dd"></i><span>Day trip to ${esc(q.n)}</span></div>`).join('')}${note}${ul(d.acts.map((x) => item(t, d.i, x)))}${d.loose ? '' : adder(d.i, d.o, `Add something in ${t.stops[d.i].n} on ${when}`, 'Add to this day')}</div></li>`;
 }
 // Which stops have their notes, hikes and day trips unfolded, and where a day trip is being added
 const opened = new Set();
@@ -190,7 +197,9 @@ function days(force) {
 	if (!force && el.contains(document.activeElement) && /^(TEXTAREA|INPUT)$/.test(document.activeElement.tagName)) return;
 	due = false;
 	const R = dayRows(t);
-	const fo = el.contains(document.activeElement) && document.activeElement.id;
+	const was = document.activeElement,
+		fo = el.contains(was) && was.id,
+		sel = fo && was.selectionStart != null && [was.selectionStart, was.selectionEnd];
 	if (!t.stops[adding]) adding = -1;
 	el.innerHTML =
 		(R.length && !t.start ? '<li class="mut">Set a start date above to see real dates here.</li>' : '') +
@@ -198,7 +207,7 @@ function days(force) {
 			t.stops
 				.map((s, k) => {
 					const any = anyDay(s);
-					return `<li class="city" data-c="${k}"><div class="ch"><button class="nm" data-go="${k}"><b>${esc(s.n)}</b><span class="mut">${[stay(t, k), s.days ? pl(s.days, 'night') : s.days === 0 && 'passing'].filter(Boolean).join(', ')}</span></button><button class="rmt" data-rs="${k}" title="Remove ${esc(s.n)}" aria-label="Remove ${esc(s.n)} from the trip">×</button></div>${stayRow(t, k)}<div class="any"><span class="mut">Any day</span>${ul(any.map((x) => item(t, k, x)))}${adder(k, null, `Add things to do in ${s.n}`, 'Add ideas, or paste a list')}</div><ol>${R.filter((d) => d.i === k)
+					return `<li class="city" data-c="${k}"><div class="ch"><button class="nm" data-go="${k}"><b>${esc(s.n)}</b><span class="mut">${[stay(t, k), s.days ? pl(s.days, 'night') : passing(t, k) && 'passing'].filter(Boolean).join(', ')}</span></button><button class="rmt" data-rs="${k}" title="Remove ${esc(s.n)}" aria-label="Remove ${esc(s.n)} from the trip">×</button></div>${stayRow(t, k)}<div class="any"><span class="mut">Any day</span>${ul(any.map((x) => item(t, k, x)))}${adder(k, null, `Add things to do in ${s.n}`, 'Add ideas, or paste a list')}</div><ol>${R.filter((d) => d.i === k)
 						.map((d) => dayRow(t, d, now))
 						.join('')}</ol>${more(t, k)}</li>`;
 				})
@@ -218,7 +227,11 @@ function days(force) {
 			},
 		);
 	}
-	if (fo) $(fo)?.focus({ preventScroll: true });
+	if (fo && $(fo)) {
+		$(fo).focus({ preventScroll: true });
+		// Moving to a box with Tab selects what is in it, so typing replaces it. Keep that
+		if (sel && $(fo).selectionStart != null) $(fo).setSelectionRange(...sel);
+	}
 }
 const grow = (x) => {
 	// Folded away, it has no height to measure

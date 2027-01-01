@@ -49,10 +49,12 @@ const title = (s) =>
 	`<button class="plain x" id="cx" aria-label="Close">×</button>${starB(s)}<div><h2>${esc(s.n)}</h2><div>${esc([s.r, s.c].filter(Boolean).join(', '))}</div></div>`;
 // What is planned at a stop, to read: how many things, and the list. Ideas for any day come first, then each day that has something
 function plans(t, i) {
-	const any = anyDay(t.stops[i]).map((x) => x.a.t),
-		byDay = dayRows(t)
-			.filter((d) => d.i === i)
-			.map((d) => [d.D === null ? `Day ${d.o} there` : dayName(t, d.D), [t.stops[i].plan?.[d.o], ...d.acts.map((x) => x.a.t)].filter((x) => x?.trim())])
+	const rows = dayRows(t).filter((d) => d.i === i),
+		on = (d) => [t.stops[i].plan?.[d.o], ...d.acts.map((x) => x.a.t)].filter((x) => x?.trim()),
+		any = [...anyDay(t.stops[i]).map((x) => x.a.t), ...rows.filter((d) => d.loose).flatMap(on)],
+		byDay = rows
+			.filter((d) => !d.loose)
+			.map((d) => [d.D === null ? `Day ${d.o} there` : dayName(t, d.D), on(d)])
 			.filter((d) => d[1].length),
 		part = (h, x) => `${h ? `<div class="mut">${h}</div>` : ''}<ul>${x.map((y) => `<li>${esc(y)}</li>`).join('')}</ul>`;
 	return {
