@@ -7,7 +7,8 @@ const MR = [
 	['moto', /^(by )?(motorbike|motorcycle|moto|scooter)$/i],
 	['car', /^(by )?(car|van|taxi|campervan|driving|drove)$/i],
 	['foot', /^((by|on) )?(foot|walk|walking|walked|hike|hiking|hiked|trek|trekking)$/i],
-	['land', /^(by )?(land|bus|train|bike|bicycle|hitchhiking)$/i],
+	['train', /^(by )?(train|rail|railway)$/i],
+	['land', /^(by )?(land|bus|coach|bike|bicycle|hitchhiking)$/i],
 ];
 // “Berat: Aug 9-11 (2 nights) booked” keeps its dates, nights and note
 const MON = 'jan feb mar apr may jun jul aug sep oct nov dec'.split(' '),
@@ -160,7 +161,7 @@ $('dgo').onclick = async () => {
 			continue;
 		}
 		const p = parse(l),
-			m = p.city && best(p.city, prev);
+			m = p.city && best(p.city, prev, p.mode === 'air');
 		if (!m) {
 			bad.push(l);
 			continue;

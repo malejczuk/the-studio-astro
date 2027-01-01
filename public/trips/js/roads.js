@@ -1,6 +1,7 @@
-// Finds the way by road between two places, for legs by land, car and motorcycle.
+// Finds the way by road between two places, for legs by bus, train, car and motorcycle.
+// There is no map of railways, so trains follow roads too.
 
-const ROAD_MODES = { land: 1, car: 1, moto: 1 };
+const ROAD_MODES = { land: 1, train: 1, car: 1, moto: 1 };
 const SNAP = 60; // km: a place farther than this from any road is drawn with a straight line
 const EXTRA = 15; // km: how much farther than its nearest road a place may be matched, so not to one across the water
 let net = null,

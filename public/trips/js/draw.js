@@ -362,7 +362,7 @@ function badge(g, p, mode, an, r, bg, fg, ring) {
 	g.stroke();
 	const s = r / 16;
 	if (mode === 'air') g.rotate(an + Math.PI / 2);
-	else if (mode !== 'sea' && Math.cos(an) < 0 && mode !== 'land') g.scale(-1, 1);
+	else if (mode !== 'sea' && Math.cos(an) < 0 && mode !== 'land' && mode !== 'train') g.scale(-1, 1);
 	g.scale(s, s);
 	g.translate(-12, -12);
 	g.fillStyle = fg;

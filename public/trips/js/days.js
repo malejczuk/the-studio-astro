@@ -52,7 +52,8 @@ function dayRows(t) {
 }
 const wd = (d) => d.toLocaleDateString('en-US', { weekday: 'short' });
 const HOW = {
-	land: 'by land',
+	land: 'by bus',
+	train: 'by train',
 	car: 'by car',
 	moto: 'by motorcycle',
 	foot: 'on foot',
