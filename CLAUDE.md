@@ -31,7 +31,7 @@ How it fits together:
 - "View options" on the map holds Satellite or Map (Satellite by default), Provinces (on by default) and Scale dots (off by default). A new map setting goes in there, not in the row of buttons.
 - The storage key `route-map-trips` must not change, or people lose their trips.
 - `land` is the saved name of the travel mode "Not set", the default. It was "By land" at first, so old trips and links use it. It has no icon: check `ICON[mode]`.
-- Bus, car, motorcycle and "Not set" legs follow roads from `roads.json` (Natural Earth, main roads only), and train legs follow `rails.json` (Natural Earth railroads), found on the device by `js/roads.js`. A leg with no route there is drawn straight.
+- Bus, car, motorcycle and "Not set" legs follow roads from `roads.json` (Natural Earth, main roads only), and train legs follow `rails.json` (Natural Earth railroads, freight lines included), found on the device by `js/roads.js`. A leg with no route there is drawn straight. A train between two places in one country stays in that country if it can.
 - `sw.js` keeps map data and libraries on the device. After changing any `.json`, `sat/` or `lib/` file, raise `V` there.
 
 ### Embed mode

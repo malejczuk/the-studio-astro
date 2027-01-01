@@ -1,5 +1,5 @@
 // Big map files are kept after the first visit, so the app opens with a weak signal. Page and code always try the network first.
-const V = 'v5',
+const V = 'v6',
 	BIG = /\/(sat|lib)\/|\.(json|png)$/;
 self.addEventListener('install', (e) => {
 	self.skipWaiting();
