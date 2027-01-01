@@ -47,16 +47,22 @@ const starB = (s) =>
 			: '';
 const title = (s) =>
 	`<button class="plain x" id="cx" aria-label="Close">×</button>${starB(s)}<div><h2>${esc(s.n)}</h2><div>${esc([s.r, s.c].filter(Boolean).join(', '))}</div></div>`;
-// What is planned at a stop, to read: ideas for any day, then each day that has something
-function doing(t, i) {
+// What is planned at a stop, to read: how many things, and the list. Ideas for any day come first, then each day that has something
+function plans(t, i) {
 	const any = anyDay(t.stops[i]).map((x) => x.a.t),
 		byDay = dayRows(t)
 			.filter((d) => d.i === i)
 			.map((d) => [d.D === null ? `Day ${d.o} there` : dayName(t, d.D), [t.stops[i].plan?.[d.o], ...d.acts.map((x) => x.a.t)].filter((x) => x?.trim())])
 			.filter((d) => d[1].length),
 		part = (h, x) => `${h ? `<div class="mut">${h}</div>` : ''}<ul>${x.map((y) => `<li>${esc(y)}</li>`).join('')}</ul>`;
-	if (!any.length && !byDay.length) return '';
-	return `<div class="do"><b>Things to do</b>${any.length ? part(byDay.length ? 'Any day' : '', any) : ''}${byDay.map(([h, x]) => part(h, x)).join('')}</div>`;
+	return {
+		n: any.length + d3.sum(byDay, (d) => d[1].length),
+		html: (any.length ? part(byDay.length ? 'Any day' : '', any) : '') + byDay.map(([h, x]) => part(h, x)).join(''),
+	};
+}
+function doing(t, i) {
+	const { n, html } = plans(t, i);
+	return n ? `<div class="do"><b>Things to do</b>${html}</div>` : '';
 }
 function card() {
 	const c = $('card'),

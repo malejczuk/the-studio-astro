@@ -135,7 +135,6 @@ $('vsave').onclick = async () => {
 		try {
 			S.trips.set('shared', await unpack(location.hash.slice(3)));
 			S.cur = 'shared';
-			if (trip().stops.some((s) => s.plan || s.todo)) view = 'days';
 		} catch {
 			say('This link is incomplete, so the trip could not be opened. Ask for it again.', true);
 		}

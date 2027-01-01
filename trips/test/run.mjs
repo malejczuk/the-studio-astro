@@ -189,10 +189,16 @@ async function embedTests(link) {
 	const guest = (await phone()).page;
 	await guest.goto(hidden.replace(/\?embed[^#]*/, ''));
 	await ready(guest);
-	await guest.evaluate(() => document.querySelector('#view [value=days]').click());
-	const days = await guest.textContent('#days');
-	check('a friend sees day numbers and no dates', /Day0/.test(days) && /Day1/.test(days) && days.includes('Sintra') && !/May|2030/.test(await guest.evaluate(() => document.getElementById('side').innerText)), days);
-	await guest.evaluate(() => document.querySelector('#view [value=route]').click());
+	const days = await guest.evaluate(() => {
+		document.querySelectorAll('#stops .tk').forEach((x) => (x.open = true));
+		S.sel = 1;
+		card();
+		const x = document.getElementById('side').innerText + document.getElementById('card').innerText;
+		S.sel = -1;
+		card();
+		return x;
+	});
+	check('a friend sees day numbers and no dates', /Day 0\b/.test(days) && /Day 1\b/.test(days) && days.includes('Sintra') && !/May|2030/.test(days) && !/May|2030/.test(await guest.evaluate(() => document.getElementById('side').innerText)), days);
 	const stays = await guest.evaluate(() => [...document.querySelectorAll('#stops .days b')].map((x) => x.textContent).join());
 	check('stops show days instead of dates', stays === 'Day 0,Days 0–3,Days 3–5,Days 5–9,Days 9–11,Day 11', stays);
 	check('days fit on a phone', (await guest.evaluate(() => document.documentElement.scrollWidth)) === 390);
@@ -704,8 +710,16 @@ try {
 	const friend = (await phone()).page;
 	await friend.goto(link);
 	await ready(friend);
-	const seen = await friend.evaluate(() => ({ text: document.body.textContent, edit: document.querySelectorAll('#days textarea').length, plan: document.getElementById('days').textContent }));
+	const seen = await friend.evaluate(() => ({ text: document.body.textContent, edit: document.querySelectorAll('#days textarea').length, plan: document.getElementById('stops').textContent, toggle: document.getElementById('view').checkVisibility(), open: document.querySelectorAll('#stops .tk[open]').length }));
 	check('a friend sees the plan and cannot edit it', seen.plan.includes('日本') && seen.plan.includes('Old free text') && seen.edit === 0, seen.plan);
+	check('with no itinerary to switch to, and the plans folded', !seen.toggle && !seen.open, seen);
+	await friend.evaluate(() => setSheet('full'));
+	await wait(600);
+	await friend.locator('#stops .tk summary').first().click();
+	check('pressing the arrow unfolds them', await friend.locator('#stops .tk .do').first().isVisible());
+	await friend.screenshot({ path: path.join(out, 'shared-route.png') });
+	await friend.evaluate(() => list());
+	check('and they stay unfolded', (await friend.locator('#stops .tk[open]').count()) === 1);
 	check('notes are left out unless asked for', !seen.text.includes('private note'));
 	check('looking saves nothing', (await saved(friend)).length === 0);
 	await press(friend, 'keepit');

@@ -15,6 +15,23 @@ function adders(i) {
 			: '')
 	);
 }
+// Someone else's trip has no Itinerary to switch to, so what is planned at a stop unfolds here
+const unfolded = new Set();
+function unfold(t, i) {
+	const { n, html } = plans(t, i);
+	return n
+		? `<details class="more tk" data-tk="${i}" ${unfolded.has(S.cur + i) ? 'open' : ''}><summary>${n === 1 ? '1 thing' : n + ' things'} to do</summary><div class="do">${html}</div></details>`
+		: '';
+}
+// Opening and closing doesn't bubble, so listen on the way down
+$('stops').addEventListener(
+	'toggle',
+	(e) => {
+		const i = e.target.dataset.tk;
+		if (i !== undefined) unfolded[e.target.open ? 'add' : 'delete'](S.cur + i);
+	},
+	true,
+);
 function list() {
 	const t = trip(),
 		e = can(),
@@ -44,7 +61,7 @@ function list() {
 										: ''
 							}<span class="km">${far(legMi(t, i))}${counted(t, i) ? '' : ', not counted'}</span>${(s.via || []).map((v, j) => (v.quiet && !e ? '' : `<span class="via">via ${esc(v.n)}${e ? `<button class="vh" data-vh="${i},${j}" aria-label="${v.quiet ? 'Show' : 'Hide'} ${esc(v.n)} on the map">${v.quiet ? 'Show on map' : 'Hide on map'}</button><button data-vx="${i},${j}" aria-label="Remove ${esc(v.n)}">×</button>` : ''}</span>`)).join('')}${e ? adders(i) : ''}</div></li>`
 						: '') +
-					`<li class="stop${i === S.sel ? ' on' : ''}" data-s="${i}"><span class="dot"><i class="${fut ? 'fut' : ''}" style="width:${r}px;height:${r}px"></i></span><button class="nm" id="s${i}" data-go="${i}"><b>${esc(s.n)}</b><span class="mut">${esc([s.r, s.c].filter(Boolean).join(', '))}${s.trips?.length ? `<br>${pl(s.trips.length, 'day trip')}` : ''}${s.hikes?.length ? `<br>${pl(s.hikes.length, 'hike')}, ${hk(d3.sum(s.hikes, (x) => x.km))}` : ''}</span></button><span class="days">${ds && known(t, i) && ds[i][0] <= now && now < ds[i][1] ? '<em>You’re here</em>' : ''}${stay(t, i) ? `<b>${stay(t, i)}</b>` : ''}<span>${s.days ? pl(s.days, 'night') : timed(t) && s.days === 0 ? 'passing' : ''}</span></span>${e ? `<button class="star" id="f${i}" data-f="${i}" aria-pressed="${!!s.star}" aria-label="Favorite ${esc(s.n)}">${s.star ? '★' : '☆'}</button><span class="grip" title="Drag to reorder" aria-hidden="true"><svg viewBox="0 0 10 16"><circle cx="2" cy="2" r="1.500"/><circle cx="8" cy="2" r="1.500"/><circle cx="2" cy="8" r="1.500"/><circle cx="8" cy="8" r="1.500"/><circle cx="2" cy="14" r="1.500"/><circle cx="8" cy="14" r="1.500"/></svg></span>` : s.star ? '<span class="star">★</span>' : ''}${isHome(t, i) ? `<div class="hb">Not counted in the totals${e ? ` <button data-h="${i}" data-on="">Count it</button>` : ''}</div>` : e && t.stops.length > 2 && (!i || i === t.stops.length - 1) && s.cc !== t.stops[i ? i - 1 : 1].cc ? `<div class="hb"><button data-h="${i}" data-on="1">Leave out of totals</button></div>` : ''}</li>`
+					`<li class="stop${i === S.sel ? ' on' : ''}" data-s="${i}"><span class="dot"><i class="${fut ? 'fut' : ''}" style="width:${r}px;height:${r}px"></i></span><button class="nm" id="s${i}" data-go="${i}"><b>${esc(s.n)}</b><span class="mut">${esc([s.r, s.c].filter(Boolean).join(', '))}${s.trips?.length ? `<br>${pl(s.trips.length, 'day trip')}` : ''}${s.hikes?.length ? `<br>${pl(s.hikes.length, 'hike')}, ${hk(d3.sum(s.hikes, (x) => x.km))}` : ''}</span></button><span class="days">${ds && known(t, i) && ds[i][0] <= now && now < ds[i][1] ? '<em>You’re here</em>' : ''}${stay(t, i) ? `<b>${stay(t, i)}</b>` : ''}<span>${s.days ? pl(s.days, 'night') : timed(t) && s.days === 0 ? 'passing' : ''}</span></span>${e ? `<button class="star" id="f${i}" data-f="${i}" aria-pressed="${!!s.star}" aria-label="Favorite ${esc(s.n)}">${s.star ? '★' : '☆'}</button><span class="grip" title="Drag to reorder" aria-hidden="true"><svg viewBox="0 0 10 16"><circle cx="2" cy="2" r="1.500"/><circle cx="8" cy="2" r="1.500"/><circle cx="2" cy="8" r="1.500"/><circle cx="8" cy="8" r="1.500"/><circle cx="2" cy="14" r="1.500"/><circle cx="8" cy="14" r="1.500"/></svg></span>` : s.star ? '<span class="star">★</span>' : ''}${isHome(t, i) ? `<div class="hb">Not counted in the totals${e ? ` <button data-h="${i}" data-on="">Count it</button>` : ''}</div>` : e && t.stops.length > 2 && (!i || i === t.stops.length - 1) && s.cc !== t.stops[i ? i - 1 : 1].cc ? `<div class="hb"><button data-h="${i}" data-on="1">Leave out of totals</button></div>` : ''}${e ? '' : unfold(t, i)}</li>`
 				);
 			})
 			.join('') ||
@@ -214,7 +231,7 @@ function panel() {
 	$('showex').hidden = !e || t.stops.length > 0;
 	$('new').hidden = !(S.edit && S.ready);
 	$('share').hidden = $('video').hidden = t.stops.length < 1;
-	$('view').hidden = !t.stops.length && !e;
+	$('view').hidden = !e;
 	$('safe').hidden = !e;
 	$('find').hidden = !e;
 	$('del').hidden = !e || only;
