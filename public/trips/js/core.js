@@ -52,10 +52,10 @@ const EX = {
 		{ n: 'Dhërmi', r: 'Vlorë County', cc: 'AL', c: 'Albania', lat: 40.1514, lon: 19.6389, pop: 1800, ele: 185, days: 5, mode: 'car', note: '' },
 		{ n: 'Berat', r: 'Berat County', cc: 'AL', c: 'Albania', lat: 40.7058, lon: 19.9522, pop: 46866, ele: 66, days: 2, mode: 'car', note: '' },
 		{ n: 'Tirana', r: 'Tirana', cc: 'AL', c: 'Albania', lat: 41.3275, lon: 19.8189, pop: 418495, ele: 113, days: 1, mode: 'car', via: [{ n: 'Durrës', r: 'Durrës County', cc: 'AL', c: 'Albania', lat: 41.3235, lon: 19.4547, pop: 122034, ele: 0, quiet: true }], note: '' },
-		{ n: 'Shkodër', r: 'Shkodër County', cc: 'AL', c: 'Albania', lat: 42.0683, lon: 19.5126, pop: 88245, ele: 12, days: 1, mode: 'land', note: '' },
+		{ n: 'Shkodër', r: 'Shkodër County', cc: 'AL', c: 'Albania', lat: 42.0683, lon: 19.5126, pop: 88245, ele: 12, days: 1, mode: 'bus', note: '' },
 		{ n: 'Valbona', r: 'Kukës County', cc: 'AL', c: 'Albania', lat: 42.451, lon: 19.892, ele: 932, est: true, days: 3, mode: 'sea', trips: [{ n: 'Mount Rosni', r: 'Kukës County', cc: 'AL', c: 'Albania', lat: 42.47931, lon: 19.85074, pin: true }], note: '' },
 		{ n: 'Theth', r: 'Shkodër County', cc: 'AL', c: 'Albania', lat: 42.395, lon: 19.774, ele: 750, est: true, days: 3, mode: 'foot', note: '' },
-		{ n: 'Tirana', r: 'Tirana', cc: 'AL', c: 'Albania', lat: 41.3275, lon: 19.8189, pop: 418495, ele: 113, days: 1, mode: 'land', via: [{ n: 'Shkodër', r: 'Shkodër County', cc: 'AL', c: 'Albania', lat: 42.0683, lon: 19.5126, pop: 88245, ele: 12 }], note: '' },
+		{ n: 'Tirana', r: 'Tirana', cc: 'AL', c: 'Albania', lat: 41.3275, lon: 19.8189, pop: 418495, ele: 113, days: 1, mode: 'bus', via: [{ n: 'Shkodër', r: 'Shkodër County', cc: 'AL', c: 'Albania', lat: 42.0683, lon: 19.5126, pop: 88245, ele: 12 }], note: '' },
 		{ n: 'Barcelona', r: 'Catalonia', cc: 'ES', c: 'Spain', lat: 41.3888, lon: 2.159, pop: 1620343, ele: 15, days: 0, mode: 'air', note: '', home: true },
 	],
 };
