@@ -99,20 +99,6 @@ $('paste').onclick = () => {
 	openPaste();
 };
 $('dx').onclick = () => $('dlg').close();
-$('dlg').addEventListener('close', () => {
-	if (
-		!trip().stops.length &&
-		!isEx() &&
-		!dirty.has(S.cur) &&
-		trip().name === 'My trip' &&
-		S.trips.size === 1
-	) {
-		S.trips.delete(S.cur);
-		S.cur = null;
-		all();
-		fit();
-	}
-});
 $('dgo').onclick = async () => {
 	const raw = $('txt').value.trim();
 	if (!raw) return;
