@@ -5,12 +5,18 @@ async function studio(w, h, px) {
 	const el = document.createElement('div');
 	el.style.cssText = `position:fixed;left:-9999px;top:0;width:${w}px;height:${h}px`;
 	document.body.append(el);
-	const m = makeMap(el, { interactive: false, pixelRatio: px, center: [15, 25], zoom: 2 });
+	const had = geo,
+		m = makeMap(el, { interactive: false, pixelRatio: px, center: [15, 25], zoom: 2, maxTileCacheSize: 4 });
 	await new Promise((r, j) => {
 		m.once('load', r);
 		setTimeout(() => j(Error('The map took too long to load')), 30000);
+	}).catch((e) => {
+		m.remove();
+		el.remove();
+		throw e;
 	});
-	if (geo) feed(m);
+	// The map starts with the borders there are, so they are only sent again if better ones came in meanwhile
+	if (geo !== had) feed(m);
 	m.setFilter('seen', ['in', ['get', 'iso'], ['literal', seenIso()]]);
 	m.setFilter('seenline', ['in', ['get', 'iso'], ['literal', seenIso()]]);
 	const c = document.createElement('canvas');
@@ -37,8 +43,10 @@ async function studio(w, h, px) {
 			over(g);
 		},
 		end() {
+			if (!el.isConnected) return;
 			m.remove();
 			el.remove();
+			c.width = c.height = 0; // gives the memory back at once
 		},
 	};
 }
@@ -108,6 +116,7 @@ function stats(g, w, h, mi, tot) {
 	const y = Math.round((h - sumBox(w, h, (Math.min(w, h) / 400) * 0.62, 0, 0.62).bh - 40) * 2);
 	g.setTransform(1, 0, 0, 1, 0, 0);
 	g.drawImage(c, 0, y, w * 2, h * 2 - y, 0, y, w * 2, h * 2 - y);
+	c.width = c.height = 0;
 }
 
 // Video, made one frame at a time so it never stutters
@@ -162,7 +171,7 @@ $('video').onclick = $('svideo').onclick = () => {
 	near1();
 	select(-1);
 	fit(300);
-	getFine();
+	getFine(false);
 	vs.cam = camView;
 	setSeg('vcam', camView);
 	vstate('set');
@@ -206,14 +215,15 @@ async function render(onp, job) {
 	await document.fonts?.load('800 20px Overpass').catch(() => {});
 	for (let i = 0; !riv && i < 80; i++) await sleep(100);
 	const st = await studio(w, h, px);
-	let err = null;
+	let err = null,
+		enc = null;
 	try {
 		const mux = new Mp4Muxer.Muxer({
 				target: new Mp4Muxer.ArrayBufferTarget(),
 				video: { codec: k.mux, width: W, height: H, frameRate: 30 },
 				fastStart: 'in-memory',
-			}),
-			enc = new VideoEncoder({ output: (c, m) => mux.addVideoChunk(c, m), error: (e) => (err = e) });
+			});
+		enc = new VideoEncoder({ output: (c, m) => mux.addVideoChunk(c, m), error: (e) => (err = e) });
 		enc.configure(k.c);
 		const safe = vs.shape === 'tall' ? 56 : 0,
 			f = film(st.m, vs.cam, vs.secs, FP(w, h, safe)),
@@ -246,9 +256,13 @@ async function render(onp, job) {
 			}
 		}
 		await enc.flush();
+		if (err) throw err;
+		// Putting the file together needs room for a few copies of it, so the map goes first
+		st.end();
 		mux.finalize();
 		return new Blob([mux.target.buffer], { type: 'video/mp4' });
 	} finally {
+		if (enc && enc.state !== 'closed') enc.close();
 		st.end();
 	}
 }

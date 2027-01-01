@@ -46,6 +46,21 @@ async function phone() {
 	await page.addInitScript(() => {
 		navigator.share = undefined;
 		navigator.canShare = undefined;
+		// Map pictures still open, in MB. Phones close the page when this grows too far
+		const open = new Map(),
+			make = window.createImageBitmap,
+			close = ImageBitmap.prototype.close;
+		window.openMB = { most: 0, now: () => [...open.values()].reduce((a, b) => a + b, 0) };
+		window.createImageBitmap = async (...a) => {
+			const b = await make(...a);
+			open.set(b, (b.width * b.height * 4) / 1048576);
+			window.openMB.most = Math.max(window.openMB.most, window.openMB.now());
+			return b;
+		};
+		ImageBitmap.prototype.close = function () {
+			open.delete(this);
+			close.call(this);
+		};
 	});
 	page.on('pageerror', (e) => problems.push(e.message));
 	page.on('request', (r) => {
@@ -743,6 +758,9 @@ try {
 	});
 	const done = await until(() => page.evaluate(() => !document.getElementById('vout').hidden), 240000);
 	check('a video is made', done, await page.textContent('#vm'));
+	const memory = await page.evaluate(() => Math.round(window.openMB.most));
+	check('map pictures never fill a phone’s memory', memory > 0 && memory < 300, memory);
+	check('and are all closed afterwards', await until(() => page.evaluate(() => !window.openMB.now()), 15000), await page.evaluate(() => window.openMB.now()));
 	check('nor in the video', await undatedText(), await page.evaluate(() => [...window.drawn]));
 	if (done) {
 		const film = page.waitForEvent('download');
