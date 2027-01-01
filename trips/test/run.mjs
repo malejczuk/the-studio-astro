@@ -434,6 +434,13 @@ try {
 	});
 	check('trains follow railways, not roads', rail.train > 10 && rail.apart, rail);
 
+	const inCanada = await page.evaluate(() => {
+		const w = road({ lon: -64.7965, lat: 46.0945, cc: 'CA' }, { lon: -73.5878, lat: 45.5088, cc: 'CA' }, 'train');
+		// Every line through Maine passes south of 46.5 here. The Canadian one goes by Edmundston
+		return w && Math.min(...w.filter((p) => p[0] > -70 && p[0] < -68).map((p) => p[1]));
+	});
+	check('a train within Canada does not cut through the US', inCanada > 46.9, inCanada);
+
 	// The road out of Bansko meets the main road at a crossing the source data leaves out
 	const turn = await page.evaluate(() => {
 		const w = road({ lon: 23.4885, lat: 41.8383 }, { lon: 23.1167, lat: 42.2667 });
