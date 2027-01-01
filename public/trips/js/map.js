@@ -179,7 +179,8 @@ const pref = (k, d) => {
 		} catch {}
 	};
 let look = pref('look', 'sat'),
-	sized = pref('sized', 'on') === 'on';
+	// Off unless someone turns it on. Embeds made before that have no &sized in their address and keep scaled dots
+	sized = pref('sized', EMBED ? 'on' : 'off') === 'on';
 const pal = () => (look === 'sat' ? V : dark() ? D : L);
 const none = { type: 'FeatureCollection', features: [] };
 function style() {
