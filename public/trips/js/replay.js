@@ -7,7 +7,10 @@ const zoomOut = () => {
 	card();
 	list();
 };
-$('fit').onclick = zoomOut;
+$('fit').onclick = () => {
+	viewOpts(false);
+	zoomOut();
+};
 $('zi').onclick = () => M?.zoomIn();
 $('zo').onclick = () => M?.zoomOut();
 const setSeg = (id, v) =>
@@ -44,9 +47,18 @@ $('sized').onchange = () => {
 	redraw();
 };
 // View options: a small panel under the map buttons. A tap anywhere else or Escape closes it
+// On a phone the list would cover the end of it, so the list makes way until it closes
+let listWas = null;
 const viewOpts = (open) => {
 	$('vop').hidden = !open;
 	$('vo').setAttribute('aria-expanded', open);
+	if (open && phone() && sheet_ !== 'down') {
+		listWas = sheet_;
+		setSheet('down', true);
+	} else if (!open && listWas) {
+		setSheet(listWas, true);
+		listWas = null;
+	}
 };
 $('vo').onclick = () => viewOpts($('vop').hidden);
 addEventListener(

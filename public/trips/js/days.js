@@ -164,7 +164,14 @@ ${end ? `<label class="ck"><input type="checkbox" id="hm${k}" data-home="${k}" $
 let held = false,
 	due = false,
 	mute = false;
-const later = () => setTimeout(() => (held ? (due = true) : days(true)));
+let changed = null;
+// Something already typed in the next box would be lost too. Its own change brings the redraw
+const typing = () => {
+	const x = document.activeElement;
+	return x?.tagName === 'INPUT' && x !== changed && $('days').contains(x) && x.dataset.hnew === undefined && x.type !== 'checkbox' && x.value !== x.defaultValue;
+};
+const redrawDays = () => typing() || days(true);
+const later = () => setTimeout(() => (held ? (due = true) : redrawDays()));
 const change = (f) => {
 	mute = true;
 	f();
@@ -178,7 +185,7 @@ for (const x of ['pointerup', 'pointercancel'])
 		() =>
 			setTimeout(() => {
 				held = false;
-				if (due) days(true);
+				if (due) redrawDays();
 			}),
 		true,
 	);
@@ -471,6 +478,7 @@ $('days').addEventListener('change', (e) => {
 		// While a year is being typed the box reports years like 0002
 		day = DAY.test(x.value) && x.value >= '1900' ? pd(x.value) : null;
 	if (!can()) return;
+	changed = x;
 	if (d.nights !== undefined) return change(() => setNights(+d.nights, x.value.trim() ? +x.value : null));
 	if (d.arr !== undefined) return day && change(() => arrive(+d.arr, day));
 	if (d.lve !== undefined) return day && change(() => leave(+d.lve, day));

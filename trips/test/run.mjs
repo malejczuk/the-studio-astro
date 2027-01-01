@@ -499,6 +499,18 @@ async function planTests() {
 	await page.fill('#pele2', '310');
 	await page.locator('#pele2').blur();
 	await wait(200);
+	await page.fill('#pn2', 'Our field');
+	await page.evaluate(() => {
+		// Typing into the next box before the redraw that the first one's change asked for
+		const x = document.getElementById('ppop2');
+		x.focus();
+		document.execCommand('insertText', false, '7');
+	});
+	await wait(100);
+	check('a redraw doesn’t take what was typed in the next box', (await page.inputValue('#ppop2')).includes('7'));
+	await page.fill('#pn2', 'Our farm');
+	await page.locator('#pn2').blur();
+	await wait(100);
 	check('a place of your own is named in the itinerary', await page.evaluate(() => trip().stops[2].n === 'Our farm' && trip().stops[2].ele === 310));
 	await page.evaluate(() => select(1));
 	await wait(1500);
@@ -739,6 +751,11 @@ try {
 	check('with “Scale dots” on they grow with the nights stayed', scaled.every((n) => n > 1), scaled);
 	check('and the choice is kept', (await page.evaluate(() => localStorage['route-map-sized'])) === 'on');
 	await page.click('label:has(#sized)');
+	check('and nothing covers it', await page.evaluate(() => { const a = document.getElementById('vop').getBoundingClientRect(); return document.getElementById('vop').contains(document.elementFromPoint(a.left + 20, a.bottom - 14)); }));
+	await page.evaluate(() => closeUp(1));
+	await page.click('#fit');
+	check('Whole route is in View options, and closes it', !(await page.locator('#vop').isVisible()) && (await page.evaluate(() => S.close)) === -1);
+	await page.click('#vo');
 	await page.mouse.click(40, 300);
 	check('a tap on the map closes View options', !(await page.locator('#vop').isVisible()));
 	await press(page, 'fit');
