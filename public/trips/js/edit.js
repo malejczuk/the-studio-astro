@@ -35,25 +35,36 @@ function edit(f) {
 	all();
 	save();
 }
-$('undo').onclick = () => {
+// Undo and redo each keep the trip as it was before them on the other's list. Any other change empties the redo list, in save()
+let back = false;
+function swap(a, b) {
 	// A box being typed in isn't redrawn, so leave it first
 	document.activeElement?.blur();
+	const now = (id) => JSON.stringify(S.trips.get(id));
 	let u;
-	do u = S.undo.pop();
-	while (u && u.id === S.cur && u.j === JSON.stringify(trip()));
-	if (u && S.trips.has(u.id)) {
-		S.cur = u.id;
-		S.trips.set(u.id, JSON.parse(u.j));
-		all();
-		save();
-	} else panel();
-};
+	do u = a.pop();
+	while (u && (!S.trips.has(u.id) || u.j === now(u.id)));
+	if (!u) return panel();
+	b.push({ id: u.id, j: now(u.id) });
+	S.cur = u.id;
+	S.trips.set(u.id, JSON.parse(u.j));
+	back = true;
+	all();
+	save();
+	back = false;
+}
+$('undo').onclick = () => swap(S.undo, S.redo);
+$('redo').onclick = () => swap(S.redo, S.undo);
 const dirty = new Set(),
 	saving = new Set();
 let busy = false,
 	st;
 function save(id = S.cur) {
 	if (EMBED) return;
+	if (!back) {
+		S.redo = [];
+		$('redo').hidden = true;
+	}
 	dirty.add(id);
 	clearTimeout(st);
 	st = setTimeout(flush, 700);
@@ -102,6 +113,7 @@ function create() {
 	S.cur = emptyTrip();
 	S.sel = S.day = S.close = -1;
 	S.undo = [];
+	S.redo = [];
 	all();
 	return S.cur;
 }
@@ -180,6 +192,7 @@ $('del').onclick = async () => {
 	}
 	S.trips.delete(id);
 	S.undo = S.undo.filter((u) => u.id !== id);
+	S.redo = S.redo.filter((u) => u.id !== id);
 	newest();
 	all();
 	fit();

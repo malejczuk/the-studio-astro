@@ -111,6 +111,13 @@ function stayRow(t, k) {
 		a = ds && known(t, k) ? iso(ds[k][0]) : '';
 	return `<div class="two"><label class="mut">Arrive<input type="date" id="ar${k}" data-arr="${k}" aria-label="Arrive in ${n}" value="${a}"></label><label class="mut">Leave<input type="date" id="lv${k}" data-lve="${k}" aria-label="Leave ${n}" value="${ds && known(t, k + 1) ? iso(ds[k][1]) : ''}" ${a ? `min="${a}"` : ''}></label></div><div class="row st"><button id="nl${k}" data-step="-1" data-k="${k}" aria-label="One night less in ${n}" ${s.days ? '' : 'disabled'}>−</button><input id="ni${k}" data-nights="${k}" inputmode="numeric" aria-label="Nights in ${n}" placeholder="–" value="${s.days ?? ''}"><button id="np${k}" data-step="1" data-k="${k}" aria-label="One night more in ${n}">+</button><span>${s.days === 1 ? 'night' : 'nights'}</span></div>`;
 }
+// A place someone put on the map themselves has no name or figures but theirs. at: "stop" or "stop,day trip"
+const pinRow = (at, q) => {
+	const box = (f, l, v, x = 'inputmode="numeric"') => `<label class="mut">${l}<input id="p${f}${at}" data-pin="${at}" data-f="${f}" ${x} value="${esc(v)}"></label>`;
+	return q.pin
+		? `<div class="pf">${box('n', 'Place name', q.n, 'maxlength="80"')}${box('ele', `Elevation (${unit === 'km' ? 'm' : 'ft'})`, q.ele === null ? '' : Math.round(unit === 'km' ? q.ele : ft(q.ele)))}${box('pop', 'Population', q.pop ?? '')}</div>`
+		: '';
+};
 const moreSum = (s) => {
 	const h = s.hikes || [],
 		has = [
@@ -118,7 +125,7 @@ const moreSum = (s) => {
 			h.length && pl(h.length, 'hike'),
 			s.trips?.length && pl(s.trips.length, 'day trip'),
 		].filter(Boolean);
-	return has.join(', ') || 'Add notes, hikes or day trips';
+	return has.join(', ') || (s.pin ? 'Add notes, hikes, day trips or place details' : 'Add notes, hikes or day trips');
 };
 function more(t, k, e) {
 	const s = t.stops[k],
@@ -141,10 +148,11 @@ function more(t, k, e) {
 		ds = dates(t),
 		lim = ds && known(t, k) ? `min="${iso(ds[k][0])}"${blank(t, k) ? '' : ` max="${iso(ds[k][1])}"`}` : '';
 	return box(
-		`<label class="mut">Notes<textarea rows="2" id="no${k}" data-note="${k}" maxlength="8000" placeholder="What was it like?">${esc(s.note)}</textarea></label>
+		`${pinRow(k, s)}<label class="mut">Notes<textarea rows="2" id="no${k}" data-note="${k}" maxlength="8000" placeholder="What was it like?">${esc(s.note)}</textarea></label>
 <div class="hk"><b>Hikes</b>${h.map((x, j) => `<div><input id="hn${k}-${j}" data-hn="${k},${j}" aria-label="Hike name" maxlength="80" value="${esc(x.n)}">${dist1(`hd${k}-${j}`, hk(x.km, 0), `data-hk="${k},${j}"`)}<button data-hx="${k},${j}" aria-label="Remove ${esc(x.n)}">×</button></div>`).join('')}<div><input id="hn${k}" data-hnew="${k}" aria-label="New hike name" maxlength="80" placeholder="Add a hike" value="${esc(dn)}">${dist1('hd' + k, dd, `data-hnew="${k}"`)}<button data-hadd="${k}" aria-label="Add hike">+</button></div></div>
-<div><b>Day trips</b>${tr.map((q, j) => `<div class="trp" data-t="${k},${j}"><button class="dt" data-trip="${k},${j}"><i></i><span>${esc(q.n)}</span><span class="mut">${q.date ? '' : tripDay(t, k, q)}</span></button><button class="rmt" data-tx="${k},${j}" aria-label="Remove ${esc(q.n)}">×</button><label class="mut">Date<input type="date" id="td${k}-${j}" data-td="${k},${j}" aria-label="Date of the day trip to ${esc(q.n)}" value="${esc(q.date || '')}" ${lim}></label><textarea rows="1" id="tn${k}-${j}" data-tn="${k},${j}" maxlength="8000" aria-label="Notes on ${esc(q.n)}" placeholder="Notes">${esc(q.note)}</textarea></div>`).join('')}<div class="adt">${adding === k ? `<input id="dq" type="text" role="combobox" aria-expanded="false" aria-controls="dhits" autocomplete="off" aria-label="Add a day trip from ${esc(s.n)}" placeholder="Where to?"><ul class="hits" id="dhits" role="listbox" hidden></ul>` : `<button id="at${k}" data-at="${k}">+ Day trip</button>`}</div></div>
-${end ? `<label class="ck"><input type="checkbox" id="hm${k}" data-home="${k}" ${s.home ? 'checked' : ''}><span>${k ? 'End' : 'Start'} point only: leave it out of the distance, countries and places</span></label>` : ''}`,
+<div><b>Day trips</b>${tr.map((q, j) => `<div class="trp" data-t="${k},${j}"><button class="dt" data-trip="${k},${j}"><i></i><span>${esc(q.n)}</span><span class="mut">${q.date ? '' : tripDay(t, k, q)}</span></button><button class="rmt" data-tx="${k},${j}" aria-label="Remove ${esc(q.n)}">×</button>${pinRow(k + ',' + j, q)}<label class="mut">Date<input type="date" id="td${k}-${j}" data-td="${k},${j}" aria-label="Date of the day trip to ${esc(q.n)}" value="${esc(q.date || '')}" ${lim}></label><textarea rows="1" id="tn${k}-${j}" data-tn="${k},${j}" maxlength="8000" aria-label="Notes on ${esc(q.n)}" placeholder="Notes">${esc(q.note)}</textarea></div>`).join('')}<div class="adt">${adding === k ? `<input id="dq" type="text" role="combobox" aria-expanded="false" aria-controls="dhits" autocomplete="off" aria-label="Add a day trip from ${esc(s.n)}" placeholder="Where to?"><ul class="hits" id="dhits" role="listbox" hidden></ul>` : `<button id="at${k}" data-at="${k}">+ Day trip</button>`}</div></div>
+${end ? `<label class="ck"><input type="checkbox" id="hm${k}" data-home="${k}" ${s.home ? 'checked' : ''}><span>${k ? 'End' : 'Start'} point only: leave it out of the distance, countries and places</span></label>` : ''}
+<div class="row"><button data-mv="${k},${k - 1}" ${k ? '' : 'disabled'}>Move earlier</button><button data-mv="${k},${k + 1}" ${k < t.stops.length - 1 ? '' : 'disabled'}>Move later</button></div>`,
 	);
 }
 // A box reports its change just as another one is clicked. Redrawing then would take away what is being
@@ -190,7 +198,7 @@ function days(force) {
 			t.stops
 				.map((s, k) => {
 					const any = anyDay(s);
-					return `<li class="city" data-c="${k}"><button class="nm" data-go="${k}"><b>${esc(s.n)}</b><span class="mut">${[stay(t, k), s.days ? pl(s.days, 'night') : s.days === 0 && 'passing'].filter(Boolean).join(', ')}</span></button>${e ? stayRow(t, k) : ''}${
+					return `<li class="city" data-c="${k}"><div class="ch"><button class="nm" data-go="${k}"><b>${esc(s.n)}</b><span class="mut">${[stay(t, k), s.days ? pl(s.days, 'night') : s.days === 0 && 'passing'].filter(Boolean).join(', ')}</span></button>${e ? `<button class="rmt" data-rs="${k}" title="Remove ${esc(s.n)}" aria-label="Remove ${esc(s.n)} from the trip">×</button>` : ''}</div>${e ? stayRow(t, k) : ''}${
 						e || any.length
 							? `<div class="any"><span class="mut">Any day</span>${ul(any.map((x) => item(t, k, x, e)))}${e ? adder(k, null, `Add things to do in ${s.n}`, 'Add ideas, or paste a list') : ''}</div>`
 							: ''
@@ -435,6 +443,20 @@ $('days').addEventListener('change', (e) => {
 	if (d.arr !== undefined) return day && change(() => arrive(+d.arr, day));
 	if (d.lve !== undefined) return day && change(() => leave(+d.lve, day));
 	if (d.home !== undefined) return change(() => setHome(+d.home, x.checked));
+	if (d.pin !== undefined) {
+		const [k, j] = pair(d.pin),
+			v = x.value.trim(),
+			n = v.replace(/[, ]/g, ''),
+			num = n === '' || !Number.isFinite(+n) ? null : +n;
+		return change(() =>
+			edit((t) => {
+				const q = j === undefined ? t.stops[k] : t.stops[k].trips[j];
+				if (d.f === 'n') q.n = v || 'Unnamed place';
+				else if (d.f === 'ele') q.ele = num === null || unit === 'km' ? num : num / 3.28084;
+				else q.pop = num;
+			}),
+		);
+	}
 	if (d.td !== undefined) {
 		const [k, j] = pair(d.td);
 		if (day || !x.value)
@@ -489,6 +511,22 @@ $('days').addEventListener('click', (e) => {
 		adding = +d.at;
 		days(true);
 		$('dq').focus();
+	} else if (d.mv) {
+		const [k, o] = pair(d.mv),
+			was = [k, o].map((i) => opened.has(S.cur + i));
+		[o, k].forEach((i, n) => opened[was[n] ? 'add' : 'delete'](S.cur + i));
+		moveStop(k, o);
+		days(true);
+		document.querySelector(`#days [data-c="${o}"]`).scrollIntoView({ block: 'start' });
+		say(`Moved ${trip().stops[o].n}. Undo puts it back.`);
+	} else if (d.rs) {
+		const k = +d.rs,
+			{ n } = trip().stops[k];
+		S.sel = S.day = S.close = -1;
+		for (const x of [...opened]) if (x.startsWith(S.cur)) opened.delete(x);
+		edit((t) => t.stops.splice(k, 1));
+		days(true);
+		say(`Removed ${n}. Undo brings it back.`);
 	} else if (d.hadd) addHike(+d.hadd);
 	else if (d.hx || d.tx) {
 		const [k, j] = pair(d.hx || d.tx),

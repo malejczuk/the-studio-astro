@@ -231,6 +231,7 @@ function panel() {
 		.join('');
 	$('pick').value = S.cur ?? '';
 	$('undo').disabled = !S.undo.length;
+	$('redo').hidden = !e || !S.redo.length;
 	$('undo').hidden = !e || (!t.stops.length && !S.undo.length);
 	const n = t.stops,
 		cn = core(t),

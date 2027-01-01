@@ -73,6 +73,7 @@ const S = {
 	ready: false,
 	backend: null,
 	undo: [],
+	redo: [],
 };
 const fin = (v, d) => (v !== null && v !== '' && Number.isFinite(+v) ? +v : d);
 const spot = (s) => ({

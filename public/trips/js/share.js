@@ -155,6 +155,7 @@ $('keepit').onclick = () => {
 	S.trips.set(id, t);
 	S.cur = id;
 	S.undo = [];
+	S.redo = [];
 	save(id);
 	all();
 	say('Saved to your trips.');

@@ -35,18 +35,18 @@ const high = (m, est) => {
 	return num(est ? Math.round(v / 10) * 10 : v) + (unit === 'km' ? ' m' : ' ft');
 };
 // A visitor sees no figures for a place that has none, such as a forest camp
-const figs = (s, e) =>
-	!e && !can() && s.ele === null && !s.pop
+const figs = (s) =>
+	!can() && s.ele === null && !s.pop
 		? ''
-		: `<div><dt>Elevation${s.pin && e ? (unit === 'km' ? ' (m)' : ' (ft)') : ''}</dt><dd>${s.pin && e ? `<input id="ce" inputmode="numeric" aria-label="Elevation" value="${s.ele === null ? '' : Math.round(unit === 'km' ? s.ele : ft(s.ele))}">` : s.ele === null ? 'Unknown' : (s.est ? '~' : '') + high(s.ele, s.est)}</dd></div><div><dt>Population</dt><dd>${s.pin && e ? `<input id="cp" inputmode="numeric" aria-label="Population" value="${s.pop ?? ''}">` : s.pop ? num(s.pop) : 'Unknown'}</dd></div>`;
+		: `<div><dt>Elevation</dt><dd>${s.ele === null ? 'Unknown' : (s.est ? '~' : '') + high(s.ele, s.est)}</dd></div><div><dt>Population</dt><dd>${s.pop ? num(s.pop) : 'Unknown'}</dd></div>`;
 const starB = (s) =>
 	can()
 		? `<button class="star" id="sr" aria-pressed="${!!s.star}" aria-label="Favorite" title="Favorite">${s.star ? '★' : '☆'}</button>`
 		: s.star
 			? '<span class="star" title="Favorite">★</span>'
 			: '';
-const title = (s, e) =>
-	`<button class="plain x" id="cx" aria-label="Close">×</button>${starB(s)}<div>${s.pin && e ? `<input id="cn" aria-label="Place name" value="${esc(s.n)}" maxlength="80" style="width:calc(100% - 84px);font-weight:600">` : `<h2>${esc(s.n)}</h2>`}<div>${esc([s.r, s.c].filter(Boolean).join(', '))}</div></div>`;
+const title = (s) =>
+	`<button class="plain x" id="cx" aria-label="Close">×</button>${starB(s)}<div><h2>${esc(s.n)}</h2><div>${esc([s.r, s.c].filter(Boolean).join(', '))}</div></div>`;
 // What is planned at a stop, to read: ideas for any day, then each day that has something
 function doing(t, i) {
 	const any = anyDay(t.stops[i]).map((x) => x.a.t),
@@ -85,24 +85,22 @@ function card() {
 		key = i + ',' + S.day;
 	c.dataset.k = key;
 	if (q)
-		c.innerHTML = `${title(q, e)}<div class="mut">Day trip from ${esc(s.n)}, ${far(dist(s, q))} away</div><dl>${figs(q, e)}</dl>
+		c.innerHTML = `${title(q)}<div class="mut">Day trip from ${esc(s.n)}, ${far(dist(s, q))} away</div><dl>${figs(q)}</dl>
  ${tripDay(t, i, q) ? `<div><b>${tripDay(t, i, q, 1)}</b></div>` : ''}
  ${plan}
  ${q.note ? `<p>${esc(q.note)}</p>` : ''}
- <div class="row act"><button id="bk">Back to ${esc(s.n)}</button>${e ? '<button id="rm">Remove</button>' : ''}</div>`;
+ <div class="row act"><button id="bk">Back to ${esc(s.n)}</button></div>`;
 	else
-		c.innerHTML = `${title(s, e)}
+		c.innerHTML = `${title(s)}
  <div class="nav"><button id="pv" ${i ? `aria-label="Previous stop, ${esc(t.stops[i - 1].n)}"` : 'disabled'}>‹ <span>${i ? esc(t.stops[i - 1].n) : 'Start'}</span></button><button id="fr">${up ? 'Zoom out' : 'Zoom in'}</button><button id="nx" ${t.stops[i + 1] ? `aria-label="Next stop, ${esc(t.stops[i + 1].n)}"` : 'disabled'}><span>${t.stops[i + 1] ? esc(t.stops[i + 1].n) : 'End'}</span> ›</button></div>
  ${d.ids.length > 1 ? `<div class="row act">${d.ids.map((q, j) => `<button id="v${j}" data-v="${q}" ${q === i ? 'class="go"' : ''}>${stay(t, q) || 'Visit ' + (j + 1)}</button>`).join('')}</div>` : ''}
- <dl class="f3">${timed(t) && (d.days || !d.ids.some((k) => t.stops[k].days === null)) ? `<div><dt>Nights</dt><dd>${num(d.days)}${d.ids.length > 1 ? `<small>over ${d.ids.length} visits</small>` : ''}</dd></div>` : ''}${s.pin && e ? '' : figs(s, e)}</dl>
- ${s.pin && e ? `<dl>${figs(s, e)}</dl>` : ''}
+ <dl class="f3">${timed(t) && (d.days || !d.ids.some((k) => t.stops[k].days === null)) ? `<div><dt>Nights</dt><dd>${num(d.days)}${d.ids.length > 1 ? `<small>over ${d.ids.length} visits</small>` : ''}</dd></div>` : ''}${figs(s)}</dl>
  <dl class="f2">${st ? `<div><dt>${st[0]}</dt><dd>${st[1]}${st[2] ? ` <small class="of">of ${st[2]}</small>` : ''}</dd></div>` : ''}${i ? `<div><dt>Getting here</dt><dd class="gh">${icon(s.mode)}${far(legMi(t, i))}</dd></div>` : ''}</dl>
  ${plan}
  ${doing(t, i)}
  ${s.note ? `<p>${esc(s.note)}</p>` : ''}
  ${hks.length ? `<div><b>Hikes, ${hk(d3.sum(hks, (x) => x.km))}</b>${hks.map((x) => `<div class="hv"><span>${esc(x.n)}</span><span>${hk(x.km)}</span></div>`).join('')}</div>` : ''}
- ${tr.length ? `<div><b>Day trips</b>${tr.map((q, j) => `<button class="dt" data-d="${j}" id="dt${j}"><i></i><span>${esc(q.n)}</span><span class="mut">${tripDay(t, i, q) ? tripDay(t, i, q) + ', ' : ''}${far(dist(s, q))}</span></button>`).join('')}</div>` : ''}
- ${e ? `<div class="row act"><button id="up" ${i ? '' : 'disabled'}>Move earlier</button><button id="dn" ${i < t.stops.length - 1 ? '' : 'disabled'}>Move later</button><button id="rm">Remove</button></div>` : ''}`;
+ ${tr.length ? `<div><b>Day trips</b>${tr.map((q, j) => `<button class="dt" data-d="${j}" id="dt${j}"><i></i><span>${esc(q.n)}</span><span class="mut">${tripDay(t, i, q) ? tripDay(t, i, q) + ', ' : ''}${far(dist(s, q))}</span></button>`).join('')}</div>` : ''}`;
 	c.scrollTop = was === key ? scr : 0;
 	on('cx', 'click', () => select(-1));
 	on('bk', 'click', () => {
@@ -141,47 +139,6 @@ function card() {
 				redraw();
 			}),
 	);
-	if (!e) {
-		place();
-		return;
-	}
-	on('cn', 'change', (ev) =>
-		edit((t) => {
-			get(t).n = ev.target.value.trim() || 'Unnamed place';
-		}),
-	);
-	const n = (v) => {
-		v = v.replace(/[, ]/g, '');
-		return v === '' || !Number.isFinite(+v) ? null : +v;
-	};
-	on('ce', 'change', (ev) =>
-		edit((t) => {
-			const v = n(ev.target.value);
-			get(t).ele = v === null ? null : unit === 'km' ? v : v / 3.28084;
-		}),
-	);
-	on('cp', 'change', (ev) =>
-		edit((t) => {
-			get(t).pop = n(ev.target.value);
-		}),
-	);
-	on('up', 'click', () => moveStop(i, i - 1));
-	on('dn', 'click', () => moveStop(i, i + 1));
-	on('rm', 'click', () => {
-		const j = S.day;
-		if (q) {
-			S.day = -1;
-			edit((t) => {
-				t.stops[i].trips.splice(j, 1);
-				if (!t.stops[i].trips.length) delete t.stops[i].trips;
-			});
-		} else {
-			S.sel = -1;
-			S.close = -1;
-			edit((t) => t.stops.splice(i, 1));
-		}
-		say(`Removed ${(q || s).n}. Undo brings it back.`);
-	});
 	place();
 }
 function setHome(i, on) {

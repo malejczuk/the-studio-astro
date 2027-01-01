@@ -453,6 +453,29 @@ async function planTests() {
 	check('Undo is in reach after removing something', (await page.locator('#undo').isVisible()) && (await page.textContent('#tip')).includes('Cascais'));
 	await page.locator('#undo').click();
 	check('and brings it back', (await page.locator('#td1-0').count()) === 1);
+	await page.locator('#redo').click();
+	check('Redo removes it again, then goes away', (await page.locator('#td1-0').count()) === 0 && !(await page.locator('#redo').isVisible()));
+	await page.locator('#undo').click();
+	check('Redo is back after another undo', await page.locator('#redo').isVisible());
+	await page.screenshot({ path: path.join(out, 'redo.png') });
+	await page.fill('#no1', 'Stay in Alfama!');
+	check('a new change leaves nothing to redo', !(await page.locator('#redo').isVisible()));
+	await page.fill('#no1', 'Stay in Alfama');
+	const stops = () => page.evaluate(() => trip().stops.map((s) => s.n).join());
+	const first = await stops();
+	await page.locator('[data-mv="1,2"]').click();
+	check('a stop can be moved from the itinerary', (await stops()).startsWith('Madrid,Évora,Lisbon'), await stops());
+	await page.locator('#undo').click();
+	await page.locator('[data-rs="2"]').click();
+	check('and removed', !(await stops()).includes('Évora'), await stops());
+	await page.locator('#undo').click();
+	check('undo puts both back', (await stops()) === first, await stops());
+	await page.evaluate(() => (edit((t) => (t.stops[2].pin = true)), opened.add(S.cur + 2), days(true)));
+	await page.fill('#pn2', 'Our farm');
+	await page.fill('#pele2', '310');
+	await page.locator('#pele2').blur();
+	await wait(200);
+	check('a place of your own is named in the itinerary', await page.evaluate(() => trip().stops[2].n === 'Our farm' && trip().stops[2].ele === 310));
 	await page.evaluate(() => select(1));
 	await wait(1500);
 	const card = await page.evaluate(() => document.getElementById('card').innerText);
@@ -474,7 +497,7 @@ async function planTests() {
 	await page.locator('#days .day textarea[data-k="1"]').fill('Fado in Alfama');
 	const list = await page.evaluate(() => document.querySelector('#card .do').innerText.split(/\n+/).map((x) => x.trim()));
 	check('the card lists the things to do by day, as they are typed', list.join() === 'Things to do,Any day,Tram 28,Thu, May 2,Old free text,Fado in Alfama', list);
-	check('and there is nothing on it to type in', (await page.locator('#card input, #card textarea').count()) === 0);
+	check('the card is for viewing only', (await page.locator('#card input, #card textarea').count()) === 0 && !/Move|Remove/.test(await page.textContent('#card')));
 	await page.screenshot({ path: path.join(out, 'plan-computer.png') });
 	await context.close();
 }
@@ -683,6 +706,7 @@ try {
 	await page.click('#vo');
 	const opts = await page.evaluate(() => [look, document.querySelector('#look [aria-pressed=true]').value, document.getElementById('pvs').checked, document.getElementById('sized').checked].join());
 	check('View options opens on Satellite, with Provinces on and Scale dots off', opts === 'sat,sat,true,false', opts);
+	check('Follow and Stay wide are in there, and say when they matter', (await page.locator('#vop #cam').isVisible()) && /after you press Play route/.test(await page.innerText('#camo')));
 	const panel = await page.locator('#vop').boundingBox();
 	check('the panel fits on a phone', panel.x >= 0 && panel.x + panel.width <= 390, panel);
 	await page.screenshot({ path: path.join(out, 'view-options.png') });
