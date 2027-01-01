@@ -32,8 +32,11 @@ svg.i{width:20px;height:20px;fill:currentColor;display:block}
 #side>*{flex:none}
 body.vd .rt{display:none!important}body:not(.vd) #days{display:none}
 #eg{flex-wrap:wrap}
+#vbar{position:sticky;top:-16px;z-index:5;display:flex;gap:8px;justify-content:space-between;background:var(--bg);margin:0 -16px;padding:6px 16px}#tip{position:absolute;left:16px;right:16px;top:100%;background:var(--btn);color:var(--btnt);border-radius:6px;padding:8px 12px;font-size:15px;pointer-events:none}#tip:empty{display:none}
+@media(max-width:640px){#vbar{top:34px}}
 #days{list-style:none;margin:0;padding:0}.day{display:grid;grid-template-columns:62px minmax(0,1fr);gap:10px;padding:12px 0;border-top:1px solid var(--line)}.day:first-child{border:0}
-.city{scroll-margin-top:40px;padding:14px 0 4px;border-top:2px solid var(--ink)}.city>.nm{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:0 8px;width:100%;padding:0}.city>.nm b{font-size:20px;font-weight:800}
+.city,.trp{scroll-margin-top:48px}@media(max-width:640px){.city,.trp{scroll-margin-top:98px}}
+.city{padding:14px 0 4px;border-top:2px solid var(--ink)}.city>.nm{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:0 8px;width:100%;padding:0}.city>.nm b{font-size:20px;font-weight:800}
 #days ol,#days ul{list-style:none;margin:0;padding:0}#days ul{display:grid;gap:6px}.any{display:grid;gap:6px;background:var(--soft);border-radius:8px;padding:8px;margin-top:6px}
 .td{display:flex;gap:4px;align-items:start}.td>div{flex:1}.db .td p,.any .td p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.td:not(.ed)::before{content:"•"}
 .when{position:relative;display:grid;place-items:center;min-width:52px;min-height:44px;padding:0 4px;font-size:14px;font-weight:600;cursor:pointer}.when select{position:absolute;inset:0;width:100%;opacity:0;font-size:16px}.when:focus-within{outline:3px solid var(--red)}
@@ -41,7 +44,14 @@ body.vd .rt{display:none!important}body:not(.vd) #days{display:none}
 .addt{display:flex;gap:4px;align-items:start}.addt textarea{flex:1}.addt button{flex:none;width:44px;padding:0;font-size:22px}
 .dn b{display:block;font-weight:800;font-size:17px;line-height:1.2}.dn span{display:block;font-size:14px;color:var(--mut)}.day.today .dn b{color:var(--red)}
 .db{display:grid;gap:6px;align-content:start}.db p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
-#days textarea{display:block;width:100%;resize:none;overflow:hidden;line-height:1.4;font-size:16px;padding:9px 10px}.tr{display:grid;grid-template-columns:20px 1fr;gap:8px;font-size:15px;color:var(--mut);align-items:center}.tr svg.i{color:var(--red)}.dd{width:12px;height:12px;border-radius:50%;background:var(--ink);justify-self:center}
+#card .act{gap:6px}#days textarea{color:var(--ink);display:block;width:100%;resize:none;overflow:hidden;line-height:1.4;font-size:16px;padding:9px 10px}.tr{display:grid;grid-template-columns:20px 1fr;gap:8px;font-size:15px;color:var(--mut);align-items:center}.tr svg.i{color:var(--red)}.dd{width:12px;height:12px;border-radius:50%;background:var(--ink);justify-self:center}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}#days input[type=date]{width:100%;display:block;padding:6px 8px;font-size:16px;color:var(--ink)}
+.st{margin:8px 0}.st button{width:44px;padding:0;font-size:20px}.st input{width:64px;text-align:center;padding:4px}
+.more{margin:4px 0 8px}.more summary{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;font-weight:600;list-style:none}.more summary::-webkit-details-marker{display:none}.more summary::before{content:"›";font-size:22px;line-height:1;width:12px;transition:transform .15s}.more[open] summary::before{transform:rotate(90deg)}
+.more>div{display:grid;gap:14px;padding-bottom:8px}.more p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.hk>div{display:grid;grid-template-columns:minmax(0,1fr) 62px 22px 44px;gap:6px;align-items:center;margin-top:6px}.hk input{padding:6px 9px}.hk button{padding:0;border:0;font-size:22px;background:none}.hk span{font-size:14px;color:var(--mut)}
+.trp{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:6px;border-top:1px solid var(--line);padding:6px 0}.trp>label,.trp>textarea{grid-column:1/-1}.trp>.rmt{width:44px}.trp+.adt{margin-top:6px}
+.adt{position:relative}.adt input{width:100%}.adt .hits{position:static;box-shadow:none}
 #grab{display:none}
 @media(min-width:641px){body.wide{grid-template-columns:0 minmax(0,1fr)}body.wide #side{visibility:hidden;padding:0;border:0}}
 @media(max-width:640px){#side{position:fixed;z-index:4;left:0;right:0;bottom:0;height:var(--sh,46%);border-radius:16px 16px 0 0;background:var(--bg);box-shadow:0 -6px 24px #0004;transition:height .28s cubic-bezier(.2,.8,.3,1);padding:0 16px 16px;overscroll-behavior:contain}
@@ -89,7 +99,7 @@ h1{font-weight:800;font-size:30px;line-height:1.1;margin:4px 0}
  <div><input id="name" aria-label="Trip name" maxlength="80" placeholder="Name this trip"><h1 id="h" hidden></h1>
  <label class="row mut" id="sd">Trip starts <input id="start" type="date" value=""></label><div class="mut" id="when"></div></div>
  <div id="make"><button id="share" class="go" hidden>Share</button><button id="video" hidden>Make a video</button></div>
- <div class="seg" id="view" role="group" aria-label="View"><button value="route">Route</button><button value="days">Itinerary</button></div>
+ <div id="vbar"><div class="seg" id="view" role="group" aria-label="View"><button value="route">Route</button><button value="days">Itinerary</button></div><button id="undo" disabled>Undo</button><div id="tip" aria-hidden="true"></div></div>
  <ol id="days"></ol>
  <dl id="stats" class="rt"></dl>
  <ul id="lands" class="rt"></ul>
@@ -97,7 +107,7 @@ h1{font-weight:800;font-size:30px;line-height:1.1;margin:4px 0}
  <div id="modes" class="rt"></div>
  <div id="prof" class="rt"></div>
  <div id="find" class="rt"><input id="q" type="text" role="combobox" aria-expanded="false" aria-controls="hits" aria-autocomplete="list" autocomplete="off" aria-label="Add a city" placeholder="Add a city, e.g. Hanoi"><ul id="hits" role="listbox" hidden></ul>
-  <div class="row" style="margin-top:8px"><button id="paste">Paste a list</button><button id="showex" hidden>Show example trip</button><button id="undo" disabled>Undo</button></div></div>
+  <div class="row" style="margin-top:8px"><button id="paste">Paste a list</button><button id="showex" hidden>Show example trip</button></div></div>
  <ol id="stops" class="rt"></ol>
  <div class="row"><button id="del" class="plain">Delete trip</button><span id="msg" class="mut" role="status"></span></div>
  <div class="seg" id="unit" role="group" aria-label="Units"><button value="km">Kilometers, meters</button><button value="mi">Miles, feet</button></div>
@@ -118,13 +128,11 @@ h1{font-weight:800;font-size:30px;line-height:1.1;margin:4px 0}
 #card h2{margin:0;font-weight:800;font-size:24px;line-height:1.1;padding-right:80px;overflow-wrap:anywhere}
 #card .x{position:absolute;right:6px;top:6px;width:44px;padding:0;font-size:22px}
 #card dl{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}#card dt{font-size:14px;color:var(--mut)}#card dd{margin:0;font-weight:800;font-size:21px;line-height:1.2}#card dd small{display:block;font-weight:400;font-size:14px}#card dd small.of{display:inline;color:var(--mut)}
-#card textarea{width:100%;min-height:84px;resize:vertical;display:block}#card dd input{width:100%;font-weight:400;font-size:16px}
+#card dd input{width:100%;font-weight:400;font-size:16px}
 #card p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}#card .star{position:absolute;right:48px;top:6px;font-size:25px;width:40px;height:44px;display:grid;place-items:center}
 .nav{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px}.nav button{display:flex;gap:5px;align-items:center;justify-content:center;padding:4px 8px;font-size:15px;font-weight:600;white-space:nowrap}.nav span{overflow:hidden;text-overflow:ellipsis}
-#card dl.f3{grid-template-columns:auto auto auto}#card dl.f3 dd{font-size:19px}#card dl.f2{grid-template-columns:auto auto;justify-content:space-between}#card dl.f2:empty{display:none}#card dl.f2 dd{font-size:18px}.gh{display:flex;gap:7px;align-items:center}#tab button{min-height:40px}.ck{display:grid;grid-template-columns:24px 1fr;gap:8px;align-items:start;font-size:15px}.ck input{width:20px;height:20px;min-height:0;margin:0;accent-color:var(--red)}
-#card .hk>div{display:grid;grid-template-columns:minmax(0,1fr) 62px 22px 36px;gap:6px;align-items:center;margin-top:6px}#card .hk input{padding:6px 9px;min-height:40px}#card .hk button{padding:0;min-height:40px;border:0;font-size:22px;background:none}#ha{background:var(--btn)!important;color:var(--btnt)}#card .hk span{font-size:14px;color:var(--mut)}.hv{display:flex;justify-content:space-between;gap:10px;margin-top:4px}
-#card .st button{width:44px;padding:0;font-size:20px}#card .st input{width:64px;text-align:center;padding:4px}
-#card .hits{position:static;box-shadow:none;max-height:230px}#card .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}#card label input[type=date]{width:100%;display:block;padding:6px 8px;font-size:16px;color:var(--ink)}#card .two input[type=date]{padding:6px 4px;font-size:15px}#card #dq{width:100%;margin-top:6px}
+#card dl.f3{grid-template-columns:auto auto auto}#card dl.f3 dd{font-size:19px}#card dl.f2{grid-template-columns:auto auto;justify-content:space-between}#card dl:empty{display:none}#card dl.f2 dd{font-size:18px}.gh{display:flex;gap:7px;align-items:center}.ck{display:grid;grid-template-columns:24px 1fr;gap:8px;align-items:start;font-size:15px}.ck input{width:20px;height:20px;min-height:0;margin:0;accent-color:var(--red)}
+.hv{display:flex;justify-content:space-between;gap:10px;margin-top:4px}
 .dt{display:grid;grid-template-columns:14px 1fr auto;gap:8px;align-items:center;width:100%;border:0;text-align:left;padding:4px 0}.dt i{width:12px;height:12px;border-radius:50%;background:var(--ink)}
 #card .act button{padding:4px 10px;font-size:15px}
 dialog{border:0;border-radius:10px;padding:22px;width:min(520px,calc(100vw - 32px));background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0006}dialog::backdrop{background:#0d1c24aa}

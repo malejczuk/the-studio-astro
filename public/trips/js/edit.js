@@ -15,8 +15,10 @@ function all() {
 let mt;
 const say = (m, keep) => {
 	$('msg').textContent = m;
+	// The bottom of the panel is often out of sight, so anything but "Saved" also shows under the view buttons
+	if (m !== 'Saved') $('tip').textContent = m;
 	clearTimeout(mt);
-	if (!keep) mt = setTimeout(() => ($('msg').textContent = ''), 6000);
+	if (!keep) mt = setTimeout(() => ($('msg').textContent = $('tip').textContent = ''), 6000);
 };
 
 // Editing and saving

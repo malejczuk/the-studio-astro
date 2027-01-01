@@ -1,4 +1,4 @@
-// The itinerary: things to do in each place, and the day-by-day plan.
+// The itinerary: the one place to plan a stop. Its dates and nights, things to do day by day, notes, hikes and day trips.
 
 // A thing to do belongs to a stop. Its day, d, counts from arriving there (0), so it
 // moves with the stop when dates change. With no day, or past the stay, it is "any day".
@@ -100,7 +100,78 @@ function dayRow(t, d, e, now) {
 			: `<p>${esc(p)}</p>`;
 	return `<li class="day${today ? ' today' : ''}"><div class="dn">${d.D === null ? '' : `<b>${d.date ? wd(d.date) : 'Day'}</b><span>${d.date ? fmt(d.date) : d.D}</span>`}${today ? '<span>Today</span>' : ''}${d.leaving ? '<span>Leaving</span>' : ''}</div><div class="db">${d.arr ? `<div class="tr">${icon(t.stops[d.i].mode) || '<i></i>'}<span>${esc(hop(t, d.i))}</span></div>` : ''}${d.trips.map((q) => `<div class="tr"><i class="dd"></i><span>Day trip to ${esc(q.n)}</span></div>`).join('')}${note}${ul(d.acts.map((x) => item(t, d.i, x, e)))}${e ? adder(d.i, d.o, `Add something in ${t.stops[d.i].n} on ${when}`, 'Add to this day') : ''}</div></li>`;
 }
+// Which stops have their notes, hikes and day trips unfolded, and where a day trip is being added
+const opened = new Set();
+let adding = -1;
+// Arriving, leaving and nights
+function stayRow(t, k) {
+	const ds = dates(t),
+		s = t.stops[k],
+		n = esc(s.n),
+		a = ds && known(t, k) ? iso(ds[k][0]) : '';
+	return `<div class="two"><label class="mut">Arrive<input type="date" id="ar${k}" data-arr="${k}" aria-label="Arrive in ${n}" value="${a}"></label><label class="mut">Leave<input type="date" id="lv${k}" data-lve="${k}" aria-label="Leave ${n}" value="${ds && known(t, k + 1) ? iso(ds[k][1]) : ''}" ${a ? `min="${a}"` : ''}></label></div><div class="row st"><button id="nl${k}" data-step="-1" data-k="${k}" aria-label="One night less in ${n}" ${s.days ? '' : 'disabled'}>−</button><input id="ni${k}" data-nights="${k}" inputmode="numeric" aria-label="Nights in ${n}" placeholder="–" value="${s.days ?? ''}"><button id="np${k}" data-step="1" data-k="${k}" aria-label="One night more in ${n}">+</button><span>${s.days === 1 ? 'night' : 'nights'}</span></div>`;
+}
+const moreSum = (s) => {
+	const h = s.hikes || [],
+		has = [
+			s.note.trim() && 'Notes',
+			h.length && pl(h.length, 'hike'),
+			s.trips?.length && pl(s.trips.length, 'day trip'),
+		].filter(Boolean);
+	return has.join(', ') || 'Add notes, hikes or day trips';
+};
+function more(t, k, e) {
+	const s = t.stops[k],
+		h = s.hikes || [],
+		tr = s.trips || [],
+		end = !k || k === t.stops.length - 1;
+	if (!e && !s.note.trim() && !h.length && !tr.length) return '';
+	const box = (x) => `<details class="more" data-more="${k}" ${opened.has(S.cur + k) ? 'open' : ''}><summary>${moreSum(s)}</summary><div>${x}</div></details>`;
+	if (!e)
+		return box(
+			(s.note ? `<p>${esc(s.note)}</p>` : '') +
+				(h.length ? `<div>${h.map((x) => `<div class="hv"><span>${esc(x.n)}</span><span>${hk(x.km)}</span></div>`).join('')}</div>` : '') +
+				(tr.length
+					? `<div>${tr.map((q, j) => `<button class="dt" data-trip="${k},${j}"><i></i><span>${esc(q.n)}</span><span class="mut">${tripDay(t, k, q)}</span></button>${q.note ? `<p>${esc(q.note)}</p>` : ''}`).join('')}</div>`
+					: ''),
+		);
+	const dist1 = (id, v, x) => `<input id="${id}" ${x} inputmode="decimal" aria-label="Distance" placeholder="0" value="${esc(v)}"><span>${unit}</span>`,
+		dn = drafts.get(S.cur + 'hn' + k) ?? '',
+		dd = drafts.get(S.cur + 'hd' + k) ?? '',
+		ds = dates(t),
+		lim = ds && known(t, k) ? `min="${iso(ds[k][0])}"${blank(t, k) ? '' : ` max="${iso(ds[k][1])}"`}` : '';
+	return box(
+		`<label class="mut">Notes<textarea rows="2" id="no${k}" data-note="${k}" maxlength="8000" placeholder="What was it like?">${esc(s.note)}</textarea></label>
+<div class="hk"><b>Hikes</b>${h.map((x, j) => `<div><input id="hn${k}-${j}" data-hn="${k},${j}" aria-label="Hike name" maxlength="80" value="${esc(x.n)}">${dist1(`hd${k}-${j}`, hk(x.km, 0), `data-hk="${k},${j}"`)}<button data-hx="${k},${j}" aria-label="Remove ${esc(x.n)}">×</button></div>`).join('')}<div><input id="hn${k}" data-hnew="${k}" aria-label="New hike name" maxlength="80" placeholder="Add a hike" value="${esc(dn)}">${dist1('hd' + k, dd, `data-hnew="${k}"`)}<button data-hadd="${k}" aria-label="Add hike">+</button></div></div>
+<div><b>Day trips</b>${tr.map((q, j) => `<div class="trp" data-t="${k},${j}"><button class="dt" data-trip="${k},${j}"><i></i><span>${esc(q.n)}</span><span class="mut">${q.date ? '' : tripDay(t, k, q)}</span></button><button class="rmt" data-tx="${k},${j}" aria-label="Remove ${esc(q.n)}">×</button><label class="mut">Date<input type="date" id="td${k}-${j}" data-td="${k},${j}" aria-label="Date of the day trip to ${esc(q.n)}" value="${esc(q.date || '')}" ${lim}></label><textarea rows="1" id="tn${k}-${j}" data-tn="${k},${j}" maxlength="8000" aria-label="Notes on ${esc(q.n)}" placeholder="Notes">${esc(q.note)}</textarea></div>`).join('')}<div class="adt">${adding === k ? `<input id="dq" type="text" role="combobox" aria-expanded="false" aria-controls="dhits" autocomplete="off" aria-label="Add a day trip from ${esc(s.n)}" placeholder="Where to?"><ul class="hits" id="dhits" role="listbox" hidden></ul>` : `<button id="at${k}" data-at="${k}">+ Day trip</button>`}</div></div>
+${end ? `<label class="ck"><input type="checkbox" id="hm${k}" data-home="${k}" ${s.home ? 'checked' : ''}><span>${k ? 'End' : 'Start'} point only: leave it out of the distance, countries and places</span></label>` : ''}`,
+	);
+}
+// A box reports its change just as another one is clicked. Redrawing then would take away what is being
+// clicked, so wait for the click to finish
+let held = false,
+	due = false,
+	mute = false;
+const later = () => setTimeout(() => (held ? (due = true) : days(true)));
+const change = (f) => {
+	mute = true;
+	f();
+	mute = false;
+	later();
+};
+addEventListener('pointerdown', () => (held = true), true);
+for (const x of ['pointerup', 'pointercancel'])
+	addEventListener(
+		x,
+		() =>
+			setTimeout(() => {
+				held = false;
+				if (due) days(true);
+			}),
+		true,
+	);
 function days(force) {
+	if (mute) return;
 	const el = $('days'),
 		t = trip(),
 		e = can(),
@@ -108,26 +179,46 @@ function days(force) {
 	document.body.classList.toggle('vd', view === 'days');
 	setSeg('view', view);
 	if (view !== 'days') return;
-	if (!force && el.contains(document.activeElement) && document.activeElement.tagName === 'TEXTAREA') return;
+	if (!force && el.contains(document.activeElement) && /^(TEXTAREA|INPUT)$/.test(document.activeElement.tagName)) return;
+	due = false;
 	const R = dayRows(t);
+	const fo = el.contains(document.activeElement) && document.activeElement.id;
+	if (!t.stops[adding]) adding = -1;
 	el.innerHTML =
 		(e && R.length && !t.start ? '<li class="mut">Set a start date above to see real dates here.</li>' : '') +
 			(e && t.stops.some((s, i) => blank(t, i)) ? '<li class="mut">Set the nights at each stop to plan every day.</li>' : '') +
 			t.stops
 				.map((s, k) => {
 					const any = anyDay(s);
-					return `<li class="city" data-c="${k}"><button class="nm" data-go="${k}"><b>${esc(s.n)}</b><span class="mut">${[stay(t, k), s.days ? pl(s.days, 'night') : s.days === 0 && 'passing'].filter(Boolean).join(', ')}</span></button>${
+					return `<li class="city" data-c="${k}"><button class="nm" data-go="${k}"><b>${esc(s.n)}</b><span class="mut">${[stay(t, k), s.days ? pl(s.days, 'night') : s.days === 0 && 'passing'].filter(Boolean).join(', ')}</span></button>${e ? stayRow(t, k) : ''}${
 						e || any.length
 							? `<div class="any"><span class="mut">Any day</span>${ul(any.map((x) => item(t, k, x, e)))}${e ? adder(k, null, `Add things to do in ${s.n}`, 'Add ideas, or paste a list') : ''}</div>`
 							: ''
 					}<ol>${R.filter((d) => d.i === k && (e || !d.bare))
 						.map((d) => dayRow(t, d, e, now))
-						.join('')}</ol></li>`;
+						.join('')}</ol>${more(t, k, e)}</li>`;
 				})
 				.join('') || (e ? '<li class="mut">Add some stops under Route first, then plan them here.</li>' : '');
 	el.querySelectorAll('textarea').forEach(grow);
+	if ($('dq')) {
+		const k = adding;
+		combo(
+			$('dq'),
+			$('dhits'),
+			() => [trip().stops[k], true],
+			(x) => addDay(k, x),
+			(x) => {
+				adding = -1;
+				startPin(x, k);
+				days(true);
+			},
+		);
+	}
+	if (fo) $(fo)?.focus({ preventScroll: true });
 }
 const grow = (x) => {
+	// Folded away, it has no height to measure
+	if (!x.checkVisibility()) return;
 	x.style.height = 'auto';
 	x.style.height = x.scrollHeight + 2 + 'px';
 };
@@ -151,26 +242,137 @@ function addTodo(box) {
 	days(true);
 	$(id)?.focus();
 }
-// From the map: open the itinerary at one stop
-function showTodo(k) {
+// From the map: open the itinerary at one stop, or at one of its day trips
+function showTodo(k, j = -1) {
 	view = 'days';
 	keep('view', view);
+	if (j >= 0) opened.add(S.cur + k);
+	if (document.body.classList.contains('wide')) $('wide').click();
 	select(-1);
 	days(true);
 	if (phone()) setSheet('full');
-	document.querySelector(`#days [data-c="${k}"]`)?.scrollIntoView({ block: 'start' });
+	document.querySelector(j >= 0 ? `#days [data-t="${k},${j}"]` : `#days [data-c="${k}"]`)?.scrollIntoView({ block: 'start' });
+}
+// A date at stop i can only be set once the nights at every stop before it are
+function needs(t, i) {
+	if (known(t, i)) return false;
+	const k = t.stops.findIndex((s, k) => blank(t, k));
+	say(`Set the nights in ${t.stops[k].n} first.`);
+	return true;
+}
+// Stays follow on from each other, so a date moves the neighbor's edge too
+function leave(i, b) {
+	const t = trip(),
+		ds = dates(t);
+	if (needs(t, i)) return;
+	if (!ds) {
+		if (blank(t, i)) {
+			say('Set the day you arrive first.');
+				return;
+		}
+		edit((t) => {
+			t.start = iso(plus(b, -d3.sum(t.stops.slice(0, i + 1), (s) => s.days)));
+		});
+		return;
+	}
+	const n = gap(ds[i][0], b);
+	if (n < 0 || n > 3650) {
+		say('That is before you arrived.');
+		return;
+	}
+	edit((t) => {
+		t.stops[i].days = n;
+	});
+}
+function arrive(i, a) {
+	const t = trip(),
+		ds = dates(t);
+	// With a start date, arriving here sets the nights at the stop before, so that one may be blank
+	if (needs(t, ds && i ? i - 1 : i)) return;
+	if (!ds) {
+		edit((t) => {
+			t.start = iso(plus(a, -d3.sum(t.stops.slice(0, i), (s) => s.days)));
+		});
+		return;
+	}
+	const pre = i ? gap(ds[i - 1][0], a) : 0,
+		own = gap(a, ds[i][1]);
+	if (pre < 0 || pre > 3650) {
+		say(`That is before you got to ${t.stops[i - 1].n}.`);
+		return;
+	}
+	edit((t) => {
+		if (i) t.stops[i - 1].days = pre;
+		else t.start = iso(a);
+		if (t.stops[i].days !== null && own > 0 && own <= 3650) t.stops[i].days = own;
+	});
+	if (i) say(`${t.stops[i - 1].n} now ends the day you arrived.`);
+}
+// From the itinerary you stay there, and on a computer the map shows where it is. A place pointed out on the map shows there
+function addDay(i, x, onMap) {
+	const { days: _, mode, ...q } = x;
+	if (!trip().stops[i]) return;
+	adding = -1;
+	opened.add(S.cur + i);
+	edit((t) => (t.stops[i].trips ||= []).push({ ...q, note: '' }));
+	if (onMap || !phone()) {
+		S.sel = i;
+		closeUp(i);
+	}
+	days(true);
+	if (!onMap) $(`td${i}-${trip().stops[i].trips.length - 1}`)?.focus({ preventScroll: true });
+	say(`Added ${q.n} as a day trip.`);
+}
+const pair = (x) => x.split(',').map(Number);
+const toNum = (v) => {
+	v = v.trim().replace(/\s|km|mi/gi, '');
+	v = /^\d+,\d{1,2}$/.test(v) ? v.replace(',', '.') : v.replace(/,/g, '');
+	return v !== '' && +v >= 0 && +v < 10000 ? +v : null;
+};
+const setNights = (k, n) =>
+	edit((t) => {
+		t.stops[k].days = n === null ? null : Math.max(0, Math.min(3650, Math.round(n) || 0));
+	});
+function addHike(k) {
+	const a = S.cur + 'hn' + k,
+		b = S.cur + 'hd' + k,
+		n = (drafts.get(a) || '').trim(),
+		d = drafts.get(b) || '',
+		v = toNum(d);
+	if (!n && !d.trim()) return $('hn' + k).focus();
+	if (v === null) {
+		say('How long was the hike? Enter the distance as a number.');
+		return $('hd' + k).focus();
+	}
+	drafts.delete(a);
+	drafts.delete(b);
+	edit((t) => (t.stops[k].hikes ||= []).push({ n: n || 'Hike', km: toKm(v) }));
+	days(true);
+	$('hn' + k).focus();
 }
 $('days').addEventListener('focusin', (e) => {
 	const d = e.target.dataset;
-	if (d.o !== undefined || d.j !== undefined) snap();
+	if ([d.o, d.j, d.note, d.tn].some((x) => x !== undefined)) snap();
 });
 $('days').addEventListener('input', (e) => {
 	const x = e.target;
-	if (x.tagName !== 'TEXTAREA' || !can()) return;
+	if (!can()) return;
+	if (x.dataset.hnew !== undefined) drafts.set(S.cur + x.id, x.value);
+	if (x.tagName !== 'TEXTAREA') return;
 	grow(x);
 	if (x.dataset.add !== undefined) {
 		drafts.set(S.cur + x.id, x.value);
 		if (x.value.includes('\n')) addTodo(x);
+		return;
+	}
+	if (x.dataset.note !== undefined || x.dataset.tn !== undefined) {
+		const [k, j] = pair(x.dataset.note ?? x.dataset.tn),
+			s = trip().stops[k],
+			on = j === undefined ? s : s?.trips?.[j];
+		if (!on) return;
+		on.note = x.value;
+		save();
+		x.closest('.more').querySelector('summary').textContent = moreSum(s);
 		return;
 	}
 	if (x.dataset.j !== undefined) {
@@ -194,10 +396,61 @@ $('days').addEventListener('keydown', (e) => {
 	if (e.key === 'Enter' && e.target.dataset.j !== undefined) {
 		e.preventDefault();
 		e.target.blur();
+	} else if (e.key === 'Enter' && e.target.dataset.hnew !== undefined) {
+		const k = e.target.dataset.hnew;
+		if (e.target.id === 'hn' + k) $('hd' + k).focus();
+		else addHike(+k);
+	} else if (e.key === 'Escape' && e.target.id === 'dq') {
+		const k = adding;
+		adding = -1;
+		days(true);
+		$('at' + k)?.focus();
+		e.stopPropagation();
 	}
 });
+// Opening and closing doesn't bubble, so listen on the way down
+$('days').addEventListener(
+	'toggle',
+	(e) => {
+		const k = e.target.dataset.more;
+		if (k === undefined) return;
+		opened[e.target.open ? 'add' : 'delete'](S.cur + k);
+		e.target.querySelectorAll('textarea').forEach(grow);
+	},
+	true,
+);
 $('days').addEventListener('change', (e) => {
-	const x = e.target;
+	const x = e.target,
+		d = x.dataset,
+		// While a year is being typed the box reports years like 0002
+		day = DAY.test(x.value) && x.value >= '1900' ? pd(x.value) : null;
+	if (!can()) return;
+	if (d.nights !== undefined) return change(() => setNights(+d.nights, x.value.trim() ? +x.value : null));
+	if (d.arr !== undefined) return day && change(() => arrive(+d.arr, day));
+	if (d.lve !== undefined) return day && change(() => leave(+d.lve, day));
+	if (d.home !== undefined) return change(() => setHome(+d.home, x.checked));
+	if (d.td !== undefined) {
+		const [k, j] = pair(d.td);
+		if (day || !x.value)
+			change(() =>
+				edit((t) => {
+					const q = t.stops[k].trips[j];
+					delete q.day;
+					if (day) q.date = x.value;
+					else delete q.date;
+				}),
+			);
+		return;
+	}
+	if (d.hn !== undefined || d.hk !== undefined) {
+		const [k, j] = pair(d.hn ?? d.hk),
+			v = toNum(x.value);
+		if (d.hk !== undefined && v === null) say('Enter the distance as a number.');
+		return change(() => {
+			if (d.hn !== undefined) edit((t) => (t.stops[k].hikes[j].n = x.value.trim() || 'Hike'));
+			else if (v !== null) edit((t) => (t.stops[k].hikes[j].km = toKm(v)));
+		});
+	}
 	if (x.tagName !== 'SELECT') return;
 	edit((t) => {
 		const a = t.stops[+x.dataset.k].todo[+x.dataset.j];
@@ -213,8 +466,37 @@ $('days').addEventListener('pointerdown', (e) => {
 $('days').addEventListener('click', (e) => {
 	const g = e.target.closest('[data-go]'),
 		add = e.target.closest('[data-for]'),
-		rm = e.target.closest('.rmt');
+		rm = e.target.closest('.rmt[data-k]'),
+		b = e.target.closest('button'),
+		d = b?.dataset || {};
 	if (g) select(+g.dataset.go);
+	else if (d.trip) {
+		const [k, j] = pair(d.trip);
+		select(k);
+		S.day = j;
+		card();
+		redraw();
+	} else if (d.step) {
+		setNights(+d.k, trip().stops[+d.k].days + +d.step);
+		days(true);
+	} else if (d.at) {
+		adding = +d.at;
+		days(true);
+		$('dq').focus();
+	} else if (d.hadd) addHike(+d.hadd);
+	else if (d.hx || d.tx) {
+		const [k, j] = pair(d.hx || d.tx),
+			f = d.hx ? 'hikes' : 'trips',
+			{ n } = trip().stops[k][f][j];
+		if (d.tx && S.sel === k) S.day = -1;
+		edit((t) => {
+			const s = t.stops[k];
+			s[f].splice(j, 1);
+			if (!s[f].length) delete s[f];
+		});
+		days(true);
+		say(`Removed ${n}. Undo brings it back.`);
+	}
 	else if (add) {
 		const box = $(add.dataset.for);
 		if (box.value.trim()) addTodo(box);

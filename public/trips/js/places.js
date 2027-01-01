@@ -200,11 +200,7 @@ function combo(q, u, ref, take, pin) {
 			(loaded < 2 && hits.length < 3 && !xy ? '<li class="mut">Loading smaller towns…</li>' : '') +
 			`<li role="option" id="${id}${hits.length}" data-h="${last[0]}" aria-selected="${!hits.length}">${last[1]}</li>`;
 		if (loaded < 2) pl8?.then(() => q.value.trim() === v && !u.hidden && search());
-		if (nb) {
-			place();
-			const k = $('card');
-			k.scrollTop += Math.max(0, u.getBoundingClientRect().bottom - k.getBoundingClientRect().bottom + 12);
-		}
+		if (nb) u.scrollIntoView({ block: 'nearest' });
 	};
 	q.oninput = search;
 	q.onfocus = () => {
@@ -239,7 +235,6 @@ const guess = (p) => {
 };
 function add(s) {
 	S.sel = trip().stops.length;
-	S.tab = 'plan';
 	edit((t) => t.stops.push({ ...s, note: '' }));
 	fit();
 }
@@ -288,7 +283,7 @@ function dropPin(lon, lat) {
 	unpin();
 	const s = at(n, lat, ((((lon + 180) % 360) + 360) % 360) - 180);
 	if (w >= 0) addVia(w, s);
-	else if (i >= 0) addDay(i, s);
+	else if (i >= 0) addDay(i, s, true);
 	else add({ ...s, mode: guess(s) });
 }
 combo(

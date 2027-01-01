@@ -24,6 +24,7 @@ How it fits together:
 - Every loaded trip passes through `clean()` and `spot()` in `core.js`. A new field must be added there or it is silently dropped.
 - A stop's `days` (nights) is `null` until someone sets it, and new stops start that way. `0` means passing through. Dates and day numbers after a blank stop are unknown: check `known()` in `core.js` before showing one.
 - Don't redraw a form while someone is typing in it.
+- A stop is planned in one place, the Itinerary (`js/days.js`): dates, nights, things to do, notes, hikes and day trips. Its card on the map (`js/card.js`) shows them and links there with "Edit in itinerary". Don't add a second place to edit them: Kristoff found two confusing.
 - A `via` point with `quiet: true` ("Hide on map") only bends the route: no dot, no name, and no detour in to the place and back.
 - Share links hold the whole trip after `#t=`. Links already sent must keep working, so only add optional fields.
 - "Hide my dates" in the Share dialog uses `undated()` in `core.js`, which takes every date out of the link itself. A new field that holds a date must be removed there too. A trip without dates shows "Days 5–10" where dates would be. Days are counted from 0 everywhere, Kristoff's choice.

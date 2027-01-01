@@ -325,7 +325,9 @@ async function blankTests() {
 	const nights = async () => (await saved(page))[0].stops.map((s) => s.days);
 	await until(async () => (await nights()).length === 4);
 	check('new stops start with blank nights', JSON.stringify(await nights()) === '[null,null,2,null]', await nights());
-	check('the nights box is empty on a new stop', (await page.inputValue('#cd')) === '');
+	check('a stop’s card has nothing to fill in', (await page.locator('#card input, #card textarea').count()) === 0);
+	await press(page, 'todo');
+	check('“Edit in itinerary” opens the stop there, with empty nights', (await page.locator('#days [data-c="3"]').isVisible()) && (await page.inputValue('#ni3')) === '');
 
 	const dated = () => page.evaluate(() => trip().stops.map((_, i) => stay(trip(), i)));
 	await page.evaluate(() => {
@@ -337,16 +339,17 @@ async function blankTests() {
 	check('the trip has no end date yet', (await page.textContent('#when')) === 'From Mar 10, 2027', await page.textContent('#when'));
 
 	const open = async (i, id, v) => {
-		await page.evaluate((i) => (select(i), document.querySelector('#tab [value=plan]').click()), i);
-		await page.fill('#' + id, v);
-		await page.evaluate((id) => document.getElementById(id)?.dispatchEvent(new Event('change')), id);
+		await page.evaluate((i) => showTodo(i), i);
+		await page.fill('#' + id + i, v);
+		await page.evaluate((id) => document.getElementById(id)?.dispatchEvent(new Event('change', { bubbles: true })), id + i);
+		await wait(100);
 	};
 	// The start date is still being saved, and "Saved" would replace the message looked for here
 	await until(async () => (await saved(page))[0].start === '2027-03-10', 5000);
 	await wait(200);
-	await open(2, 'da', '2027-03-20');
-	check('a date after two blank stops asks for the first', (await page.textContent('#msg')).includes('Lima') && (await page.inputValue('#da')) === '', await page.textContent('#msg'));
-	await open(1, 'da', '2027-03-14');
+	await open(2, 'ar', '2027-03-20');
+	check('a date after two blank stops asks for the first', (await page.textContent('#msg')).includes('Lima') && (await page.inputValue('#ar2')) === '', await page.textContent('#msg'));
+	await open(1, 'ar', '2027-03-14');
 	await until(async () => JSON.stringify(await nights()) === '[4,null,2,null]', 5000);
 	check('an arrival date sets the nights before it only', JSON.stringify(await nights()) === '[4,null,2,null]', await nights());
 
@@ -358,11 +361,11 @@ async function blankTests() {
 	check('nothing is wider than the screen with blank nights', (await page.evaluate(() => document.documentElement.scrollWidth)) === 390);
 	await page.evaluate(() => document.querySelector('#view [value=route]').click());
 
-	await open(1, 'cd', '3');
+	await open(1, 'ni', '3');
 	await wait(900);
 	check('setting the nights fills in the dates', JSON.stringify(await dated()) === '["Mar 10–14","Mar 14–17","Mar 17–19","Mar 19"]', await dated());
-	await open(1, 'cd', '');
-	await open(0, 'cd', '0');
+	await open(1, 'ni', '');
+	await open(0, 'ni', '0');
 	await until(async () => JSON.stringify(await nights()) === '[0,null,2,null]', 5000);
 	check('nights can be cleared, and 0 stays 0', JSON.stringify(await nights()) === '[0,null,2,null]', await nights());
 	await page.screenshot({ path: path.join(out, 'blank-card.png') });
@@ -395,6 +398,51 @@ async function blankTests() {
 	check('blank nights survive a reload', JSON.stringify(await page.evaluate(() => trip().stops.map((s) => s.days))) === '[0,null,2,null]');
 	await page.evaluate(() => document.getElementById('stops').scrollIntoView());
 	await page.screenshot({ path: path.join(out, 'blank-route.png') });
+	await context.close();
+}
+// Everything about a stop is planned in the itinerary
+async function planTests() {
+	const { page, context } = await phone();
+	await page.goto(home);
+	await page.evaluate((t) => (localStorage['route-map-trips'] = JSON.stringify({ a: t })), sample);
+	await page.reload();
+	await ready(page);
+	const lisbon = async () => (await saved(page))[0].stops[1];
+	await page.evaluate(() => showTodo(1));
+	const more = page.locator('#days [data-more="1"]');
+	check('the route list makes way for the itinerary', !(await page.locator('#stops').isVisible()));
+	check('notes written on a card before are in the itinerary', (await more.locator('summary').textContent()) === 'Notes' && (await page.inputValue('#no1')) === 'private note');
+	await more.locator('summary').click();
+	await page.fill('#no1', 'Stay in Alfama');
+	await page.fill('#hn1', 'Sintra hills');
+	await page.fill('#hd1', '8,5');
+	await page.locator('#hd1').press('Enter');
+	// Clicking straight from a changed box: the click must not be lost to the redraw
+	await page.fill('#ni1', '4');
+	await page.locator('#at1').click();
+	await page.waitForSelector('#dq');
+	await page.fill('#dq', 'Cascais');
+	await page.locator('#dhits li b', { hasText: 'Cascais' }).first().click({ timeout: 30000 });
+	await page.waitForSelector('#td1-0');
+	await page.fill('#td1-0', '2030-05-02');
+	await page.fill('#tn1-0', 'Take the coast train');
+	await until(async () => (await lisbon()).trips?.[0].note, 5000);
+	const s = await lisbon();
+	check('nights, notes, hikes and day trips are saved from the itinerary', s.days === 4 && s.note === 'Stay in Alfama' && s.hikes[0].n === 'Sintra hills' && s.hikes[0].km === 8.5 && s.trips[0].n === 'Cascais' && s.trips[0].date === '2030-05-02' && s.trips[0].note === 'Take the coast train' && s.plan && s.todo === undefined, s);
+	await page.locator('#tn1-0').blur();
+	await page.evaluate(() => days(true));
+	check('a day trip is listed on its day', (await page.locator('#days [data-c="1"] .day .tr', { hasText: 'Day trip to Cascais' }).count()) === 1);
+	check('the plan fits on a phone', (await page.evaluate(() => document.documentElement.scrollWidth)) === 390);
+	await page.screenshot({ path: path.join(out, 'plan.png') });
+	await page.locator('[data-tx="1,0"]').click();
+	check('Undo is in reach after removing something', (await page.locator('#undo').isVisible()) && (await page.textContent('#tip')).includes('Cascais'));
+	await page.locator('#undo').click();
+	check('and brings it back', (await page.locator('#td1-0').count()) === 1);
+	await page.evaluate(() => select(1));
+	await wait(1500);
+	const card = await page.evaluate(() => document.getElementById('card').innerText);
+	check('the card shows the plan', ['Stay in Alfama', 'Sintra hills', 'Cascais', 'Edit in itinerary'].every((x) => card.includes(x)), card);
+	await page.screenshot({ path: path.join(out, 'plan-card.png') });
 	await context.close();
 }
 const ready = async (page) => {
@@ -514,6 +562,7 @@ try {
 	check('a cut-off link says so', (await broken.textContent('#msg')).includes('incomplete'), await broken.textContent('#msg'));
 
 	await page.evaluate(() => document.querySelector('#view [value=route]').click());
+	await planTests();
 	const order = () => page.evaluate(() => [...document.querySelectorAll('#stops .nm b')].map((x) => x.textContent).join(' > '));
 	check('stops are listed in order', (await order()) === sample.stops.map((s) => s.n).join(' > '), await order());
 	await page.evaluate(() => document.querySelector('#stops [data-s="1"] .nm').click());

@@ -8,7 +8,7 @@ function list() {
 		ds = dates(t),
 		now = new Date(),
 		fo = document.activeElement?.id;
-	$('stops').className = e ? 'ed' : '';
+	$('stops').classList.toggle('ed', e);
 	$('stops').innerHTML =
 		t.stops
 			.map((s, i) => {
@@ -212,7 +212,7 @@ function panel() {
 		.join('');
 	$('pick').value = S.cur ?? '';
 	$('undo').disabled = !S.undo.length;
-	$('undo').hidden = !t.stops.length && !S.undo.length;
+	$('undo').hidden = !e || (!t.stops.length && !S.undo.length);
 	const n = t.stops,
 		cn = core(t),
 		ls = lands(t),

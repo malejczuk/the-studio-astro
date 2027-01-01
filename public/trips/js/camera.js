@@ -308,5 +308,9 @@ function select(i) {
 			b = x?.getBoundingClientRect(),
 			p = $('side').getBoundingClientRect();
 		if (b && (b.top < p.top || b.bottom > p.bottom)) x.scrollIntoView({ block: 'nearest' });
+		// The itinerary follows along, unless part of this stop is already in view
+		const y = document.querySelector(`#days [data-c="${i}"]`),
+			a = y?.getBoundingClientRect();
+		if (a?.height && (a.bottom < p.top + 100 || a.top > p.bottom - 40)) y.scrollIntoView({ block: 'start' });
 	}
 }
