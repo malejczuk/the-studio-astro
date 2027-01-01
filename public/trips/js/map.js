@@ -4,56 +4,97 @@
 let countries = new Map(),
 	labels = [],
 	geo = null,
-	fineAsked = false;
-const sheets = new Map();
-const sheet = (u) => {
-	if (sheets.has(u)) {
-		const v = sheets.get(u);
-		sheets.delete(u);
-		sheets.set(u, v);
-		return v;
-	}
-	const p = fetch(u)
-		.then((r) => {
+	fineAsked = false,
+	fineOnMap = false;
+// An opened sheet takes about 40 MB of memory, and a phone closes the whole page when it runs out. So tiles are cut
+// one at a time, few sheets stay open, and every picture is closed by hand: browsers are slow to do it themselves
+const SHEETS = 3,
+	sheets = new Map(), // open sheets by address, the last used at the end
+	files = new Map(), // sheets being downloaded, still packed
+	queue = [], // tiles waiting to be cut
+	board = document.createElement('canvas');
+let cutting = false,
+	tidy = 0;
+const packed = (u) => {
+	if (!files.has(u)) {
+		const p = fetch(u).then((r) => {
 			if (!r.ok) throw Error(u);
 			return r.blob();
-		})
-		.then((b) => createImageBitmap(b));
-	sheets.set(u, p);
-	p.catch(() => sheets.delete(u));
-	for (const k of sheets.keys()) {
-		if (sheets.size <= 7) break;
-		if (k === 'sat/base.webp' || k === u) continue;
-		sheets.delete(k);
+		});
+		files.set(u, p);
+		p.catch(() => files.delete(u));
 	}
-	return p;
+	return files.get(u);
 };
-// Each sheet carries 4 extra pixels around its edge, so neighboring tiles blend without a visible line
-async function satTile({ url }) {
-	const [z, x, y] = url.replace('sat://', '').split('/').map(Number);
-	let im, s, X, Y, o;
-	if (z <= 3) {
-		im = await sheet('sat/base.webp');
-		s = 4096 >> z;
-		X = x * s;
-		Y = y * s;
-		o = Math.min(1024, Math.max(512, s));
-	} else {
-		const k = z - 3;
-		im = await sheet(`sat/${x >> k}-${y >> k}.webp`);
-		s = 3072 >> k;
-		X = (x & ((1 << k) - 1)) * s + 4;
-		Y = (y & ((1 << k) - 1)) * s + 4;
-		o = 1024;
+const closeSheets = (n) => {
+	for (const [u, im] of sheets) {
+		if (sheets.size <= n) break;
+		im.close();
+		sheets.delete(u);
 	}
-	const c = document.createElement('canvas');
-	c.width = c.height = o;
-	const g = c.getContext('2d', { alpha: false }),
+};
+async function sheet(u) {
+	let im = sheets.get(u);
+	if (!im) {
+		const b = await packed(u);
+		closeSheets(SHEETS - 1);
+		im = await createImageBitmap(b);
+		files.delete(u);
+	}
+	sheets.delete(u);
+	sheets.set(u, im);
+	return im;
+}
+// Each sheet carries 4 extra pixels around its edge, so neighboring tiles blend without a visible line
+async function cutTile({ u, z, x, y }) {
+	const im = await sheet(u),
+		k = z - 3,
+		low = z <= 3,
+		s = low ? 4096 >> z : 3072 >> k,
+		X = low ? x * s : (x & ((1 << k) - 1)) * s + 4,
+		Y = low ? y * s : (y & ((1 << k) - 1)) * s + 4,
+		o = low ? Math.min(1024, Math.max(512, s)) : 1024,
 		f = o / s,
-		p = z <= 3 ? 0 : 3;
+		p = low ? 0 : 3;
+	board.width = board.height = o;
+	const g = board.getContext('2d', { alpha: false });
 	g.imageSmoothingQuality = 'high';
 	g.drawImage(im, X - p, Y - p, s + 2 * p, s + 2 * p, -p * f, -p * f, o + 2 * p * f, o + 2 * p * f);
-	return { data: await createImageBitmap(c) };
+	return createImageBitmap(board);
+}
+async function cutTiles() {
+	if (cutting) return;
+	cutting = true;
+	clearTimeout(tidy);
+	while (queue.length) {
+		// Tiles from a sheet that is already open go first, so sheets aren't opened again and again
+		const i = queue.findIndex((q) => sheets.has(q.u)),
+			[q] = queue.splice(Math.max(0, i), 1);
+		if (q.gone?.aborted) {
+			q.no(Error('Not needed anymore'));
+			continue;
+		}
+		try {
+			const data = await cutTile(q);
+			q.ok({ data });
+			// MapLibre copies the picture to the graphics card as soon as it gets it, and never closes it
+			setTimeout(() => data.close(), 500);
+		} catch (e) {
+			q.no(e);
+		}
+	}
+	cutting = false;
+	tidy = setTimeout(() => closeSheets(0), 5000);
+}
+function satTile({ url }, stop) {
+	const [z, x, y] = url.replace('sat://', '').split('/').map(Number),
+		u = z <= 3 ? 'sat/base.webp' : `sat/${x >> (z - 3)}-${y >> (z - 3)}.webp`;
+	// Downloads run side by side, only the cutting waits its turn
+	if (!sheets.has(u)) packed(u).catch(() => {});
+	return new Promise((ok, no) => {
+		queue.push({ u, z, x, y, ok, no, gone: stop?.signal });
+		cutTiles();
+	});
 }
 const cut = (a, b) => Math.abs(Math.abs(a[0]) - 180) < 0.1 && Math.abs(Math.abs(b[0]) - 180) < 0.1;
 const mesh = (m) => {
@@ -378,6 +419,8 @@ const makeMap = (el, o) =>
 		maxZoom: 14,
 		fadeDuration: 0,
 		renderWorldCopies: false,
+		// Tiles kept after they leave the view, per layer. The usual number is too much for a phone's memory
+		maxTileCacheSize: 10,
 		...o,
 	});
 try {
@@ -406,7 +449,15 @@ function tint() {
 	for (const l of ['seen', 'seenline'])
 		if (M.getLayer(l)) M.setFilter(l, ['in', ['get', 'iso'], ['literal', seenIso()]]);
 }
-function getFine() {
+// Detailed borders and rivers. A video draws them on its own map, so it doesn't need them on the main one too
+function getFine(main = true) {
+	if (main && !fineOnMap) {
+		fineOnMap = true;
+		if (riv && M) {
+			feed(M);
+			redraw();
+		}
+	}
 	if (fineAsked) return;
 	fineAsked = true;
 	Promise.all([d3.json('world-10m.json'), d3.json('rivers.json')])
@@ -420,10 +471,10 @@ function getFine() {
 					geometry: { type: 'LineString', coordinates: x[1] },
 				})),
 			};
-			if (M) feed(M);
+			if (M && fineOnMap) feed(M);
 			redraw();
 		})
 		.catch(() => {
-			fineAsked = false;
+			fineAsked = fineOnMap = false;
 		});
 }
