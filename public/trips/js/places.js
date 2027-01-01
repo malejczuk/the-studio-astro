@@ -200,11 +200,7 @@ function combo(q, u, ref, take, pin) {
 			(loaded < 2 && hits.length < 3 && !xy ? '<li class="mut">Loading smaller towns…</li>' : '') +
 			`<li role="option" id="${id}${hits.length}" data-h="${last[0]}" aria-selected="${!hits.length}">${last[1]}</li>`;
 		if (loaded < 2) pl8?.then(() => q.value.trim() === v && !u.hidden && search());
-		if (nb) {
-			place();
-			const k = $('card');
-			k.scrollTop += Math.max(0, u.getBoundingClientRect().bottom - k.getBoundingClientRect().bottom + 12);
-		}
+		if (nb) u.scrollIntoView({ block: 'nearest' });
 	};
 	q.oninput = search;
 	q.onfocus = () => {
@@ -238,7 +234,6 @@ const guess = (p, l = trip().stops.at(-1)) => {
 };
 function add(s) {
 	S.sel = trip().stops.length;
-	S.tab = 'plan';
 	edit((t) => t.stops.push({ ...s, note: '' }));
 	fit();
 }
@@ -265,7 +260,6 @@ function insert(i, x) {
 	S.sel = i;
 	S.day = -1;
 	if (S.close >= i) S.close++;
-	S.tab = 'plan';
 	edit((t) => {
 		const n = t.stops[i];
 		if (post.length) n.via = post;
@@ -273,7 +267,7 @@ function insert(i, x) {
 		t.stops.splice(i, 0, { ...s, ...(pre.length ? { via: pre } : {}) });
 	});
 	fit();
-	say(`Added ${s.n} after ${a.n}.${dated ? ` Set its nights to see ${trip().start ? 'dates' : 'days'} after it.` : ''}`);
+	say(`Added ${s.n} after ${a.n}.${dated ? ` Set its nights in the itinerary to see ${trip().start ? 'dates' : 'days'} after it.` : ''}`);
 }
 let pinDay = -1,
 	pinVia = -1,
@@ -323,7 +317,7 @@ function dropPin(lon, lat) {
 	unpin();
 	const s = at(n, lat, ((((lon + 180) % 360) + 360) % 360) - 180);
 	if (w >= 0) addVia(w, s);
-	else if (i >= 0) addDay(i, s);
+	else if (i >= 0) addDay(i, s, true);
 	else if (k >= 0) insert(k, s);
 	else add({ ...s, mode: guess(s) });
 }

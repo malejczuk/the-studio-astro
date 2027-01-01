@@ -73,6 +73,7 @@ const S = {
 	ready: false,
 	backend: null,
 	undo: [],
+	redo: [],
 };
 const fin = (v, d) => (v !== null && v !== '' && Number.isFinite(+v) ? +v : d);
 const spot = (s) => ({
@@ -209,6 +210,8 @@ const isHome = (t, i) => !!t.stops[i]?.home && (i === 0 || i === t.stops.length 
 	core = (t) => t.stops.filter((s, i) => !isHome(t, i));
 // With no nights on any stop, the length of the stays is unknown: nights and days are left out, not shown as 0
 const timed = (t) => t.stops.some((s) => s.days > 0);
+// No nights on the way is passing through. Where a trip starts or ends isn't on the way
+const passing = (t, i) => timed(t) && t.stops[i].days === 0 && i > 0 && i < t.stops.length - 1;
 // A stop whose nights aren't set yet. Every date and day number after it is unknown, so known(t, i) asks
 // whether the arrival at stop i can be worked out
 const blank = (t, i) => t.stops[i].days === null && !isHome(t, i),

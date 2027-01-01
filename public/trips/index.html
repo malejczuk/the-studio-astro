@@ -32,8 +32,11 @@ svg.i{width:20px;height:20px;fill:currentColor;display:block}
 #side>*{flex:none}
 body.vd .rt{display:none!important}body:not(.vd) #days{display:none}
 #eg{flex-wrap:wrap}
-#days{list-style:none;margin:0;padding:0}.day{display:grid;grid-template-columns:62px minmax(0,1fr);gap:10px;padding:12px 0;border-top:1px solid var(--line)}.day:first-child{border:0}
-.city{scroll-margin-top:40px;padding:14px 0 4px;border-top:2px solid var(--ink)}.city>.nm{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:0 8px;width:100%;padding:0}.city>.nm b{font-size:20px;font-weight:800}
+#vbar{position:sticky;top:-16px;z-index:5;display:flex;gap:8px;justify-content:space-between;background:var(--bg);margin:0 -16px;padding:6px 16px}#tip{position:absolute;left:16px;right:16px;top:100%;background:var(--btn);color:var(--btnt);border-radius:6px;padding:8px 12px;font-size:15px;pointer-events:none}#tip:empty{display:none}
+@media(max-width:640px){#vbar{top:34px}}
+#days{list-style:none;margin:0;padding:0}.day{display:grid;grid-template-columns:62px minmax(0,1fr);gap:10px;padding:12px 0;border-top:1px solid var(--line)}.day:first-child{border:0}.day.loose{grid-template-columns:1fr}.loose .dn{display:none}
+.city,.trp{scroll-margin-top:48px}@media(max-width:640px){.city,.trp{scroll-margin-top:98px}}
+.city{padding:14px 0 4px;border-top:2px solid var(--ink)}.ch{display:flex;gap:4px;align-items:baseline}.ch .rmt{width:44px;margin-right:-8px}.ch>.nm{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:0 8px;width:100%;padding:0}.ch>.nm b{font-size:20px;font-weight:800}
 #days ol,#days ul{list-style:none;margin:0;padding:0}#days ul{display:grid;gap:6px}.any{display:grid;gap:6px;background:var(--soft);border-radius:8px;padding:8px;margin-top:6px}
 .td{display:flex;gap:4px;align-items:start}.td>div{flex:1}.db .td p,.any .td p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.td:not(.ed)::before{content:"•"}
 .when{position:relative;display:grid;place-items:center;min-width:52px;min-height:44px;padding:0 4px;font-size:14px;font-weight:600;cursor:pointer}.when select{position:absolute;inset:0;width:100%;opacity:0;font-size:16px}.when:focus-within{outline:3px solid var(--red)}
@@ -41,12 +44,20 @@ body.vd .rt{display:none!important}body:not(.vd) #days{display:none}
 .addt{display:flex;gap:4px;align-items:start}.addt textarea{flex:1}.addt button{flex:none;width:44px;padding:0;font-size:22px}
 .dn b{display:block;font-weight:800;font-size:17px;line-height:1.2}.dn span{display:block;font-size:14px;color:var(--mut)}.day.today .dn b{color:var(--red)}
 .db{display:grid;gap:6px;align-content:start}.db p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
-#days textarea{display:block;width:100%;resize:none;overflow:hidden;line-height:1.4;font-size:16px;padding:9px 10px}.tr{display:grid;grid-template-columns:20px 1fr;gap:8px;font-size:15px;color:var(--mut);align-items:center}.tr svg.i{color:var(--red)}.dd{width:12px;height:12px;border-radius:50%;background:var(--ink);justify-self:center}
+#card .act{gap:6px}.do ul{list-style:disc;margin:2px 0 0;padding-left:20px}.do li{white-space:pre-wrap;overflow-wrap:anywhere}.do .mut{margin-top:6px}#days textarea{color:var(--ink);display:block;width:100%;resize:none;overflow:hidden;line-height:1.4;font-size:16px;padding:9px 10px}.tr{display:grid;grid-template-columns:20px 1fr;gap:8px;font-size:15px;color:var(--mut);align-items:center}.tr svg.i{color:var(--red)}.dd{width:12px;height:12px;border-radius:50%;background:var(--ink);justify-self:center}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}#days input[type=date]{width:100%;display:block;padding:6px 8px;font-size:16px;color:var(--ink)}
+.date{position:relative}.clr{border:0;background:none;min-height:32px;padding:0 4px;font-size:14px;text-decoration:underline}.date .clr{position:absolute;right:0;top:-8px}.date>label{display:block}
+.st{margin:8px 0}.st button{width:44px;padding:0;font-size:20px}.st input{width:64px;text-align:center;padding:4px}
+.more{margin:4px 0 8px}.more summary{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;font-weight:600;list-style:none}.more summary::-webkit-details-marker{display:none}.more summary::before{content:"›";font-size:22px;line-height:1;width:12px;transition:transform .15s}.more[open] summary::before{transform:rotate(90deg)}
+.tk{grid-column:2/-1;margin:0 0 4px 4px}.tk summary{font-size:15px;color:var(--mut)}.tk>.do{display:block;padding:0 8px 8px 20px}.tk .do>.mut:first-child{margin-top:0}
+.more>div{display:grid;gap:14px;padding-bottom:8px}.more p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.hk>div{display:grid;grid-template-columns:minmax(0,1fr) 62px 22px 44px;gap:6px;align-items:center;margin-top:6px}.hk input{padding:6px 9px}.hk button{padding:0;border:0;font-size:22px;background:none}.hk span{font-size:14px;color:var(--mut)}
+.trp{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:6px;border-top:1px solid var(--line);padding:6px 0}.trp>label,.trp>textarea{grid-column:1/-1}.trp>.rmt{width:44px}.pf{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pf label:first-child,.trp>.pf{grid-column:1/-1}.pf input{width:100%;display:block;color:var(--ink);font-size:16px}.trp+.adt{margin-top:6px}
+.adt{position:relative}.adt input{width:100%}.adt .hits{position:static;box-shadow:none}
 #grab{display:none}
-@media(min-width:641px){body.wide{grid-template-columns:0 minmax(0,1fr)}body.wide #side{visibility:hidden;padding:0;border:0}}
 @media(max-width:640px){#side{position:fixed;z-index:4;left:0;right:0;bottom:0;height:var(--sh,46%);border-radius:16px 16px 0 0;background:var(--bg);box-shadow:0 -6px 24px #0004;transition:height .28s cubic-bezier(.2,.8,.3,1);padding:0 16px 16px;overscroll-behavior:contain}
 body[data-sheet=full] #side{border-radius:0}body[data-sheet=down] #side{overflow:hidden}body[data-sheet=down] #side>*:not(#grab){visibility:hidden}.pull #side{transition:none}.pull #side>*{visibility:visible!important}
-#grab:not([hidden]){display:grid;place-items:center;position:sticky;top:0;z-index:6;min-height:34px;height:34px;margin:0 -16px -8px;border:0;border-radius:16px 16px 0 0;background:var(--bg);touch-action:none;cursor:grab}#grab i{width:44px;height:5px;border-radius:3px;background:var(--mut)}#eg{margin-top:0!important}#wide{display:none}}
+#grab:not([hidden]){display:grid;place-items:center;position:sticky;top:0;z-index:6;min-height:34px;height:34px;margin:0 -16px -8px;border:0;border-radius:16px 16px 0 0;background:var(--bg);touch-action:none;cursor:grab}#grab i{width:44px;height:5px;border-radius:3px;background:var(--mut)}#eg{margin-top:0!important}}
 #name{font-weight:800;font-size:30px;line-height:1.1;border:0;padding:4px 0;width:100%;background:none;border-radius:0}
 h1{font-weight:800;font-size:30px;line-height:1.1;margin:4px 0}
 #pick{flex:1}
@@ -87,9 +98,9 @@ h1{font-weight:800;font-size:30px;line-height:1.1;margin:4px 0}
  <div id="eg" hidden><span id="egt"></span><div class="row"><button id="keepit" hidden>Edit trip</button><button id="mine">Make my own</button></div></div>
  <div class="row" id="bar"><select id="pick" aria-label="Choose a trip"></select><button id="new">New trip</button></div>
  <div><input id="name" aria-label="Trip name" maxlength="80" placeholder="Name this trip"><h1 id="h" hidden></h1>
- <label class="row mut" id="sd">Trip starts <input id="start" type="date" value=""></label><div class="mut" id="when"></div></div>
+ <label class="row mut" id="sd">Trip starts <input id="start" type="date" value=""><button class="clr" id="nostart" hidden aria-label="Clear the start date">Clear</button></label><div class="mut" id="when"></div></div>
  <div id="make"><button id="share" class="go" hidden>Share</button><button id="video" hidden>Make a video</button></div>
- <div class="seg" id="view" role="group" aria-label="View"><button value="route">Route</button><button value="days">Itinerary</button></div>
+ <div id="vbar"><div class="seg" id="view" role="group" aria-label="View"><button value="route">Route</button><button value="days">Itinerary</button></div><div class="row"><button id="undo" disabled>Undo</button><button id="redo" hidden>Redo</button></div><div id="tip" aria-hidden="true"></div></div>
  <ol id="days"></ol>
  <dl id="stats" class="rt"></dl>
  <ul id="lands" class="rt"></ul>
@@ -97,7 +108,7 @@ h1{font-weight:800;font-size:30px;line-height:1.1;margin:4px 0}
  <div id="modes" class="rt"></div>
  <div id="prof" class="rt"></div>
  <div id="find" class="rt"><input id="q" type="text" role="combobox" aria-expanded="false" aria-controls="hits" aria-autocomplete="list" autocomplete="off" aria-label="Add a city" placeholder="Add a city, e.g. Hanoi"><ul id="hits" role="listbox" hidden></ul>
-  <div class="row" style="margin-top:8px"><button id="paste">Paste a list</button><button id="showex" hidden>Show example trip</button><button id="undo" disabled>Undo</button></div></div>
+  <div class="row" style="margin-top:8px"><button id="paste">Paste a list</button><button id="showex" hidden>Show example trip</button></div></div>
  <ol id="stops" class="rt"></ol>
  <div class="row"><button id="del" class="plain">Delete trip</button><span id="msg" class="mut" role="status"></span></div>
  <div class="seg" id="unit" role="group" aria-label="Units"><button value="km">Kilometers, meters</button><button value="mi">Miles, feet</button></div>
@@ -107,8 +118,8 @@ h1{font-weight:800;font-size:30px;line-height:1.1;margin:4px 0}
 <style>
 #map{position:relative;background:radial-gradient(circle at 50% 45%,#13233a,#05080d 75%);overflow:hidden}
 #gl{position:absolute;inset:0}#c{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#map.pin canvas{cursor:crosshair!important}
-#vo[aria-expanded=true]{background:var(--btn);color:var(--btnt)}#vop{position:absolute;z-index:3;right:0;top:calc(100% + 8px);width:250px;max-width:100%;background:var(--bg);border-radius:8px;box-shadow:0 10px 34px #0005;padding:12px;pointer-events:auto}#vop .seg{margin-bottom:6px}#vop .seg button{flex:1}#vop .ck{min-height:44px;align-items:center;font-size:16px;cursor:pointer}#tools button{padding:4px 11px}#tools .seg{pointer-events:auto}#tools .seg button{min-height:42px}#map.film #tools>*:not(#play):not(#cam){display:none}
-@media(max-width:640px){#tools .z{display:none}#tools button{padding:4px 10px;font-size:15px}#map.near #tools>*:not(#fit){display:none}}
+#vo[aria-expanded=true]{background:var(--btn);color:var(--btnt)}#vop{position:absolute;z-index:3;right:0;top:calc(100% + 8px);width:250px;max-width:100%;background:var(--bg);border-radius:8px;box-shadow:0 10px 34px #0005;padding:12px;pointer-events:auto;max-height:calc(100dvh - 130px);overflow:auto}#vop #fit{width:100%;margin-bottom:10px}#vop .seg{margin-bottom:6px}#vop .seg button{flex:1}#vop .ck{min-height:44px;align-items:center;font-size:16px;cursor:pointer}#tools button{padding:4px 11px}#tools .seg{pointer-events:auto}#tools .seg button{min-height:42px}#camo{border-top:1px solid var(--line);margin-top:6px;padding-top:10px}#camo .seg{margin:6px 0}#camo p{margin:0}#map.film #tools>*:not(#play,#vo,#vop),#map.film #vop>*:not(#camo){display:none}#map.film #camo{border:0;margin:0;padding:0}
+@media(max-width:640px){#tools .z{display:none}#tools button{padding:4px 10px;font-size:15px}#map.near #tools>*:not(#vo,#vop){display:none}}
 #load{color:#fff}
 #tools{position:absolute;right:12px;top:12px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;left:12px;pointer-events:none}#tools button{pointer-events:auto;font-weight:600}
 #tools .z{width:44px;padding:0;font-size:22px;line-height:1}
@@ -118,13 +129,11 @@ h1{font-weight:800;font-size:30px;line-height:1.1;margin:4px 0}
 #card h2{margin:0;font-weight:800;font-size:24px;line-height:1.1;padding-right:80px;overflow-wrap:anywhere}
 #card .x{position:absolute;right:6px;top:6px;width:44px;padding:0;font-size:22px}
 #card dl{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}#card dt{font-size:14px;color:var(--mut)}#card dd{margin:0;font-weight:800;font-size:21px;line-height:1.2}#card dd small{display:block;font-weight:400;font-size:14px}#card dd small.of{display:inline;color:var(--mut)}
-#card textarea{width:100%;min-height:84px;resize:vertical;display:block}#card dd input{width:100%;font-weight:400;font-size:16px}
+#card dd input{width:100%;font-weight:400;font-size:16px}
 #card p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}#card .star{position:absolute;right:48px;top:6px;font-size:25px;width:40px;height:44px;display:grid;place-items:center}
 .nav{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px}.nav button{display:flex;gap:5px;align-items:center;justify-content:center;padding:4px 8px;font-size:15px;font-weight:600;white-space:nowrap}.nav span{overflow:hidden;text-overflow:ellipsis}
-#card dl.f3{grid-template-columns:auto auto auto}#card dl.f3 dd{font-size:19px}#card dl.f2{grid-template-columns:auto auto;justify-content:space-between}#card dl.f2:empty{display:none}#card dl.f2 dd{font-size:18px}.gh{display:flex;gap:7px;align-items:center}#tab button{min-height:40px}.ck{display:grid;grid-template-columns:24px 1fr;gap:8px;align-items:start;font-size:15px}.ck input{width:20px;height:20px;min-height:0;margin:0;accent-color:var(--red)}
-#card .hk>div{display:grid;grid-template-columns:minmax(0,1fr) 62px 22px 36px;gap:6px;align-items:center;margin-top:6px}#card .hk input{padding:6px 9px;min-height:40px}#card .hk button{padding:0;min-height:40px;border:0;font-size:22px;background:none}#ha{background:var(--btn)!important;color:var(--btnt)}#card .hk span{font-size:14px;color:var(--mut)}.hv{display:flex;justify-content:space-between;gap:10px;margin-top:4px}
-#card .st button{width:44px;padding:0;font-size:20px}#card .st input{width:64px;text-align:center;padding:4px}
-#card .hits{position:static;box-shadow:none;max-height:230px}#card .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}#card label input[type=date]{width:100%;display:block;padding:6px 8px;font-size:16px;color:var(--ink)}#card .two input[type=date]{padding:6px 4px;font-size:15px}#card #dq{width:100%;margin-top:6px}
+#card dl.f3{grid-template-columns:auto auto auto}#card dl.f3 dd{font-size:19px}#card dl.f2{grid-template-columns:auto auto;justify-content:space-between}#card dl:empty{display:none}#card dl.f2 dd{font-size:18px}.gh{display:flex;gap:7px;align-items:center}.ck{display:grid;grid-template-columns:24px 1fr;gap:8px;align-items:start;font-size:15px}.ck input{width:20px;height:20px;min-height:0;margin:0;accent-color:var(--red)}
+.hv{display:flex;justify-content:space-between;gap:10px;margin-top:4px}
 .dt{display:grid;grid-template-columns:14px 1fr auto;gap:8px;align-items:center;width:100%;border:0;text-align:left;padding:4px 0}.dt i{width:12px;height:12px;border-radius:50%;background:var(--ink)}
 #card .act button{padding:4px 10px;font-size:15px}
 dialog{border:0;border-radius:10px;padding:22px;width:min(520px,calc(100vw - 32px));background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0006}dialog::backdrop{background:#0d1c24aa}
@@ -135,7 +144,7 @@ dialog h2{margin:0 0 6px;font-size:26px;font-weight:800;line-height:1.1}dialog p
 @media(max-width:640px){#card{left:8px!important;right:8px;bottom:42px;top:auto!important;width:auto;max-width:none;max-height:58%;padding:14px;gap:10px}#hint{bottom:calc(var(--sh,0px) + 14px)}#load{bottom:calc(var(--sh,0px) + 14px)}}
 /* Embed mode: the map, the stop card and a few buttons */
 body.embed{display:block}.embed #map{position:fixed;inset:0}
-.embed #side,.embed #wide,.embed #cam,.embed #vo,.embed #vop,.embed dialog{display:none!important}
+.embed #side,.embed #vo,.embed #vop,.embed dialog{display:none!important}
 .embed #tools{gap:6px}.embed #tools button{padding:4px 10px;font-size:15px}.embed #tools .z{padding:0;font-size:22px}
 .embed #tools>#play:not([hidden]),.embed #tools>#fit,.embed #tools>.z{display:block!important}
 .embed #map.film #tools>:not(#play),.embed #map.film #full{display:none!important}
@@ -150,8 +159,8 @@ body.embed{display:block}.embed #map{position:fixed;inset:0}
 @media(max-width:360px){#first{padding:4px 9px;font-size:14px}.embed #tools{left:6px;right:6px}.embed #tools button{padding:4px 8px;font-size:14px}.embed #tools .z{width:40px;padding:0;font-size:22px}}
 </style>
 <main id="map"><div id="gl"></div><canvas id="c" aria-hidden="true"></canvas>
- <div id="tools"><button id="wide">Hide list</button><button id="play" class="go">Play route</button><div class="seg" id="cam" role="group" aria-label="Replay camera"><button value="follow">Follow</button><button value="all">Stay wide</button></div><button id="vo" aria-expanded="false" aria-controls="vop">View options</button><button id="fit">Whole route</button><button class="z" id="zi" aria-label="Zoom in">+</button><button class="z" id="zo" aria-label="Zoom out">−</button>
-  <div id="vop" role="group" aria-label="View options" hidden><div class="seg" id="look" role="group" aria-label="Map style"><button value="sat">Satellite</button><button value="map">Map</button></div><label class="ck"><input type="checkbox" id="pvs">Provinces</label><label class="ck"><input type="checkbox" id="sized"><span>Scale dots <span class="mut">by nights stayed</span></span></label></div></div>
+ <div id="tools"><button id="play" class="go">Play route</button><button id="vo" aria-expanded="false" aria-controls="vop">View options</button><button class="z" id="zi" aria-label="Zoom in">+</button><button class="z" id="zo" aria-label="Zoom out">−</button>
+  <div id="vop" role="group" aria-label="View options" hidden><button id="fit">Whole route</button><div class="seg" id="look" role="group" aria-label="Map style"><button value="sat">Satellite</button><button value="map">Map</button></div><label class="ck"><input type="checkbox" id="pvs">Provinces</label><label class="ck"><input type="checkbox" id="sized"><span>Scale dots <span class="mut">by nights stayed</span></span></label><div id="camo"><b id="caml">When you play the route</b><div class="seg" id="cam" role="group" aria-labelledby="caml"><button value="follow">Follow</button><button value="all">Stay wide</button></div><p class="mut"><b>Follow</b> moves the map along with the route, close up. <b>Stay wide</b> keeps the whole trip in view. You’ll see the difference after you press Play route.</p></div></div></div>
  <div id="load">Drawing the map…</div><div id="hint" hidden></div><section id="card" aria-label="Stop details" hidden></section><button id="first" hidden>Go to first stop ›</button>
  <a id="full" target="_blank" rel="noopener" hidden>Open full map</a><p id="bad" role="alert" hidden>This map link is missing or incomplete, so there is no route to show.</p></main>
 <dialog id="dlg" aria-labelledby="dt"><h2 id="dt">Paste your route</h2><p class="mut">One city per line, in order. Add days if you know them, and “by plane” or “by boat” for how you got there. “On foot”, “by bus”, “by train”, “by car” and “by motorcycle” work too, and so does “via Shkodër”. Lines with dates work too, like “Berat: Aug 9-11, booked”. Start a line with + for a day trip from the city above it.</p>
@@ -159,9 +168,9 @@ body.embed{display:block}.embed #map{position:fixed;inset:0}
 <div class="row" style="justify-content:flex-end"><button id="dx">Cancel</button><button class="go" id="dgo">Add to map</button></div></dialog>
 <dialog id="sdlg" aria-labelledby="st"><h2 id="st">Share this trip</h2>
 <div id="ssite"><p>Anyone with the link can see the route and the day-by-day plan. They don’t need an account, and they can’t change your copy.</p>
+<div class="row" id="sout"><button id="slink" class="go">Share link</button><button id="svideo">Make a video</button><button id="spng">Save an image</button></div>
 <label class="ck"><input type="checkbox" id="snote"><span>Include my notes on each place</span></label>
-<label class="ck" id="shidel" style="margin-top:12px"><input type="checkbox" id="shide"><span>Hide my dates<br><span class="mut">Shows Day 0, Day 1 and so on. Dates you typed in the trip name, plans or notes still show.</span></span></label>
-<div class="row" id="sout"><button id="slink" class="go">Share link</button><button id="svideo">Make a video</button><button id="spng">Save an image</button></div><p class="mut" id="slen"></p></div>
+<label class="ck" id="shidel" style="margin-top:12px"><input type="checkbox" id="shide"><span>Hide my dates<br><span class="mut">Shows Day 0, Day 1 and so on. Dates you typed in the trip name, plans or notes still show.</span></span></label><p class="mut" id="slen"></p></div>
 <p>Or send the plan as plain text, with what’s happening each day.</p><div class="row"><button id="scopy">Copy day-by-day list</button></div>
 <p style="margin-top:12px">Or put the map on your own website.</p><div class="row"><button id="sembed">Copy embed code</button></div>
 <p id="sm" role="status" style="min-height:22px;margin-top:12px"></p><div class="row" style="justify-content:flex-end"><button id="sx">Close</button></div></dialog>

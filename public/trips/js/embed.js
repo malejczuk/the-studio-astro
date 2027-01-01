@@ -12,6 +12,8 @@ async function startEmbed() {
 		$('tools').hidden = $('load').hidden = true;
 		return;
 	}
+	// Embeds have no View options, so this button sits with the others
+	$('zi').before($('fit'));
 	begin();
 	$('play').hidden = trip().stops.length < 2;
 	// Gives visitors something to press: the first stop's card, whose arrows lead through the rest
