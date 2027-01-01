@@ -233,8 +233,7 @@ function combo(q, u, ref, take, pin) {
 		if (l) go(l.dataset.h);
 	};
 }
-const guess = (p) => {
-	const l = trip().stops.at(-1);
+const guess = (p, l = trip().stops.at(-1)) => {
 	return l && dist(l, p) > 900 ? 'air' : 'land';
 };
 function add(s) {
@@ -243,12 +242,47 @@ function add(s) {
 	edit((t) => t.stops.push({ ...s, note: '' }));
 	fit();
 }
+// Put a stop before stop i. The leg it splits keeps its way of traveling from the new stop on
+function insert(i, x) {
+	const o = trip().stops,
+		a = o[i - 1],
+		b = o[i];
+	S.via = -1;
+	if (!a || !b) return add({ ...x, days: null, mode: guess(x) });
+	const s = { ...x, days: null, mode: guess(x, a), note: '' },
+		dated = stay(trip(), i),
+		v = b.via || [],
+		// A via point that becomes a stop is no longer a via. The others go to the side of the new stop where they
+		// add the least distance
+		is = v.findIndex((q) => q.n === s.n && q.lat === s.lat),
+		way = (k) => {
+			const p = [a, ...v.slice(0, k), s, ...v.slice(k), b];
+			return d3.sum(p.slice(1), (q, j) => dist(p[j], q));
+		},
+		k = is < 0 ? d3.least(d3.range(v.length + 1), way) : is,
+		pre = v.slice(0, k),
+		post = v.slice(is < 0 ? k : k + 1);
+	S.sel = i;
+	S.day = -1;
+	if (S.close >= i) S.close++;
+	S.tab = 'plan';
+	edit((t) => {
+		const n = t.stops[i];
+		if (post.length) n.via = post;
+		else delete n.via;
+		t.stops.splice(i, 0, { ...s, ...(pre.length ? { via: pre } : {}) });
+	});
+	fit();
+	say(`Added ${s.n} after ${a.n}.${dated ? ` Set its nights to see ${trip().start ? 'dates' : 'days'} after it.` : ''}`);
+}
 let pinDay = -1,
-	pinVia = -1;
-function startPin(v, i = -1, w = -1) {
+	pinVia = -1,
+	pinStop = -1;
+function startPin(v, i = -1, w = -1, k = -1) {
 	pin = v;
 	pinDay = i;
 	pinVia = w;
+	pinStop = k;
 	S.via = -1;
 	if (i >= 0) closeUp(i);
 	$('map').classList.add('pin');
@@ -284,11 +318,13 @@ function at(n, lat, lon) {
 function dropPin(lon, lat) {
 	const n = pin,
 		i = pinDay,
-		w = pinVia;
+		w = pinVia,
+		k = pinStop;
 	unpin();
 	const s = at(n, lat, ((((lon + 180) % 360) + 360) % 360) - 180);
 	if (w >= 0) addVia(w, s);
 	else if (i >= 0) addDay(i, s);
+	else if (k >= 0) insert(k, s);
 	else add({ ...s, mode: guess(s) });
 }
 combo(
