@@ -48,6 +48,7 @@ function swap(a, b) {
 	b.push({ id: u.id, j: now(u.id) });
 	S.cur = u.id;
 	S.trips.set(u.id, JSON.parse(u.j));
+	$('tip').textContent = ''; // what it said is no longer so
 	back = true;
 	all();
 	save();
@@ -167,6 +168,13 @@ $('start').onchange = (e) =>
 	edit((t) => {
 		t.start = e.target.value;
 	});
+$('nostart').onclick = (e) => {
+	// It sits in the date's label, which would open the date picker
+	e.preventDefault();
+	$('start').value = '';
+	edit((t) => (t.start = ''));
+	say('The trip has no start date now. Undo brings it back.');
+};
 let arm = 0;
 $('del').onclick = async () => {
 	const b = $('del');

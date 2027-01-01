@@ -103,13 +103,17 @@ function dayRow(t, d, e, now) {
 // Which stops have their notes, hikes and day trips unfolded, and where a day trip is being added
 const opened = new Set();
 let adding = -1;
+// A date, with a Clear button once it is set: browsers don't all offer a way to empty one
+const dateBox = (id, label, name, data, v, x, clear) =>
+	`<div class="date"><label class="mut" for="${id}">${label}</label>${v && clear ? `<button class="clr" data-clr="${id}" aria-label="Clear: ${esc(name)}">Clear</button>` : ''}<input type="date" id="${id}" ${data} aria-label="${esc(name)}" value="${v}" ${x}></div>`;
 // Arriving, leaving and nights
 function stayRow(t, k) {
 	const ds = dates(t),
 		s = t.stops[k],
 		n = esc(s.n),
 		a = ds && known(t, k) ? iso(ds[k][0]) : '';
-	return `<div class="two"><label class="mut">Arrive<input type="date" id="ar${k}" data-arr="${k}" aria-label="Arrive in ${n}" value="${a}"></label><label class="mut">Leave<input type="date" id="lv${k}" data-lve="${k}" aria-label="Leave ${n}" value="${ds && known(t, k + 1) ? iso(ds[k][1]) : ''}" ${a ? `min="${a}"` : ''}></label></div><div class="row st"><button id="nl${k}" data-step="-1" data-k="${k}" aria-label="One night less in ${n}" ${s.days ? '' : 'disabled'}>−</button><input id="ni${k}" data-nights="${k}" inputmode="numeric" aria-label="Nights in ${n}" placeholder="–" value="${s.days ?? ''}"><button id="np${k}" data-step="1" data-k="${k}" aria-label="One night more in ${n}">+</button><span>${s.days === 1 ? 'night' : 'nights'}</span></div>`;
+	const b = ds && known(t, k + 1) ? iso(ds[k][1]) : '';
+	return `<div class="two">${dateBox(`ar${k}`, 'Arrive', `Arrive in ${s.n}`, `data-arr="${k}"`, a, '', true)}${dateBox(`lv${k}`, 'Leave', `Leave ${s.n}`, `data-lve="${k}"`, b, a ? `min="${a}"` : '', !isHome(t, k))}</div><div class="row st"><button id="nl${k}" data-step="-1" data-k="${k}" aria-label="One night less in ${n}" ${s.days ? '' : 'disabled'}>−</button><input id="ni${k}" data-nights="${k}" inputmode="numeric" aria-label="Nights in ${n}" placeholder="–" value="${s.days ?? ''}"><button id="np${k}" data-step="1" data-k="${k}" aria-label="One night more in ${n}">+</button><span>${s.days === 1 ? 'night' : 'nights'}</span></div>`;
 }
 // A place someone put on the map themselves has no name or figures but theirs. at: "stop" or "stop,day trip"
 const pinRow = (at, q) => {
@@ -150,7 +154,7 @@ function more(t, k, e) {
 	return box(
 		`${pinRow(k, s)}<label class="mut">Notes<textarea rows="2" id="no${k}" data-note="${k}" maxlength="8000" placeholder="What was it like?">${esc(s.note)}</textarea></label>
 <div class="hk"><b>Hikes</b>${h.map((x, j) => `<div><input id="hn${k}-${j}" data-hn="${k},${j}" aria-label="Hike name" maxlength="80" value="${esc(x.n)}">${dist1(`hd${k}-${j}`, hk(x.km, 0), `data-hk="${k},${j}"`)}<button data-hx="${k},${j}" aria-label="Remove ${esc(x.n)}">×</button></div>`).join('')}<div><input id="hn${k}" data-hnew="${k}" aria-label="New hike name" maxlength="80" placeholder="Add a hike" value="${esc(dn)}">${dist1('hd' + k, dd, `data-hnew="${k}"`)}<button data-hadd="${k}" aria-label="Add hike">+</button></div></div>
-<div><b>Day trips</b>${tr.map((q, j) => `<div class="trp" data-t="${k},${j}"><button class="dt" data-trip="${k},${j}"><i></i><span>${esc(q.n)}</span><span class="mut">${q.date ? '' : tripDay(t, k, q)}</span></button><button class="rmt" data-tx="${k},${j}" aria-label="Remove ${esc(q.n)}">×</button>${pinRow(k + ',' + j, q)}<label class="mut">Date<input type="date" id="td${k}-${j}" data-td="${k},${j}" aria-label="Date of the day trip to ${esc(q.n)}" value="${esc(q.date || '')}" ${lim}></label><textarea rows="1" id="tn${k}-${j}" data-tn="${k},${j}" maxlength="8000" aria-label="Notes on ${esc(q.n)}" placeholder="Notes">${esc(q.note)}</textarea></div>`).join('')}<div class="adt">${adding === k ? `<input id="dq" type="text" role="combobox" aria-expanded="false" aria-controls="dhits" autocomplete="off" aria-label="Add a day trip from ${esc(s.n)}" placeholder="Where to?"><ul class="hits" id="dhits" role="listbox" hidden></ul>` : `<button id="at${k}" data-at="${k}">+ Day trip</button>`}</div></div>
+<div><b>Day trips</b>${tr.map((q, j) => `<div class="trp" data-t="${k},${j}"><button class="dt" data-trip="${k},${j}"><i></i><span>${esc(q.n)}</span><span class="mut">${q.date ? '' : tripDay(t, k, q)}</span></button><button class="rmt" data-tx="${k},${j}" aria-label="Remove ${esc(q.n)}">×</button>${pinRow(k + ',' + j, q)}${dateBox(`td${k}-${j}`, 'Date', `Date of the day trip to ${q.n}`, `data-td="${k},${j}"`, q.date || '', lim, true)}<textarea rows="1" id="tn${k}-${j}" data-tn="${k},${j}" maxlength="8000" aria-label="Notes on ${esc(q.n)}" placeholder="Notes">${esc(q.note)}</textarea></div>`).join('')}<div class="adt">${adding === k ? `<input id="dq" type="text" role="combobox" aria-expanded="false" aria-controls="dhits" autocomplete="off" aria-label="Add a day trip from ${esc(s.n)}" placeholder="Where to?"><ul class="hits" id="dhits" role="listbox" hidden></ul>` : `<button id="at${k}" data-at="${k}">+ Day trip</button>`}</div></div>
 ${end ? `<label class="ck"><input type="checkbox" id="hm${k}" data-home="${k}" ${s.home ? 'checked' : ''}><span>${k ? 'End' : 'Start'} point only: leave it out of the distance, countries and places</span></label>` : ''}
 <div class="row"><button data-mv="${k},${k - 1}" ${k ? '' : 'disabled'}>Move earlier</button><button data-mv="${k},${k + 1}" ${k < t.stops.length - 1 ? '' : 'disabled'}>Move later</button></div>`,
 	);
@@ -332,6 +336,28 @@ function addDay(i, x, onMap) {
 	if (!onMap) $(`td${i}-${trip().stops[i].trips.length - 1}`)?.focus({ preventScroll: true });
 	say(`Added ${q.n} as a day trip.`);
 }
+// Dates follow from the trip's start and the nights before, so clearing one clears what it came from
+function clearDate(d) {
+	const t = trip(),
+		k = +(d.arr ?? d.lve);
+	if (d.td !== undefined) {
+		const [i, j] = pair(d.td);
+		return edit((t) => {
+			delete t.stops[i].trips[j].date;
+			delete t.stops[i].trips[j].day;
+		});
+	}
+	if (d.lve !== undefined) {
+		edit((t) => (t.stops[k].days = null));
+		return say(`The nights in ${t.stops[k].n} are blank now. Undo brings them back.`);
+	}
+	if (!k || isHome(t, k - 1)) {
+		edit((t) => (t.start = ''));
+		return say('The trip has no start date now. Undo brings it back.');
+	}
+	edit((t) => (t.stops[k - 1].days = null));
+	say(`The nights in ${t.stops[k - 1].n} are blank now, so there is no arrival date here. Undo brings it back.`);
+}
 const pair = (x) => x.split(',').map(Number);
 const toNum = (v) => {
 	v = v.trim().replace(/\s|km|mi/gi, '');
@@ -368,6 +394,13 @@ const typed = () => {
 	save();
 	if (S.sel >= 0) card();
 };
+// A date emptied with the keyboard counts once you leave it: until then it may be on its way to another date
+$('days').addEventListener('focusout', (e) => {
+	const x = e.target;
+	if (x.type !== 'date' || x.value || !x.defaultValue || !x.isConnected || !can()) return;
+	if (x.validity.badInput) later();
+	else change(() => clearDate({ ...x.dataset }));
+});
 $('days').addEventListener('input', (e) => {
 	const x = e.target;
 	if (!can()) return;
@@ -459,13 +492,12 @@ $('days').addEventListener('change', (e) => {
 	}
 	if (d.td !== undefined) {
 		const [k, j] = pair(d.td);
-		if (day || !x.value)
+		if (day)
 			change(() =>
 				edit((t) => {
 					const q = t.stops[k].trips[j];
 					delete q.day;
-					if (day) q.date = x.value;
-					else delete q.date;
+					q.date = x.value;
 				}),
 			);
 		return;
@@ -511,6 +543,10 @@ $('days').addEventListener('click', (e) => {
 		adding = +d.at;
 		days(true);
 		$('dq').focus();
+	} else if (d.clr) {
+		clearDate({ ...$(d.clr).dataset });
+		days(true);
+		$(d.clr)?.focus({ preventScroll: true });
 	} else if (d.mv) {
 		const [k, o] = pair(d.mv),
 			was = [k, o].map((i) => opened.has(S.cur + i));

@@ -46,6 +46,7 @@ body.vd .rt{display:none!important}body:not(.vd) #days{display:none}
 .db{display:grid;gap:6px;align-content:start}.db p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 #card .act{gap:6px}.do ul{margin:2px 0 0;padding-left:20px}.do li{white-space:pre-wrap;overflow-wrap:anywhere}.do .mut{margin-top:6px}#days textarea{color:var(--ink);display:block;width:100%;resize:none;overflow:hidden;line-height:1.4;font-size:16px;padding:9px 10px}.tr{display:grid;grid-template-columns:20px 1fr;gap:8px;font-size:15px;color:var(--mut);align-items:center}.tr svg.i{color:var(--red)}.dd{width:12px;height:12px;border-radius:50%;background:var(--ink);justify-self:center}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}#days input[type=date]{width:100%;display:block;padding:6px 8px;font-size:16px;color:var(--ink)}
+.date{position:relative}.clr{border:0;background:none;min-height:32px;padding:0 4px;font-size:14px;text-decoration:underline}.date .clr{position:absolute;right:0;top:-8px}.date>label{display:block}
 .st{margin:8px 0}.st button{width:44px;padding:0;font-size:20px}.st input{width:64px;text-align:center;padding:4px}
 .more{margin:4px 0 8px}.more summary{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;font-weight:600;list-style:none}.more summary::-webkit-details-marker{display:none}.more summary::before{content:"›";font-size:22px;line-height:1;width:12px;transition:transform .15s}.more[open] summary::before{transform:rotate(90deg)}
 .more>div{display:grid;gap:14px;padding-bottom:8px}.more p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -97,7 +98,7 @@ h1{font-weight:800;font-size:30px;line-height:1.1;margin:4px 0}
  <div id="eg" hidden><span id="egt"></span><div class="row"><button id="keepit" hidden>Edit trip</button><button id="mine">Make my own</button></div></div>
  <div class="row" id="bar"><select id="pick" aria-label="Choose a trip"></select><button id="new">New trip</button></div>
  <div><input id="name" aria-label="Trip name" maxlength="80" placeholder="Name this trip"><h1 id="h" hidden></h1>
- <label class="row mut" id="sd">Trip starts <input id="start" type="date" value=""></label><div class="mut" id="when"></div></div>
+ <label class="row mut" id="sd">Trip starts <input id="start" type="date" value=""><button class="clr" id="nostart" hidden aria-label="Clear the start date">Clear</button></label><div class="mut" id="when"></div></div>
  <div id="make"><button id="share" class="go" hidden>Share</button><button id="video" hidden>Make a video</button></div>
  <div id="vbar"><div class="seg" id="view" role="group" aria-label="View"><button value="route">Route</button><button value="days">Itinerary</button></div><div class="row"><button id="undo" disabled>Undo</button><button id="redo" hidden>Redo</button></div><div id="tip" aria-hidden="true"></div></div>
  <ol id="days"></ol>
