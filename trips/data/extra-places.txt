@@ -173,3 +173,53 @@ CN|Shaxi|26.320|99.852|2100
 CN|Xingping|24.919|110.524|110
 CA|Lake Louise|51.425|-116.178|1540
 CA|Field|51.396|-116.487|1240
+CA.04|Kouchibouguac|46.7957|-65.0559|10
+CA.05|Akami-Uapishkᵘ-KakKasuak-Mealy Mountains National Park Reserve|53.4|-59.367|||Mealy Mountains
+CA.13|Aulavik National Park|73.7|-119.917|
+CA.14|Auyuittuq National Park|67.883|-65.017|
+CA.01|Banff National Park|51.5|-116|
+CA.08|Bruce Peninsula National Park|45.233|-81.617|
+CA.07|Cape Breton Highlands National Park|46.717|-60.667|
+CA.01|Elk Island National Park|53.617|-112.867|
+CA.10|Forillon National Park|48.9|-64.35|
+CA.04|Fundy National Park|45.6|-64.95|
+CA.08|Georgian Bay Islands National Park|44.883|-79.867|
+CA.02|Glacier National Park|51.3|-117.517|
+CA.11|Grasslands National Park|49.2|-107.717|
+CA.05|Gros Morne National Park|49.683|-57.733|
+CA.02|Gulf Islands National Park Reserve|48.85|-123.45|
+CA.02|Gwaii Haanas National Park Reserve|52.383|-131.467|
+CA.12|Ivvavik National Park|69.517|-139.517|
+CA.01|Jasper National Park|52.8|-117.9|
+CA.07|Kejimkujik National Park|44.4|-65.217|
+CA.12|Kluane National Park|60.617|-138.333|
+CA.02|Kootenay National Park|50.883|-116.05|
+CA.04|Kouchibouguac National Park|46.85|-64.967|
+CA.10|La Mauricie National Park|46.8|-72.967|
+CA.10|Mingan Archipelago National Park Reserve|50.217|-63.167|
+CA.02|Mount Revelstoke National Park|51.083|-118.067|
+CA.13|Nááts'ihch'oh National Park Reserve|62.367|-127.967|
+CA.13|Nahanni National Park Reserve|61.55|-125.583|
+CA.02|Pacific Rim National Park Reserve|48.633|-124.767|
+CA.09|Pituamkek National Park Reserve|46.611|-63.785|
+CA.08|Point Pelee National Park|41.967|-82.517|
+CA.11|Prince Albert National Park|53.967|-106.367|
+CA.09|Prince Edward Island National Park|46.417|-63.083|
+CA.08|Pukaskwa National Park|48.25|-85.883|
+CA.14|Qausuittuq National Park|76|-100|
+CA.14|Quttinirpaaq National Park|82.217|-72.217|
+CA.03|Riding Mountain National Park|50.867|-100.033|
+CA.08|Rouge National Urban Park|43.933|-79.233|
+CA.07|Sable Island National Park Reserve|43.95|-59.917|
+CA.14|Sirmilik National Park|72.983|-81.133|
+CA.05|Terra Nova National Park|48.533|-53.933|
+CA.13|Thaidene Nëné National Park Reserve|62.5|-111|
+CA.08|Thousand Islands National Park|44.35|-75.95|
+CA.05|Torngat Mountains National Park|59.433|-63.867|
+CA.13|Tuktut Nogait National Park|68.817|-121.75|
+CA.14|Ukkusiksalik National Park|65.35|-87.3|
+CA.12|Vuntut National Park|68.367|-139.85|
+CA.03|Wapusk National Park|57.767|-93.367|
+CA.01|Waterton Lakes National Park|49.05|-113.917|
+CA.01|Wood Buffalo National Park|59.383|-112.983|
+CA.02|Yoho National Park|51.4|-116.483|

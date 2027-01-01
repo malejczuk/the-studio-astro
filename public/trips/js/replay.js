@@ -302,7 +302,7 @@ function sumBox(w, h, u, safe, sz = 1) {
 		{ by, hikes, hikeKm } = byMode(t),
 		cells = [
 			...Object.keys(MODES)
-				.filter((m) => by[m] > 0)
+				.filter((m) => ICON[m] && by[m] > 0)
 				.map((m) => [m, far(by[m]), MODES[m].toLowerCase()]),
 			...(hikes ? [['hike', hk(hikeKm), pl(hikes, 'hike')]] : []),
 		],

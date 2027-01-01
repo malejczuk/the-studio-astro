@@ -1,28 +1,30 @@
-// Finds the way by road between two places, for legs by land, car and motorcycle.
+// Finds the way by road or railway between two places, for legs by bus, train, car and motorcycle,
+// and for those whose way of traveling isn't set.
+// Below, "road" means either one: both kinds of map work the same way.
 
-const ROAD_MODES = { land: 1, car: 1, moto: 1 };
+const ROAD_MODES = { land: 'roads', bus: 'roads', car: 'roads', moto: 'roads', train: 'rails' };
 const SNAP = 60; // km: a place farther than this from any road is drawn with a straight line
 const EXTRA = 15; // km: how much farther than its nearest road a place may be matched, so not to one across the water
-let net = null,
-	netLoading = null;
+const nets = {}, // the maps loaded so far, by name: roads, rails
+	netLoading = {};
 const found = new Map();
 const kmBetween = (a, b) => d3.geoDistance(a, b) * 6371;
 
-// Loads the roads once, then redraws with them. Always settles, so callers can simply wait.
-function loadRoads() {
-	netLoading ||= d3
-		.json('roads.json')
+// Loads one of the maps once, then redraws with it. Always settles, so callers can simply wait.
+function loadRoads(kind) {
+	netLoading[kind] ||= d3
+		.json(kind + '.json')
 		.then((rows) => {
-			net = buildNet(rows);
+			nets[kind] = buildNet(rows);
 			refreshRoads();
 		})
 		.catch(() => {
-			netLoading = null;
+			netLoading[kind] = null;
 		});
-	return netLoading;
+	return netLoading[kind];
 }
-const needsRoads = (t) => t.stops.some((s, i) => i && ROAD_MODES[s.mode]);
-const roadsReady = () => (needsRoads(trip()) ? loadRoads() : Promise.resolve());
+const roadsReady = () =>
+	Promise.all([...new Set(trip().stops.slice(1).map((s) => ROAD_MODES[s.mode]))].filter(Boolean).map(loadRoads));
 // Never redraws a form that someone is typing in
 function refreshRoads() {
 	const typing = (id) => $(id).contains(document.activeElement) && document.activeElement.matches('input,textarea');
@@ -91,7 +93,7 @@ function buildNet(rows) {
 
 // The roads near a place, closest first, for each separate network within reach.
 // More than one, because the closest may be a side road that only leads the long way round.
-function snapRoad(p) {
+function snapRoad(net, p) {
 	const best = new Map(),
 		dy = Math.ceil(SNAP / 111),
 		dx = Math.ceil(SNAP / (111 * Math.max(0.1, Math.cos((p[1] * Math.PI) / 180))));
@@ -119,7 +121,7 @@ function snapRoad(p) {
 // Shortest way between two places (A*), as a list of points, given the roads near each.
 // Getting to a road counts OFF times its length, so a much farther road is only used if it saves a lot
 const OFF = 3;
-function search(starts, ends, goal) {
+function search(net, starts, ends, goal) {
 	const cost = new Map(),
 		came = new Map(),
 		heap = [];
@@ -191,25 +193,27 @@ function search(starts, ends, goal) {
 	return null;
 }
 
-// The road from a to b as [lon, lat] points, or null to draw a straight line
-function road(a, b) {
+// The road (or railway, for a train) from a to b as [lon, lat] points, or null to draw a straight line
+function road(a, b, mode = 'car') {
 	const p = [a.lon, a.lat],
 		q = [b.lon, b.lat],
-		key = p + ';' + q;
+		kind = ROAD_MODES[mode],
+		net = nets[kind],
+		key = kind + p + ';' + q;
 	if (found.has(key)) return found.get(key);
 	if (!net) {
-		loadRoads();
+		loadRoads(kind);
 		return null;
 	}
-	const P = snapRoad(p),
-		Q = snapRoad(q);
+	const P = snapRoad(net, p),
+		Q = snapRoad(net, q);
 	let from, to;
 	for (const [k, s] of P)
 		if (Q.has(k) && (!from || s[0].d + Q.get(k)[0].d < from[0].d + to[0].d)) {
 			from = s;
 			to = Q.get(k);
 		}
-	const r = from && search(from, to, q);
+	const r = from && search(net, from, to, q);
 	let way = r ? [p, ...r, q] : null;
 	// A way many times longer than the straight line means a road is missing from the data
 	if (way && d3.sum(way.slice(1), (x, i) => kmBetween(way[i], x)) > 4 * kmBetween(p, q) + 100) way = null;
