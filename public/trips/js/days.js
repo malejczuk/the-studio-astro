@@ -259,7 +259,6 @@ function showTodo(k, j = -1) {
 	view = 'days';
 	keep('view', view);
 	if (j >= 0) opened.add(S.cur + k);
-	if (document.body.classList.contains('wide')) $('wide').click();
 	// On a phone the list covers the map. On a computer both fit, so the card stays
 	if (phone()) select(-1);
 	days(true);

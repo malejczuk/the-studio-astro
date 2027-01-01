@@ -144,10 +144,6 @@ const tuck = () => {
 			before = null;
 		}
 	};
-$('wide').onclick = () => {
-	const w = document.body.classList.toggle('wide');
-	$('wide').textContent = w ? 'Show list' : 'Hide list';
-};
 addEventListener('resize', () => setSheet(sheet_, true));
 const near1 = () => $('map').classList.toggle('near', S.close >= 0);
 const fit = (ms) => {
