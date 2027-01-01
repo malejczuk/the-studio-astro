@@ -7,7 +7,10 @@ const MR = [
 	['moto', /^(by )?(motorbike|motorcycle|moto|scooter)$/i],
 	['car', /^(by )?(car|van|taxi|campervan|driving|drove)$/i],
 	['foot', /^((by|on) )?(foot|walk|walking|walked|hike|hiking|hiked|trek|trekking)$/i],
-	['land', /^(by )?(land|bus|train|bike|bicycle|hitchhiking)$/i],
+	['train', /^(by )?(train|rail|railway)$/i],
+	['bus', /^(by )?(bus|coach)$/i],
+	// Ways the app has no mode for stay "Not set"
+	['land', /^(by )?(land|bike|bicycle|hitchhiking)$/i],
 ];
 // “Berat: Aug 9-11 (2 nights) booked” keeps its dates, nights and note
 const MON = 'jan feb mar apr may jun jul aug sep oct nov dec'.split(' '),
@@ -96,20 +99,6 @@ $('paste').onclick = () => {
 	openPaste();
 };
 $('dx').onclick = () => $('dlg').close();
-$('dlg').addEventListener('close', () => {
-	if (
-		!trip().stops.length &&
-		!isEx() &&
-		!dirty.has(S.cur) &&
-		trip().name === 'My trip' &&
-		S.trips.size === 1
-	) {
-		S.trips.delete(S.cur);
-		S.cur = null;
-		all();
-		fit();
-	}
-});
 $('dgo').onclick = async () => {
 	const raw = $('txt').value.trim();
 	if (!raw) return;
@@ -160,7 +149,7 @@ $('dgo').onclick = async () => {
 			continue;
 		}
 		const p = parse(l),
-			m = p.city && best(p.city, prev);
+			m = p.city && best(p.city, prev, p.mode === 'air');
 		if (!m) {
 			bad.push(l);
 			continue;

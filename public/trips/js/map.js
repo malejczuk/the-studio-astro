@@ -164,7 +164,8 @@ const dark = () => {
 	return t ? t === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches;
 };
 const pref = (k, d) => {
-		if (EMBED) return d;
+		// An embed takes its look from its own address, never from the visitor's settings
+		if (EMBED) return ['prov', 'sized'].includes(k) && new URLSearchParams(location.search).get(k) === 'off' ? 'off' : d;
 		try {
 			return localStorage.getItem('route-map-' + k) || d;
 		} catch {
@@ -178,7 +179,8 @@ const pref = (k, d) => {
 		} catch {}
 	};
 let look = pref('look', 'sat'),
-	sized = pref('sized', 'on') === 'on';
+	// Off unless someone turns it on. Embeds made before that have no &sized in their address and keep scaled dots
+	sized = pref('sized', EMBED ? 'on' : 'off') === 'on';
 const pal = () => (look === 'sat' ? V : dark() ? D : L);
 const none = { type: 'FeatureCollection', features: [] };
 function style() {

@@ -26,14 +26,16 @@ function list() {
 												(m) => `<option value="${m}" ${m === s.mode ? 'selected' : ''}>${MODES[m]}</option>`,
 											)
 											.join('')}</select></label>`
-									: `<span class="md">${icon(s.mode)}${MODES[s.mode]}</span>`
+									: ICON[s.mode]
+										? `<span class="md">${icon(s.mode)}${MODES[s.mode]}</span>`
+										: ''
 							}<span class="km">${far(legMi(t, i))}${counted(t, i) ? '' : ', not counted'}</span>${(s.via || []).map((v, j) => (v.quiet && !e ? '' : `<span class="via">via ${esc(v.n)}${e ? `<button class="vh" data-vh="${i},${j}" aria-label="${v.quiet ? 'Show' : 'Hide'} ${esc(v.n)} on the map">${v.quiet ? 'Show on map' : 'Hide on map'}</button><button data-vx="${i},${j}" aria-label="Remove ${esc(v.n)}">×</button>` : ''}</span>`)).join('')}${e ? (S.via === i ? `<div class="vq"><input id="vq" type="text" role="combobox" aria-expanded="false" aria-controls="vhits" autocomplete="off" aria-label="Passing through" placeholder="Passing through…"><ul class="hits" id="vhits" role="listbox" hidden></ul></div>` : `<button class="addv" id="w${i}" data-v="${i}">+ via</button>`) : ''}</div></li>`
 						: '') +
 					`<li class="stop${i === S.sel ? ' on' : ''}" data-s="${i}"><span class="dot"><i class="${fut ? 'fut' : ''}" style="width:${r}px;height:${r}px"></i></span><button class="nm" id="s${i}" data-go="${i}"><b>${esc(s.n)}</b><span class="mut">${esc([s.r, s.c].filter(Boolean).join(', '))}${s.trips?.length ? `<br>${pl(s.trips.length, 'day trip')}` : ''}${s.hikes?.length ? `<br>${pl(s.hikes.length, 'hike')}, ${hk(d3.sum(s.hikes, (x) => x.km))}` : ''}</span></button><span class="days">${ds && known(t, i) && ds[i][0] <= now && now < ds[i][1] ? '<em>You’re here</em>' : ''}${stay(t, i) ? `<b>${stay(t, i)}</b>` : ''}<span>${s.days ? pl(s.days, 'night') : timed(t) && s.days === 0 ? 'passing' : ''}</span></span>${e ? `<button class="star" id="f${i}" data-f="${i}" aria-pressed="${!!s.star}" aria-label="Favorite ${esc(s.n)}">${s.star ? '★' : '☆'}</button><span class="grip" title="Drag to reorder" aria-hidden="true"><svg viewBox="0 0 10 16"><circle cx="2" cy="2" r="1.500"/><circle cx="8" cy="2" r="1.500"/><circle cx="2" cy="8" r="1.500"/><circle cx="8" cy="8" r="1.500"/><circle cx="2" cy="14" r="1.500"/><circle cx="8" cy="14" r="1.500"/></svg></span>` : s.star ? '<span class="star">★</span>' : ''}${isHome(t, i) ? `<div class="hb">Not counted in the totals${e ? ` <button data-h="${i}" data-on="">Count it</button>` : ''}</div>` : e && t.stops.length > 2 && (!i || i === t.stops.length - 1) && s.cc !== t.stops[i ? i - 1 : 1].cc ? `<div class="hb"><button data-h="${i}" data-on="1">Leave out of totals</button></div>` : ''}</li>`
 				);
 			})
 			.join('') ||
-		(isEx() ? '' : '<li class="mut">No stops yet. Add your first city above, or paste the whole list.</li>');
+		'<li class="mut">No stops yet. Add your first city above, or paste the whole list.</li>';
 	if ($('vq')) {
 		combo(
 			$('vq'),
@@ -188,13 +190,15 @@ function panel() {
 		? 'Someone shared this trip with you.'
 		: 'This is an example route. Tap any dot to look around.';
 	$('keepit').hidden = !sh;
-	$('bar').hidden = ex || (sh && S.trips.size < 2);
+	const only = e && !t.stops.length && S.trips.size < 2; // nothing to switch to, leave or delete yet
+	$('bar').hidden = ex || only || (sh && S.trips.size < 2);
+	$('showex').hidden = !e || t.stops.length > 0;
 	$('new').hidden = !(S.edit && S.ready);
 	$('share').hidden = $('video').hidden = t.stops.length < 1;
 	$('view').hidden = !t.stops.length && !e;
 	$('safe').hidden = !e;
 	$('find').hidden = !e;
-	$('del').hidden = !e;
+	$('del').hidden = !e || only;
 	$('sd').hidden = !e;
 	$('name').hidden = !e;
 	$('h').hidden = e;
@@ -208,6 +212,7 @@ function panel() {
 		.join('');
 	$('pick').value = S.cur ?? '';
 	$('undo').disabled = !S.undo.length;
+	$('undo').hidden = !t.stops.length && !S.undo.length;
 	const n = t.stops,
 		cn = core(t),
 		ls = lands(t),

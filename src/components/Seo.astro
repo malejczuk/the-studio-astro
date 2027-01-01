@@ -16,9 +16,11 @@ interface Props {
 	/** Writing date as shown on the page, e.g. "May 21, 2020" or "February 14-15, 2025". */
 	date?: string;
 	image?: ShareImage;
+	/** Keep the page out of search engines and the sitemap. Anyone with the address can still open it. */
+	hidden?: boolean;
 }
 
-const { title, description, date, image = DEFAULT_SHARE_IMAGE } = Astro.props;
+const { title, description, date, image = DEFAULT_SHARE_IMAGE, hidden = false } = Astro.props;
 const shareImage = new URL(webImage(image.path).share, Astro.site).href;
 
 // Canonical URLs are the ones Cloudflare serves: /writing/studio for writing/studio.html,
@@ -77,6 +79,7 @@ const jsonLd = isHome ? { '@context': context, '@graph': [pageNode, person] } : 
 ---
 <title>{title} | {SITE_TITLE}</title>
 {description && <meta name="description" content={description} />}
+{hidden && <meta name="robots" content="noindex, nofollow, noarchive" />}
 <meta name="generator" content={Astro.generator} />
 <meta property="og:title" content={title} />
 {description && <meta property="og:description" content={description} />}

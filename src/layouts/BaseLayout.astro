@@ -9,6 +9,8 @@ interface Props {
 	date?: string;
 	/** Preview image for shared links; defaults to DEFAULT_SHARE_IMAGE. */
 	image?: ShareImage;
+	/** Keep the page out of search engines and the sitemap. */
+	hidden?: boolean;
 	/** Set automatically when a Markdown page uses this as its `layout`. */
 	frontmatter?: { title: string; description?: string; share_image?: string; share_image_alt?: string };
 }
@@ -18,6 +20,7 @@ const {
 	title = frontmatter?.title,
 	description = frontmatter?.description,
 	date,
+	hidden,
 	image = frontmatter?.share_image ? { path: frontmatter.share_image, alt: frontmatter.share_image_alt ?? title! } : undefined,
 } = Astro.props;
 if (!title) throw new Error(`Missing title for ${Astro.url.pathname}`);
@@ -28,7 +31,7 @@ if (!title) throw new Error(`Missing title for ${Astro.url.pathname}`);
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, initial-scale=1">
 
-		<Seo title={title} description={description} date={date} image={image} />
+		<Seo title={title} description={description} date={date} image={image} hidden={hidden} />
 
 		<link rel="stylesheet" type="text/css" href="/css/main.css">
 		<link rel="icon" href="/assets/favicon.ico">

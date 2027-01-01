@@ -5,3 +5,5 @@
 /trips/*
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
+/family/*
+  X-Robots-Tag: noindex, noimageindex

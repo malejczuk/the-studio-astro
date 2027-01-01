@@ -1,0 +1,131 @@
+---
+import { deflateRawSync } from 'node:zlib';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import route from '../../data/wilfred-clairmont-route.json';
+
+// The same format as pack() in public/trips/js/share.js: the whole route travels in the link
+const hash = 't=z' + deflateRawSync(JSON.stringify(route)).toString('base64url');
+
+const LAC = 'https://recherche-collection-search.bac-lac.gc.ca/eng/Home/Record?app=fonandcol&IdNumber=';
+const rows = [
+	['Jun 10, 1917', 'Liverpool, England', '122nd Battalion', 'A 19–20'],
+	['Jun 1917', 'Sunningdale, England', 'Forestry depot, then No. 43 Company', 'A 19–20; B 8'],
+	['Jun 26–30, 1917', 'Southampton, then Le Havre on the SS <i>Archimedes</i>', 'No. 43 Company', 'A 19–20; B 8'],
+	['Jun 30 – Jul 1, 1917', 'Train to Orléans, then tramway to camp', 'No. 43 Company', 'B 8'],
+	['Jul 1 – late Nov 1917', '<b>Bois Villette</b>, between Tigy and Vannes-sur-Cosson', 'No. 43 Company', 'B 8–9, 13–14, 19–20, 26, 32'],
+	['Late Nov 1917 – about May 1918', '<b>Les Sausseux</b>, at Châteauneuf, Loiret', 'No. 43 Company', 'B 31–32, 36; C 29'],
+	['About May 1918 – Jan 2, 1919', '<b>Forêt de Bourse</b>, near Alençon', 'No. 43 Company', 'C 36, 60, 101'],
+	['Oct 21 – Nov 4, 1918', 'On leave in France', 'No. 43 Company', 'A 19–20'],
+	['Jan 3 – Mar 26, 1919', 'Probably <b>Forêt d’Écouves</b>, near Alençon', 'No. 42 Company', 'A 19–20; C 29, 59, 94'],
+	['Mar 27 – about Mar 31, 1919', 'Alençon', 'No. 1 District headquarters', 'A 19–20; C 82, 129'],
+	['About Mar 31 – Apr 8, 1919', 'Probably Le Havre', 'No. 1 District headquarters', 'A 19–20; C 82, 129'],
+	['From Apr 8, 1919', 'Leave in Britain, then kept there to be demobilized', '', 'A 19–20'],
+	['May 14–21, 1919', 'Kinmel Park, Wales, then home from Liverpool', '', 'A 19–20'],
+];
+---
+<BaseLayout
+	title="Wilfred Clairmont in the First World War"
+	description="Where Wilfred Clairmont served with the Canadian Forestry Corps in France, 1917–1919."
+	hidden
+>
+	<h1>Wilfred Clairmont in the First World War</h1>
+	<p>
+		Wilfred Laurier Clairmont (No. 763342) went to France with the Canadian Forestry Corps, which cut
+		and milled timber for the war. This map follows him from his arrival in England in June 1917 to
+		his departure for Canada in May 1919. Tap a stop to see what the records say.
+	</p>
+
+	<iframe
+		class="route"
+		src={`/trips/?embed&prov=off&sized=off#${hash}`}
+		title="Route map: Wilfred Clairmont, 1917–1919"
+		loading="lazy"></iframe>
+	<p class="small">
+		Lines join one place to the next. They aren’t his exact route, and they follow modern roads and railways.
+		Camp and forest pins are approximate.
+	</p>
+
+	<h2>Dates and places</h2>
+	<div class="table-wrapper">
+		<table>
+			<thead><tr><th>Dates</th><th>Where</th><th>Source</th></tr></thead>
+			<tbody>
+				{rows.map(([when, where, unit, source]) => (
+					<tr>
+						<td>{when}</td>
+						<td><Fragment set:html={where} />{unit && <span class="unit">{unit}</span>}</td>
+						<td>{source}</td>
+					</tr>
+				))}
+			</tbody>
+		</table>
+	</div>
+
+	<h2>How we know</h2>
+	<p>
+		His service file gives his units and dates, but not where they camped. The places come from the
+		war diaries, which record where each company was working. He isn’t named in them.
+	</p>
+	<ul>
+		<li><b>Forêt de Bourse:</b> in May 1918 the diary sends No. 43 Company to the Forêt de Senonches and No. 41 to Bourse. By late October it shows the reverse. His arrival date at Bourse is uncertain.</li>
+		<li><b>Rear party:</b> some No. 43 men stayed near Orléans until December 4, 1918 (C 67, 116). Their names aren’t given.</li>
+		<li><b>Forêt d’Écouves:</b> the diary last places No. 42 Company there in October 1918, before he joined it, and records no move after that.</li>
+	</ul>
+
+	<h2>Sources</h2>
+	<p>All from Library and Archives Canada. Numbers in the table are PDF pages.</p>
+	<ul>
+		<li><b>A:</b> <a href="https://central.bac-lac.gc.ca/.item?op=pdf&app=CEF&id=B1716-S048">Service file, B1716-S048</a></li>
+		<li><b>B:</b> <a href={LAC + '2004989'}>War diary, No. 4 District, Canadian Forestry Corps</a></li>
+		<li><b>C:</b> <a href={LAC + '2004987'}>War diary, No. 1 District, Canadian Forestry Corps</a></li>
+	</ul>
+</BaseLayout>
+
+<style>
+	.route {
+		display: block;
+		width: 100%;
+		height: 70vh;
+		min-height: 400px;
+		max-height: 640px;
+		border: 0;
+		border-radius: 8px;
+	}
+	.small {
+		font-size: 0.95rem;
+	}
+	.unit {
+		display: block;
+		color: #666;
+		font-size: 0.9rem;
+	}
+	@media (max-width: 600px) {
+		/* Each row becomes a small block, so the sources stay in view */
+		table,
+		tbody,
+		tr,
+		td {
+			display: block;
+			min-width: 0;
+		}
+		thead {
+			display: none;
+		}
+		tr {
+			padding: 0.7rem 0;
+			border-bottom: 1px solid #ddd;
+		}
+		td {
+			padding: 0;
+			border: 0;
+		}
+		td:first-child,
+		td:last-child {
+			color: #666;
+			font-size: 0.9rem;
+		}
+		td:last-child::before {
+			content: 'Source: ';
+		}
+	}
+</style>

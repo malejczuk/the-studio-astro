@@ -64,7 +64,7 @@ h1{font-weight:800;font-size:30px;line-height:1.1;margin:4px 0}
 .grip{touch-action:none;width:28px;height:44px;display:grid;place-items:center;color:var(--mut)}.grip svg{width:10px;fill:currentColor}
 .star{color:#c98a00;font-size:21px;line-height:1}button.star{border:0;background:none;width:34px;min-height:44px;padding:0;color:var(--mut)}button.star[aria-pressed=true]{color:light-dark(#c98a00,#ffd23f)}
 .hb{grid-column:2/-1;font-size:14px;color:var(--mut);padding:0 0 6px 4px}.hb button{border:0;background:none;min-height:32px;padding:0;color:var(--ink);text-decoration:underline;font-size:14px}
-#lands{list-style:none;margin:0;padding:0;display:grid;gap:6px}#lands li{display:grid;grid-template-columns:30px auto 1fr;gap:10px;align-items:center}#lands .mut{text-align:right}#lands:empty,#favs:empty{display:none}
+#lands{list-style:none;margin:0;padding:0;display:grid;gap:6px}#lands li{display:grid;grid-template-columns:30px auto 1fr;gap:10px;align-items:center}#lands .mut{text-align:right}#lands:empty,#favs:empty,#stats:empty,#modes:empty,#prof:empty{display:none}
 .fl{width:30px;height:20px;display:block;border-radius:2px;box-shadow:0 0 0 1px var(--line)}
 #favs{display:flex;flex-wrap:wrap;gap:0 4px;align-items:center}#favs button{border:0;background:none;padding:4px 6px;font-weight:600}
 .stop.on{background:var(--soft)}.stop.over{box-shadow:0 -3px 0 var(--red)}
@@ -97,17 +97,17 @@ h1{font-weight:800;font-size:30px;line-height:1.1;margin:4px 0}
  <div id="modes" class="rt"></div>
  <div id="prof" class="rt"></div>
  <div id="find" class="rt"><input id="q" type="text" role="combobox" aria-expanded="false" aria-controls="hits" aria-autocomplete="list" autocomplete="off" aria-label="Add a city" placeholder="Add a city, e.g. Hanoi"><ul id="hits" role="listbox" hidden></ul>
-  <div class="row" style="margin-top:8px"><button id="paste">Paste a list</button><button id="undo" disabled>Undo</button></div></div>
+  <div class="row" style="margin-top:8px"><button id="paste">Paste a list</button><button id="showex" hidden>Show example trip</button><button id="undo" disabled>Undo</button></div></div>
  <ol id="stops" class="rt"></ol>
  <div class="row"><button id="del" class="plain">Delete trip</button><span id="msg" class="mut" role="status"></span></div>
  <div class="seg" id="unit" role="group" aria-label="Units"><button value="km">Kilometers, meters</button><button value="mi">Miles, feet</button></div>
  <p class="mut" id="safe" style="margin:0" hidden>Your trips are saved on this device only. On an iPhone, add this page to your Home Screen first and plan from there: Safari can clear a site’s saved data if you don’t visit for a week. A share link with your notes also works as a backup.</p>
- <p class="mut" style="margin:0">Population, elevation and provinces: GeoNames (CC BY 4.0). Satellite color: NASA Blue Marble. Relief and borders: Natural Earth. Province borders are approximate. Land, car and motorcycle legs follow main roads (Natural Earth), roughly. Other lines show the order of travel.</p>
+ <p class="mut" style="margin:0">Population, elevation and provinces: GeoNames (CC BY 4.0). Small towns: © OpenStreetMap contributors (ODbL), from Overture Maps. Satellite color: NASA Blue Marble. Relief and borders: Natural Earth. Province borders are approximate. Bus, car and motorcycle legs, and those not set, follow main roads, and train legs follow railways (Natural Earth), roughly. Other lines show the order of travel.</p>
 </aside>
 <style>
 #map{position:relative;background:radial-gradient(circle at 50% 45%,#13233a,#05080d 75%);overflow:hidden}
 #gl{position:absolute;inset:0}#c{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#map.pin canvas{cursor:crosshair!important}
-#pvs[aria-pressed=true],#sized[aria-pressed=true]{background:var(--btn);color:var(--btnt)}#tools button{padding:4px 11px}#tools .seg{pointer-events:auto}#tools .seg button{min-height:42px}#map.film #tools>*:not(#play):not(#cam){display:none}
+#vo[aria-expanded=true]{background:var(--btn);color:var(--btnt)}#vop{position:absolute;z-index:3;right:0;top:calc(100% + 8px);width:250px;max-width:100%;background:var(--bg);border-radius:8px;box-shadow:0 10px 34px #0005;padding:12px;pointer-events:auto}#vop .seg{margin-bottom:6px}#vop .seg button{flex:1}#vop .ck{min-height:44px;align-items:center;font-size:16px;cursor:pointer}#tools button{padding:4px 11px}#tools .seg{pointer-events:auto}#tools .seg button{min-height:42px}#map.film #tools>*:not(#play):not(#cam){display:none}
 @media(max-width:640px){#tools .z{display:none}#tools button{padding:4px 10px;font-size:15px}#map.near #tools>*:not(#fit){display:none}}
 #load{color:#fff}
 #tools{position:absolute;right:12px;top:12px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;left:12px;pointer-events:none}#tools button{pointer-events:auto;font-weight:600}
@@ -117,7 +117,7 @@ h1{font-weight:800;font-size:30px;line-height:1.1;margin:4px 0}
 #card{position:absolute;width:320px;max-width:calc(100% - 20px);max-height:calc(100% - 78px);overflow:auto;background:var(--bg);border-radius:8px;box-shadow:0 10px 34px #0005;padding:16px;display:grid;gap:12px}
 #card h2{margin:0;font-weight:800;font-size:24px;line-height:1.1;padding-right:80px;overflow-wrap:anywhere}
 #card .x{position:absolute;right:6px;top:6px;width:44px;padding:0;font-size:22px}
-#card dl{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}#card dt{font-size:14px;color:var(--mut)}#card dd{margin:0;font-weight:800;font-size:21px;line-height:1.2}#card dd small{display:block;font-weight:400;font-size:14px}
+#card dl{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}#card dt{font-size:14px;color:var(--mut)}#card dd{margin:0;font-weight:800;font-size:21px;line-height:1.2}#card dd small{display:block;font-weight:400;font-size:14px}#card dd small.of{display:inline;color:var(--mut)}
 #card textarea{width:100%;min-height:84px;resize:vertical;display:block}#card dd input{width:100%;font-weight:400;font-size:16px}
 #card p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}#card .star{position:absolute;right:48px;top:6px;font-size:25px;width:40px;height:44px;display:grid;place-items:center}
 .nav{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px}.nav button{display:flex;gap:5px;align-items:center;justify-content:center;padding:4px 8px;font-size:15px;font-weight:600;white-space:nowrap}.nav span{overflow:hidden;text-overflow:ellipsis}
@@ -135,7 +135,7 @@ dialog h2{margin:0 0 6px;font-size:26px;font-weight:800;line-height:1.1}dialog p
 @media(max-width:640px){#card{left:8px!important;right:8px;bottom:42px;top:auto!important;width:auto;max-width:none;max-height:58%;padding:14px;gap:10px}#hint{bottom:calc(var(--sh,0px) + 14px)}#load{bottom:calc(var(--sh,0px) + 14px)}}
 /* Embed mode: the map, the stop card and a few buttons */
 body.embed{display:block}.embed #map{position:fixed;inset:0}
-.embed #side,.embed #wide,.embed #cam,.embed #look,.embed #pvs,.embed #sized,.embed dialog{display:none!important}
+.embed #side,.embed #wide,.embed #cam,.embed #vo,.embed #vop,.embed dialog{display:none!important}
 .embed #tools{gap:6px}.embed #tools button{padding:4px 10px;font-size:15px}.embed #tools .z{padding:0;font-size:22px}
 .embed #tools>#play:not([hidden]),.embed #tools>#fit,.embed #tools>.z{display:block!important}
 .embed #map.film #tools>:not(#play),.embed #map.film #full{display:none!important}
@@ -150,10 +150,11 @@ body.embed{display:block}.embed #map{position:fixed;inset:0}
 @media(max-width:360px){#first{padding:4px 9px;font-size:14px}.embed #tools{left:6px;right:6px}.embed #tools button{padding:4px 8px;font-size:14px}.embed #tools .z{width:40px;padding:0;font-size:22px}}
 </style>
 <main id="map"><div id="gl"></div><canvas id="c" aria-hidden="true"></canvas>
- <div id="tools"><button id="wide">Hide list</button><button id="play" class="go">Play route</button><div class="seg" id="cam" role="group" aria-label="Replay camera"><button value="follow">Follow</button><button value="all">Stay wide</button></div><button id="sized" aria-pressed="true" title="Scale dots by nights stayed">Scale dots</button><div class="seg" id="look" role="group" aria-label="Map style"><button value="sat">Satellite</button><button value="map">Map</button></div><button id="pvs" aria-pressed="true">Provinces</button><button id="fit">Whole route</button><button class="z" id="zi" aria-label="Zoom in">+</button><button class="z" id="zo" aria-label="Zoom out">−</button></div>
+ <div id="tools"><button id="wide">Hide list</button><button id="play" class="go">Play route</button><div class="seg" id="cam" role="group" aria-label="Replay camera"><button value="follow">Follow</button><button value="all">Stay wide</button></div><button id="vo" aria-expanded="false" aria-controls="vop">View options</button><button id="fit">Whole route</button><button class="z" id="zi" aria-label="Zoom in">+</button><button class="z" id="zo" aria-label="Zoom out">−</button>
+  <div id="vop" role="group" aria-label="View options" hidden><div class="seg" id="look" role="group" aria-label="Map style"><button value="sat">Satellite</button><button value="map">Map</button></div><label class="ck"><input type="checkbox" id="pvs">Provinces</label><label class="ck"><input type="checkbox" id="sized"><span>Scale dots <span class="mut">by nights stayed</span></span></label></div></div>
  <div id="load">Drawing the map…</div><div id="hint" hidden></div><section id="card" aria-label="Stop details" hidden></section><button id="first" hidden>Go to first stop ›</button>
  <a id="full" target="_blank" rel="noopener" hidden>Open full map</a><p id="bad" role="alert" hidden>This map link is missing or incomplete, so there is no route to show.</p></main>
-<dialog id="dlg" aria-labelledby="dt"><h2 id="dt">Paste your route</h2><p class="mut">One city per line, in order. Add days if you know them, and “by plane” or “by boat” for how you got there. “On foot”, “by car” and “by motorcycle” work too, and so does “via Shkodër”. Lines with dates work too, like “Berat: Aug 9-11, booked”. Start a line with + for a day trip from the city above it.</p>
+<dialog id="dlg" aria-labelledby="dt"><h2 id="dt">Paste your route</h2><p class="mut">One city per line, in order. Add days if you know them, and “by plane” or “by boat” for how you got there. “On foot”, “by bus”, “by train”, “by car” and “by motorcycle” work too, and so does “via Shkodër”. Lines with dates work too, like “Berat: Aug 9-11, booked”. Start a line with + for a day trip from the city above it.</p>
 <textarea id="txt" aria-label="Cities" placeholder="Lima, Peru, 4 days&#10;Cusco, 6 days, by plane&#10;Puno, 2 days&#10;La Paz, 1 week"></textarea><p id="dm" role="status" style="margin-top:10px"></p>
 <div class="row" style="justify-content:flex-end"><button id="dx">Cancel</button><button class="go" id="dgo">Add to map</button></div></dialog>
 <dialog id="sdlg" aria-labelledby="st"><h2 id="st">Share this trip</h2>
