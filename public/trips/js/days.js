@@ -248,7 +248,8 @@ function showTodo(k, j = -1) {
 	keep('view', view);
 	if (j >= 0) opened.add(S.cur + k);
 	if (document.body.classList.contains('wide')) $('wide').click();
-	select(-1);
+	// On a phone the list covers the map. On a computer both fit, so the card stays
+	if (phone()) select(-1);
 	days(true);
 	if (phone()) setSheet('full');
 	document.querySelector(j >= 0 ? `#days [data-t="${k},${j}"]` : `#days [data-c="${k}"]`)?.scrollIntoView({ block: 'start' });
@@ -354,6 +355,11 @@ $('days').addEventListener('focusin', (e) => {
 	const d = e.target.dataset;
 	if ([d.o, d.j, d.note, d.tn].some((x) => x !== undefined)) snap();
 });
+// The card may be open beside the itinerary, so it shows what is typed right away
+const typed = () => {
+	save();
+	if (S.sel >= 0) card();
+};
 $('days').addEventListener('input', (e) => {
 	const x = e.target;
 	if (!can()) return;
@@ -371,7 +377,7 @@ $('days').addEventListener('input', (e) => {
 			on = j === undefined ? s : s?.trips?.[j];
 		if (!on) return;
 		on.note = x.value;
-		save();
+		typed();
 		x.closest('.more').querySelector('summary').textContent = moreSum(s);
 		return;
 	}
@@ -379,7 +385,7 @@ $('days').addEventListener('input', (e) => {
 		const a = trip().stops[+x.dataset.k]?.todo?.[+x.dataset.j];
 		if (!a) return;
 		a.t = x.value.replace(/\n+/g, ' ');
-		save();
+		typed();
 		return;
 	}
 	const o = +x.dataset.o,
@@ -390,7 +396,7 @@ $('days').addEventListener('input', (e) => {
 	p[o] = x.value;
 	while (p.length && !p.at(-1)) p.pop();
 	if (!p.length) delete s.plan;
-	save();
+	typed();
 });
 $('days').addEventListener('keydown', (e) => {
 	if (e.key === 'Enter' && e.target.dataset.j !== undefined) {

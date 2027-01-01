@@ -47,6 +47,17 @@ const starB = (s) =>
 			: '';
 const title = (s, e) =>
 	`<button class="plain x" id="cx" aria-label="Close">×</button>${starB(s)}<div>${s.pin && e ? `<input id="cn" aria-label="Place name" value="${esc(s.n)}" maxlength="80" style="width:calc(100% - 84px);font-weight:600">` : `<h2>${esc(s.n)}</h2>`}<div>${esc([s.r, s.c].filter(Boolean).join(', '))}</div></div>`;
+// What is planned at a stop, to read: ideas for any day, then each day that has something
+function doing(t, i) {
+	const any = anyDay(t.stops[i]).map((x) => x.a.t),
+		byDay = dayRows(t)
+			.filter((d) => d.i === i)
+			.map((d) => [d.D === null ? `Day ${d.o} there` : dayName(t, d.D), [t.stops[i].plan?.[d.o], ...d.acts.map((x) => x.a.t)].filter((x) => x?.trim())])
+			.filter((d) => d[1].length),
+		part = (h, x) => `${h ? `<div class="mut">${h}</div>` : ''}<ul>${x.map((y) => `<li>${esc(y)}</li>`).join('')}</ul>`;
+	if (!any.length && !byDay.length) return '';
+	return `<div class="do"><b>Things to do</b>${any.length ? part(byDay.length ? 'Any day' : '', any) : ''}${byDay.map(([h, x]) => part(h, x)).join('')}</div>`;
+}
 function card() {
 	const c = $('card'),
 		t = trip(),
@@ -86,7 +97,8 @@ function card() {
  <dl class="f3">${timed(t) && (d.days || !d.ids.some((k) => t.stops[k].days === null)) ? `<div><dt>Nights</dt><dd>${num(d.days)}${d.ids.length > 1 ? `<small>over ${d.ids.length} visits</small>` : ''}</dd></div>` : ''}${s.pin && e ? '' : figs(s, e)}</dl>
  ${s.pin && e ? `<dl>${figs(s, e)}</dl>` : ''}
  <dl class="f2">${st ? `<div><dt>${st[0]}</dt><dd>${st[1]}${st[2] ? ` <small class="of">of ${st[2]}</small>` : ''}</dd></div>` : ''}${i ? `<div><dt>Getting here</dt><dd class="gh">${icon(s.mode)}${far(legMi(t, i))}</dd></div>` : ''}</dl>
- ${plan || (todos(s).length ? `<button id="todo">Things to do (${todos(s).length})</button>` : '')}
+ ${plan}
+ ${doing(t, i)}
  ${s.note ? `<p>${esc(s.note)}</p>` : ''}
  ${hks.length ? `<div><b>Hikes, ${hk(d3.sum(hks, (x) => x.km))}</b>${hks.map((x) => `<div class="hv"><span>${esc(x.n)}</span><span>${hk(x.km)}</span></div>`).join('')}</div>` : ''}
  ${tr.length ? `<div><b>Day trips</b>${tr.map((q, j) => `<button class="dt" data-d="${j}" id="dt${j}"><i></i><span>${esc(q.n)}</span><span class="mut">${tripDay(t, i, q) ? tripDay(t, i, q) + ', ' : ''}${far(dist(s, q))}</span></button>`).join('')}</div>` : ''}

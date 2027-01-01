@@ -443,6 +443,24 @@ async function planTests() {
 	const card = await page.evaluate(() => document.getElementById('card').innerText);
 	check('the card shows the plan', ['Stay in Alfama', 'Sintra hills', 'Cascais', 'Edit in itinerary'].every((x) => card.includes(x)), card);
 	await page.screenshot({ path: path.join(out, 'plan-card.png') });
+	await press(page, 'todo');
+	check('on a phone the itinerary takes the card’s place', await page.evaluate(() => document.getElementById('card').hidden));
+	await page.setViewportSize({ width: 1280, height: 800 });
+	await page.evaluate(() => document.querySelector('#view [value=route]').click());
+	await page.evaluate(() => select(1));
+	await wait(1500);
+	await page.click('#todo');
+	await wait(500);
+	check('on a computer the card stays open beside the itinerary', (await page.isVisible('#card')) && (await page.textContent('#card h2')) === 'Lisbon' && (await page.locator('#ni1').isVisible()));
+	await page.fill('#a1-any', 'Tram 28');
+	await page.press('#a1-any', 'Enter');
+	await page.fill('#a1-1', 'Fado night');
+	await page.press('#a1-1', 'Enter');
+	await page.locator('#days .day textarea[data-k="1"]').fill('Fado in Alfama');
+	const list = await page.evaluate(() => document.querySelector('#card .do').innerText.split(/\n+/).map((x) => x.trim()));
+	check('the card lists the things to do by day, as they are typed', list.join() === 'Things to do,Any day,Tram 28,Thu, May 2,Old free text,Fado in Alfama', list);
+	check('and there is nothing on it to type in', (await page.locator('#card input, #card textarea').count()) === 0);
+	await page.screenshot({ path: path.join(out, 'plan-computer.png') });
 	await context.close();
 }
 // A stop can go between two others, from the leg that joins them
