@@ -81,7 +81,9 @@ const quals = (p, q) => {
 				(q === p.a.toLowerCase() && isNaN(q)) ||
 				(q.length > 2 && (c?.[2].startsWith(q) || r?.[1].startsWith(q)));
 };
-function match(text, prev, exact, nearby) {
+// Places close to the last stop rank higher, but less so after a flight, which often goes far.
+// Only for a place's own name: as another spelling, “Puno” is also Pune in India
+function match(text, prev, exact, nearby, flew) {
 	const parts = text.split(',').map(norm).filter(Boolean);
 	if (!parts.length) return [];
 	const run = (k, qs) => {
@@ -100,7 +102,7 @@ function match(text, prev, exact, nearby) {
 			else continue;
 			if (!qs.every((q) => quals(p, q))) continue;
 			s += Math.log10(p.pop + 100) * 1.2 + (p.est ? 3.5 : 0);
-			if (prev) s -= nearby ? Math.min(9, dist(prev, p) / 30) : Math.min(2.2, dist(prev, p) / 2500);
+			if (prev) s -= nearby ? Math.min(9, dist(prev, p) / 30) : Math.min(2.2, dist(prev, p) / 2500) / (flew && p.k === k ? 2 : 1);
 			out.push([s, p]);
 		}
 		return out.sort((a, b) => b[0] - a[0]).map((x) => x[1]);
@@ -119,13 +121,20 @@ const off1 = (a, b) => {
 	while (i < a.length && a[i] === b[i]) i++;
 	return a.slice(i + 1) === b.slice(i + 1) || a.slice(i) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i);
 };
-function best(text, prev) {
-	const m = match(text, prev, true)[0] || match(text, prev)[0],
+// The place a pasted line means. A name that fits only somewhere far away may be a misspelling of a place near the
+// last stop, so that one wins, unless you flew. Places without a population are too small and too many to guess at. If the name is exactly that of a sizable city, only a place nearby
+// with the very same name and a tenth of its people wins: Kingston after Ottawa is in Ontario, not Jamaica
+const SIZABLE = 50000;
+function best(text, prev, flew) {
+	const same = match(text, prev, true, false, flew)[0],
+		m = same || match(text, prev, false, false, flew)[0],
 		k = norm(text);
+	if (same && flew) return same;
+	const sure = same?.pop >= SIZABLE;
 	if (!prev || text.includes(',') || k.length < 5 || (m && dist(prev, m) < 600)) return m;
 	return (
 		places
-			.filter((p) => Math.abs(p.lat - prev.lat) < 4 && off1(p.k, k) && dist(prev, p) < 250)
+			.filter((p) => (p.pop || p.est) && Math.abs(p.lat - prev.lat) < 4 && (sure ? p.k === k && p.pop > same.pop / 10 : off1(p.k, k)) && dist(prev, p) < 250)
 			.sort((a, b) => dist(prev, a) - dist(prev, b))[0] || m
 	);
 }
