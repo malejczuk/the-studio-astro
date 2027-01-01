@@ -28,8 +28,8 @@ How it fits together:
 - Share links hold the whole trip after `#t=`. Links already sent must keep working, so only add optional fields.
 - "Hide my dates" in the Share dialog uses `undated()` in `core.js`, which takes every date out of the link itself. A new field that holds a date must be removed there too. A trip without dates shows "Days 5–10" where dates would be. Days are counted from 0 everywhere, Kristoff's choice.
 - The storage key `route-map-trips` must not change, or people lose their trips.
-- The bus travel mode is saved as `land`, its first name. Renaming it would break saved trips and links.
-- Bus, car and motorcycle legs follow roads from `roads.json` (Natural Earth, main roads only), and train legs follow `rails.json` (Natural Earth railroads), found on the device by `js/roads.js`. A leg with no route there is drawn straight.
+- `land` is the saved name of the travel mode "Not set", the default. It was "By land" at first, so old trips and links use it. It has no icon: check `ICON[mode]`.
+- Bus, car, motorcycle and "Not set" legs follow roads from `roads.json` (Natural Earth, main roads only), and train legs follow `rails.json` (Natural Earth railroads), found on the device by `js/roads.js`. A leg with no route there is drawn straight.
 - `sw.js` keeps map data and libraries on the device. After changing any `.json`, `sat/` or `lib/` file, raise `V` there.
 
 ### Embed mode

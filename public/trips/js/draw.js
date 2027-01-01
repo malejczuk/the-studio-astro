@@ -127,7 +127,7 @@ function paint(g, m, w, h, dpr, o) {
 				const k = l.onRoad ? Math.max(1, Math.round(along(l, 0.5).k)) : Math.round(n / 2),
 					p = s[k],
 					v = s[l.onRoad ? Math.round(along(l, 0.45).k) : k - 1];
-				if (p && v) marks.push([p, l.mode, Math.atan2(p[1] - v[1], p[0] - v[0]), later]);
+				if (p && v && ICON[l.mode]) marks.push([p, l.mode, Math.atan2(p[1] - v[1], p[0] - v[0]), later]);
 			}
 		});
 	// places passed through
@@ -345,6 +345,8 @@ function paint(g, m, w, h, dpr, o) {
 }
 const P2 = {};
 function badge(g, p, mode, an, r, bg, fg, ring) {
+	// A plain dot when the way of traveling isn't set
+	if (!ICON[mode]) r *= 0.5;
 	g.save();
 	g.translate(...p);
 	if (ring) {
@@ -360,9 +362,10 @@ function badge(g, p, mode, an, r, bg, fg, ring) {
 	g.strokeStyle = '#fff';
 	g.lineWidth = ring ? r * 0.13 : r * 0.12;
 	g.stroke();
+	if (!ICON[mode]) return g.restore();
 	const s = r / 16;
 	if (mode === 'air') g.rotate(an + Math.PI / 2);
-	else if (mode !== 'sea' && Math.cos(an) < 0 && mode !== 'land' && mode !== 'train') g.scale(-1, 1);
+	else if (mode !== 'sea' && Math.cos(an) < 0 && mode !== 'bus' && mode !== 'train') g.scale(-1, 1);
 	g.scale(s, s);
 	g.translate(-12, -12);
 	g.fillStyle = fg;

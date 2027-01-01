@@ -602,11 +602,20 @@ try {
 	check('a pasted list becomes stops', (await order()) === 'Cusco > Huacachina', await order());
 	const means = (...a) => page.evaluate((a) => ((p) => p && p.n + ' ' + p.cc)(best(a[0], a[1] && best(a[1]), a[2])), a);
 	check('a far city is not taken for a small place nearby', (await means('Montreal', 'Barcelona', true)) === 'Montréal CA' && (await means('Montreal', 'Barcelona')) === 'Montréal CA', await means('Montreal', 'Barcelona', true));
+	check('a nearby place with the same name wins over a far city', (await means('Kingston', 'Ottawa')) === 'Kingston CA', await means('Kingston', 'Ottawa'));
 	check('a flight goes to the well-known city', (await means('London', 'Toronto', true)) === 'London GB', await means('London', 'Toronto', true));
 	check('a flight to a nearby city does not go to a big one with a similar name', (await means('Puno', 'Cusco', true)) === 'Puno PE', await means('Puno', 'Cusco', true));
 	check('a misspelled place nearby is still found', (await means('Valbone', 'Tirana')) === 'Valbonë AL', await means('Valbone', 'Tirana'));
 	const modes = await page.evaluate(() => [parse('Lyon by train').mode, parse('Lyon by bus').mode, parse('Lyon by land').mode, MODES[clean({ stops: [{ mode: 'land' }] }).stops[0].mode], clean({ stops: [{ mode: 'train' }] }).stops[0].mode].join());
-	check('bus and train are separate, and old "by land" trips are by bus', modes === 'train,land,land,By bus,train', modes);
+	const fresh = await page.evaluate(() => {
+		const b = best('Ollantaytambo', trip().stops[0]);
+		const way = guess(b);
+		edit((t) => t.stops.push({ ...toStop(b, null, way), note: '' }));
+		return [way, document.querySelector(`#m${trip().stops.length - 1}`)?.selectedOptions[0].text, icon(way), hop(trip(), trip().stops.length - 1).endsWith('km') || hop(trip(), trip().stops.length - 1).endsWith('mi')].join();
+	});
+	check('a new stop starts with its way of traveling not set', fresh === 'land,Not set,,true', fresh);
+	await page.evaluate(() => edit((t) => t.stops.pop()));
+	check('bus and train are separate, and old "by land" trips are not set', modes === 'train,bus,land,Not set,train', modes);
 	await wait(1200);
 
 	await blankTests();

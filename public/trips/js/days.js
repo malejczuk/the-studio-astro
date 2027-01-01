@@ -52,7 +52,8 @@ function dayRows(t) {
 }
 const wd = (d) => d.toLocaleDateString('en-US', { weekday: 'short' });
 const HOW = {
-	land: 'by bus',
+	land: '',
+	bus: 'by bus',
 	train: 'by train',
 	car: 'by car',
 	moto: 'by motorcycle',
@@ -61,7 +62,7 @@ const HOW = {
 	sea: 'by boat',
 };
 const hop = (t, k) =>
-	`${t.stops[k - 1].n} to ${t.stops[k].n}${loud(t.stops[k]).length ? ' via ' + loud(t.stops[k]).map((v) => v.n).join(' and ') : ''}, ${far(legMi(t, k))} ${HOW[t.stops[k].mode]}`;
+	`${t.stops[k - 1].n} to ${t.stops[k].n}${loud(t.stops[k]).length ? ' via ' + loud(t.stops[k]).map((v) => v.n).join(' and ') : ''}, ${far(legMi(t, k))} ${HOW[t.stops[k].mode]}`.trim();
 let view = pref('view', 'route');
 // What has been typed in an "add" box but not added yet, so a redraw keeps it
 const drafts = new Map();
@@ -97,7 +98,7 @@ function dayRow(t, d, e, now) {
 		: e
 			? `<textarea rows="1" class="plan" id="p${d.i}-${d.o}" data-i="${d.i}" data-o="${d.o}" maxlength="2000" aria-label="Plan for ${when}">${esc(p)}</textarea>`
 			: `<p>${esc(p)}</p>`;
-	return `<li class="day${today ? ' today' : ''}"><div class="dn">${d.D === null ? '' : `<b>${d.date ? wd(d.date) : 'Day'}</b><span>${d.date ? fmt(d.date) : d.D}</span>`}${today ? '<span>Today</span>' : ''}${d.leaving ? '<span>Leaving</span>' : ''}</div><div class="db">${d.arr ? `<div class="tr">${icon(t.stops[d.i].mode)}<span>${esc(hop(t, d.i))}</span></div>` : ''}${d.trips.map((q) => `<div class="tr"><i class="dd"></i><span>Day trip to ${esc(q.n)}</span></div>`).join('')}${note}${ul(d.acts.map((x) => item(t, d.i, x, e)))}${e ? adder(d.i, d.o, `Add something in ${t.stops[d.i].n} on ${when}`, 'Add to this day') : ''}</div></li>`;
+	return `<li class="day${today ? ' today' : ''}"><div class="dn">${d.D === null ? '' : `<b>${d.date ? wd(d.date) : 'Day'}</b><span>${d.date ? fmt(d.date) : d.D}</span>`}${today ? '<span>Today</span>' : ''}${d.leaving ? '<span>Leaving</span>' : ''}</div><div class="db">${d.arr ? `<div class="tr">${icon(t.stops[d.i].mode) || '<i></i>'}<span>${esc(hop(t, d.i))}</span></div>` : ''}${d.trips.map((q) => `<div class="tr"><i class="dd"></i><span>Day trip to ${esc(q.n)}</span></div>`).join('')}${note}${ul(d.acts.map((x) => item(t, d.i, x, e)))}${e ? adder(d.i, d.o, `Add something in ${t.stops[d.i].n} on ${when}`, 'Add to this day') : ''}</div></li>`;
 }
 function days(force) {
 	const el = $('days'),

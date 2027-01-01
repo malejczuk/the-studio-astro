@@ -8,7 +8,9 @@ const MR = [
 	['car', /^(by )?(car|van|taxi|campervan|driving|drove)$/i],
 	['foot', /^((by|on) )?(foot|walk|walking|walked|hike|hiking|hiked|trek|trekking)$/i],
 	['train', /^(by )?(train|rail|railway)$/i],
-	['land', /^(by )?(land|bus|coach|bike|bicycle|hitchhiking)$/i],
+	['bus', /^(by )?(bus|coach)$/i],
+	// Ways the app has no mode for stay "Not set"
+	['land', /^(by )?(land|bike|bicycle|hitchhiking)$/i],
 ];
 // “Berat: Aug 9-11 (2 nights) booked” keeps its dates, nights and note
 const MON = 'jan feb mar apr may jun jul aug sep oct nov dec'.split(' '),
