@@ -1,0 +1,498 @@
+{
+	"parts": [
+		{
+			"id": "registration",
+			"title": "Part 1: Registration",
+			"when": "1945–1946",
+			"intro": "The Allies registered people stranded in Germany after the war as displaced persons, or DPs. These cards are the oldest documents found so far.",
+			"items": [
+				{
+					"title": "Jan’s registration card",
+					"date": "October 3, 1945",
+					"images": [
+						{
+							"file": "jan-dp-card-front",
+							"alt": "Front of Jan Malejczuk’s DP registration card, filled in by hand and signed by him",
+							"note": "Front"
+						},
+						{
+							"file": "jan-dp-card-back",
+							"alt": "Back of Jan’s card, with medical entries and a purple stamp reading DP status established",
+							"note": "Back"
+						}
+					],
+					"facts": [
+						[
+							"Born",
+							"1927, Żytniowice, Pińsk, Poland"
+						],
+						[
+							"Parents",
+							"Arseniusz Malejczuk and Teodozja Nałomczyk"
+						],
+						[
+							"Work",
+							"Rolnik (farmer)"
+						],
+						[
+							"Languages",
+							"Polish, Russian"
+						],
+						[
+							"Religion",
+							"Greek Catholic"
+						]
+					],
+					"text": [
+						"Jan was 18. The card names his father and gives his mother’s maiden name, which takes the family back a generation.",
+						"The card doesn’t say where he was registered, but the duplicate (19) has the number 96, which was the Knielingen camp in Karlsruhe (E). The “607” near the bottom is a later note: it was the number of the Böblingen camp (F), where he was sent in 1946.",
+						"The stamps on the back record that he was screened and accepted as a displaced person. Across the front is another stamp, “Emigrated to,” with “Canada” and what looks like an October date written in."
+					],
+					"cite": "Registration card of Jan Malejczuk, 3.1.1.1",
+					"doc": 68150056
+				},
+				{
+					"title": "Stefania’s registration card",
+					"date": "October 3, 1945",
+					"images": [
+						{
+							"file": "stefania-dp-card-front",
+							"alt": "Front of Stefania Malejczuk’s DP registration card, signed S. Malejczuk",
+							"note": "Front"
+						},
+						{
+							"file": "stefania-dp-card-back",
+							"alt": "Back of Stefania’s card, with a handwritten note that she left for Canada",
+							"note": "Back"
+						}
+					],
+					"facts": [
+						[
+							"Born",
+							"February 10, 1925, Żytniowice, Pińsk, Poland"
+						],
+						[
+							"Parents",
+							"Arseniusz Malejczuk and Teodozja Nałomczyk"
+						],
+						[
+							"Languages",
+							"Polish, Russian"
+						],
+						[
+							"Religion",
+							"Greek Catholic"
+						]
+					],
+					"text": [
+						"Same parents, same village, so this is Jan’s sister. She was 20. Their registration numbers are consecutive, GB076318 and GB076319, and the same clerk signed both cards on the same day.",
+						"The red stamp on the back gives her later numbers. Below it is the last note, that she was resettled to Canada on December 28, 1950."
+					],
+					"cite": "Registration card of Stefania Malejczuk, 3.1.1.1",
+					"doc": 68150089
+				},
+				{
+					"title": "Nick’s registration card",
+					"date": "January 28, 1946",
+					"images": [
+						{
+							"file": "nick-dp-card-1946",
+							"alt": "DP registration card of Mikołaj Kowerczuk, filled in with neat blue capitals"
+						}
+					],
+					"facts": [
+						[
+							"Name",
+							"Mikołaj Kowerczuk"
+						],
+						[
+							"Born",
+							"September 13, 1923, Żytniowice, Pińsk, Poland"
+						],
+						[
+							"Parents",
+							"Arseń Kowerczuk and Fidosa"
+						],
+						[
+							"Work",
+							"Szofer (driver)"
+						],
+						[
+							"Religion",
+							"Greek Catholic"
+						],
+						[
+							"Camp",
+							"Knielingen, in Karlsruhe"
+						]
+					],
+					"text": [
+						"We know this is Jan and Stefania’s brother from his parents’ names. Arseń is a short form of Arseniusz, and Fidosa is a form of Teodozja. The card gives his father the surname Kowerczuk too, and leaves out his mother’s maiden name.",
+						"The rest fits. He was born in the same small village and was living there in 1938, like Jan and Stefania. Jan’s obituary (A) names a brother Mikolaj, and Nick Kowerczuk, born 1923, is buried with Jan and Stefania in Red Lake (B)."
+					],
+					"cite": "Registration card of Mikołaj Kowerczuk, 3.1.1.1",
+					"doc": 67823719
+				}
+			]
+		},
+		{
+			"id": "karlsruhe",
+			"title": "Part 2: Karlsruhe",
+			"when": "1946",
+			"intro": "All three were in the camp for Polish DPs at the Forstner barracks in Karlsruhe.",
+			"items": [
+				{
+					"title": "Jan and Stefania in the camp register",
+					"date": "1946",
+					"images": [
+						{
+							"file": "jan-stefania-camp-book-1946",
+							"alt": "Page 46 of the camp book, with the lines for Stefania and Jan Malejczuk lit and the rest blurred"
+						}
+					],
+					"reads": [
+						"1354. Malejczuk, Stefania, 15.2.1925. Böblingen 23.11.46",
+						"1355. Malejczuk, Jan, 18.7.1927. Böblingen 23.11.46"
+					],
+					"text": [
+						"The last column says where each person went next. Many others on this page are marked Polska, meaning they went back to Poland. Żytnowicze was by then in the Soviet Union.",
+						"Jan and Stefania were sent to the camp at Böblingen, near Stuttgart, on November 23, 1946."
+					],
+					"cite": "Folder 165, Karlsruhe, 3.1.1.2",
+					"doc": 81996656
+				},
+				{
+					"title": "Nick in the same register",
+					"date": "1946",
+					"images": [
+						{
+							"file": "nick-camp-book-1946",
+							"alt": "Page 34 of the camp book, with the line for Mikołaj Kowerczuk lit and the rest blurred"
+						}
+					],
+					"reads": [
+						"1001. Kowerczuk, Mikolaj, 13.9.1923. Böblingen 23.11.46"
+					],
+					"text": [
+						"Nick is listed under K, twelve pages earlier. He went to the same camp on the same day."
+					],
+					"cite": "Folder 165, Karlsruhe, 3.1.1.2",
+					"doc": 81996643
+				},
+				{
+					"title": "Letter about the register",
+					"date": "March 14, 1949",
+					"images": [
+						{
+							"file": "karlsruhe-letter-1949",
+							"alt": "A typed letter from H. Cyran of the International Tracing Service in Karlsruhe"
+						}
+					],
+					"text": [
+						"This letter came with the register that documents 4 and 5 are pages of. An officer of the International Tracing Service, now the Arolsen Archives, writes that the camp’s old registration book was found in a basket in the barracks, and that he had it copied because the information in it was valuable. The pages above are from that copy."
+					],
+					"cite": "Folder 165, Karlsruhe, 3.1.1.2",
+					"doc": 81996610
+				},
+				{
+					"title": "List of registration and identity numbers",
+					"date": "Undated",
+					"images": [
+						{
+							"file": "jan-stefania-camp-numbers",
+							"alt": "A typed list of names and numbers, with the lines for Stefania and Jan Malejczuk lit",
+							"note": "The list"
+						},
+						{
+							"file": "second-numbers-detail",
+							"alt": "Close-up of the top of Jan’s and Stefania’s 1945 cards, showing 166922 and 166984 written beside the registration number and crossed out",
+							"note": "Top of the 1945 cards: 166922 on Jan’s, 166984 on Stefania’s, both crossed out"
+						}
+					],
+					"reads": [
+						"83. Malejczuk Stefania, G.B.076319, 166984",
+						"85. Malejczuk Jan, G.B.076318, 166922"
+					],
+					"text": [
+						"The first number is the registration number from their 1945 cards. The second is on those cards too, but it’s easy to miss: it’s handwritten just to the right of the registration number boxes, and was later crossed out.",
+						"The second number is probably from an identity card issued to them later. See “What the numbers mean” below."
+					],
+					"cite": "Folder 165, Karlsruhe, 3.1.1.2",
+					"doc": 81996555
+				}
+			]
+		},
+		{
+			"id": "australia",
+			"title": "Part 3: Lists for Australia",
+			"when": "March–May 1950",
+			"intro": "Jan and Stefania were selected for resettlement on February 23, 1950. They were put on three train lists from the Butzbach center, whose files are for Australia, and crossed out of all three.",
+			"items": [
+				{
+					"title": "March list",
+					"date": "March 1950",
+					"images": [
+						{
+							"file": "jan-train-list-march-1950",
+							"alt": "Train list with Jan’s line lit and crossed out",
+							"note": "Jan"
+						},
+						{
+							"file": "stefania-train-list-march-1950",
+							"alt": "Train list with Stefania’s line lit and crossed out",
+							"note": "Stefania"
+						}
+					],
+					"reads": [
+						"30. 629099 Malejczuk, Jan, Poland, R.Cath., 18.Jun.1927, Polesie, Boeblingen",
+						"68. 629100 Malejczuk, Stefania, Poland, Orth., 10.Feb.1925, Polesie, Boeblingen"
+					],
+					"text": [
+						"These are the first documents after the 1945–46 cards to give a religion, and the first that don’t say Greek Catholic. Jan is listed as Roman Catholic and Stefania as Orthodox, in the same month.",
+						"629099 and 629100 are their application numbers, and they stay the same on every list from here on, including the ones for Canada. See “What the numbers mean” for how we know whose they are."
+					],
+					"cite": "Nominal rolls done at Butzbach, March 16–31, 1950, 3.1.3, ref. 8307390",
+					"doc": 81712688,
+					"docNote": "Jan’s page"
+				},
+				{
+					"title": "April list",
+					"date": "April 1950",
+					"images": [
+						{
+							"file": "jan-train-list-april-1950",
+							"alt": "Train list with Jan’s line lit and crossed out",
+							"note": "Jan"
+						},
+						{
+							"file": "stefania-train-list-april-1950",
+							"alt": "Train list with Stefania’s line lit and crossed out",
+							"note": "Stefania"
+						}
+					],
+					"reads": [
+						"21. 629099 Malejczuk, Jan, Poland, Rom.Cath., 18.June 1927, Zytnowice, Boeblingen",
+						"133. 629100 Malejczuk, Stefania, Poland, Orth., 10.Feb.1925, Zytnowicze, Boeblingen"
+					],
+					"text": [
+						"Listed and crossed out again."
+					],
+					"cite": "Nominal rolls done at Butzbach, April 1950, 3.1.3",
+					"doc": 81712767,
+					"docNote": "Jan’s page"
+				},
+				{
+					"title": "May list",
+					"date": "May 1950",
+					"images": [
+						{
+							"file": "jan-train-list-may-1950",
+							"alt": "Train list headed Group resettlement to Australia via Bremen, with Jan’s line lit and crossed out",
+							"note": "Jan"
+						},
+						{
+							"file": "stefania-train-list-may-1950",
+							"alt": "Train list with Stefania’s line lit and crossed out",
+							"note": "Stefania"
+						}
+					],
+					"reads": [
+						"8. 629099 Malejczuk, Jan, Poland, R.Cath., 18.Jun.1927, Zytnowice, Boeblingen",
+						"15. 629100 Malejczuk, Stefania, Poland, Orth., 10.Feb.1925, Zytnowicze, Boeblingen"
+					],
+					"text": [
+						"The heading on Jan’s page reads “Group resettlement to Australia via Bremen,” for laborers. Both were crossed out a third time. The lists don’t say why."
+					],
+					"cite": "Nominal rolls done at Butzbach, May 16 – June 2, 1950, 3.1.3, ref. 8307430"
+				}
+			]
+		},
+		{
+			"id": "canada",
+			"title": "Part 4: Leaving for Canada",
+			"when": "October 1950 – November 1951",
+			"intro": "Jan left first, then Stefania, then Nick.",
+			"items": [
+				{
+					"title": "Jan’s departure list",
+					"date": "October 4, 1950",
+					"images": [
+						{
+							"file": "jan-miners-roll-october-1950",
+							"alt": "International Refugee Organization roll for Canada Hard Rock Miners, with Jan’s line lit"
+						}
+					],
+					"reads": [
+						"20. 629099 Malejczuk, Jan, Poland, Orth., 18.Jun.27, Zytnovice, Poland, Miner"
+					],
+					"text": [
+						"Jan is listed under the scheme “Canada Hard Rock Miners,” leaving the Ludwigsburg resettlement center for Bremen. He is now listed as Orthodox."
+					],
+					"cite": "Nominal rolls done at Ludwigsburg, October 2–5, 1950, 3.1.3, ref. 8312160",
+					"doc": 81746620
+				},
+				{
+					"title": "Jan’s ship list",
+					"date": "October 9–11, 1950",
+					"images": [
+						{
+							"file": "jan-ship-list-october-1950",
+							"alt": "Page 35 of a passenger list, with Jan’s line lit"
+						}
+					],
+					"reads": [
+						"1728. 629099 Malejczuk, Jan, POL, Orth., single, male, 23, Miner"
+					],
+					"text": [
+						"The page doesn’t name the ship. The folder it’s in covers two, the USS General Ballou and the USS General Langfitt, so he sailed on one of them."
+					],
+					"cite": "Nominal rolls done at Bremen-Grohn, October 9–11, 1950, 3.1.3, ref. 8303380",
+					"doc": 81672380
+				},
+				{
+					"title": "Stefania on the Böblingen camp list",
+					"date": "Autumn 1950",
+					"images": [
+						{
+							"file": "stefania-boeblingen-list-1950",
+							"alt": "Böblingen camp list with Stefania’s line lit"
+						}
+					],
+					"reads": [
+						"521. Malejczuk, Stefania, 10.02.25, 908311"
+					],
+					"text": [
+						"Stefania was moved to the Ludendorff barracks in Neu-Ulm. The ditto marks on her line repeat the words above it, which list her as Polish and Roman Catholic."
+					],
+					"cite": "Folder 63, DP Böblingen, Polish Camp, 3.1.1.2",
+					"doc": 81971466
+				},
+				{
+					"title": "Stefania’s later cards",
+					"date": "October – December 1950",
+					"images": [
+						{
+							"file": "stefania-resettlement-card-1950",
+							"alt": "Orange assembly center card for Stefania with Res. to Canada written in red",
+							"note": "Assembly center card"
+						},
+						{
+							"file": "stefania-dp-card-1950",
+							"alt": "A later registration card for Stefania, with a penciled note about Canada",
+							"note": "Her second registration card"
+						}
+					],
+					"text": [
+						"The orange card records her last moves: from Böblingen on October 30, to the Ludwigsburg resettlement center on December 4, and to Canada on December 28, 1950.",
+						"The second card is mostly blank. It lists her as Roman Catholic."
+					],
+					"cite": "Cards of Stefania Malejczuk, 3.1.1.1",
+					"doc": 68150090,
+					"docNote": "second registration card"
+				},
+				{
+					"title": "Stefania’s departure list",
+					"date": "December 28, 1950",
+					"images": [
+						{
+							"file": "stefania-canada-roll-december-1950",
+							"alt": "International Refugee Organization roll for Canada with a single name on it, Stefania Malejczuk"
+						}
+					],
+					"reads": [
+						"1. 629100 Malejczuk, Stefania, Poland, Orth., 10.Feb.25, Zytnowice, Poland, Domestic"
+					],
+					"text": [
+						"She is the only person on this list. The scheme is “Canada Domestic Rural.”"
+					],
+					"cite": "Nominal rolls done at Ludwigsburg, December 27–29, 1950, 3.1.3, ref. 8312210",
+					"doc": 81746995
+				},
+				{
+					"title": "Stefania’s ship list",
+					"date": "January 7–8, 1951",
+					"images": [
+						{
+							"file": "stefania-ship-list-january-1951",
+							"alt": "Page 5 of a passenger list for Canada, with Stefania’s entry at the bottom"
+						}
+					],
+					"reads": [
+						"1419. 629100 Malejczuk, Stefania, POL, Orth., single, female, 25, Zytnowice, Domestic"
+					],
+					"text": [
+						"Her entry is the last on the page, under “Farm Domestic.” The only ship named for this folder is the USS General Ballou, so that is probably the one she took."
+					],
+					"cite": "Nominal rolls done at Bremen-Grohn, January 7–8, 1951, 3.1.3, ref. 8303590"
+				},
+				{
+					"title": "Nick’s departure list",
+					"date": "Late 1951",
+					"images": [
+						{
+							"file": "nick-departure-list-1951",
+							"alt": "International Refugee Organization departure list with Nick’s line lit"
+						}
+					],
+					"reads": [
+						"94. 629011 Kowerczuk, Mikolaj, Poland, Orth., 13.Sep.23, Zytnowicze/Poland, Driver, Sindelfingen"
+					],
+					"text": [
+						"Nick left almost a year after Stefania. His address is in Sindelfingen, next to Böblingen."
+					],
+					"cite": "Nominal roll, Ludwigsburg, 1951, 3.1.3",
+					"doc": 81748452
+				},
+				{
+					"title": "Nick’s ship list",
+					"date": "November 26, 1951",
+					"images": [
+						{
+							"file": "nick-ship-list-1951",
+							"alt": "Page 51 of the passenger list of the S.S. Anna Salen, with Nick’s line lit"
+						}
+					],
+					"reads": [
+						"1225. 629011 Kowerczuk, Mikolay, POL, Orth., single, male, 13.9.23, 28, Zytnowicze, Driver"
+					],
+					"text": [
+						"The ship is named at the top: S.S. Anna Salen, to Canada."
+					],
+					"cite": "Passenger list, S.S. Anna Salen, 3.1.3",
+					"doc": 81682835
+				}
+			]
+		},
+		{
+			"id": "duplicates",
+			"title": "Part 5: Duplicate cards",
+			"when": "1945",
+			"intro": "",
+			"items": [
+				{
+					"title": "Duplicates of Jan’s and Stefania’s cards",
+					"date": "October 3, 1945",
+					"images": [
+						{
+							"file": "jan-dp-card-duplicate",
+							"alt": "Front and back of a duplicate of Jan’s registration card",
+							"note": "Jan"
+						},
+						{
+							"file": "stefania-dp-card-duplicate",
+							"alt": "Front and back of a duplicate of Stefania’s registration card",
+							"note": "Stefania"
+						}
+					],
+					"text": [
+						"Made on the same day as the originals. Both have “96” as the assembly center number, which was the Knielingen camp in Karlsruhe (E).",
+						"The birthdays are different: July 18 instead of June 18 for Jan, and February 15 instead of February 10 for Stefania. The camp register (4) has the same two dates."
+					],
+					"cite": "Duplicate registration cards of Jan and Stefania Malejczuk, 3.1.1.1",
+					"doc": 68150057,
+					"docNote": "Jan’s; Stefania’s is 68150091"
+				}
+			]
+		}
+	]
+}
