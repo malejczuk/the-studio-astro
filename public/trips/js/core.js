@@ -35,7 +35,7 @@ const line = (m, v) =>
 const EMBED = new URLSearchParams(location.search).has('embed');
 document.body.classList.toggle('embed', EMBED);
 
-// Example shown only while no trip is saved
+// Example shown only when someone asks for it. The planner itself opens blank
 // The route matches the Albania page's map, plus the flights. No start date: exact dates stay private
 const EX = {
 	name: 'Summer Vacation 2026',

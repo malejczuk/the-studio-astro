@@ -89,15 +89,19 @@ async function flush() {
 	}
 }
 const nid = () => 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-function create() {
-	if (EMBED) return;
+// A blank trip, kept on the device only once something in it changes
+function emptyTrip() {
 	const id = nid();
 	S.trips.set(id, { name: 'My trip', start: '', made: Date.now(), stops: [] });
-	S.cur = id;
+	return id;
+}
+function create() {
+	if (EMBED) return;
+	S.cur = emptyTrip();
 	S.sel = S.day = S.close = -1;
 	S.undo = [];
 	all();
-	return id;
+	return S.cur;
 }
 $('new').onclick = () => {
 	if (shared()) leaveShared();
@@ -107,7 +111,24 @@ $('new').onclick = () => {
 	fit();
 	$('name').select();
 };
+// The example is offered on a trip without stops, and "Make my own" goes back to that trip
+let from = null;
+$('showex').onclick = () => {
+	from = S.cur;
+	S.cur = null;
+	S.sel = S.day = S.close = -1;
+	all();
+	fit();
+	$('side').scrollTop = 0;
+};
 $('mine').onclick = () => {
+	if (isEx() && S.trips.has(from)) {
+		S.cur = from;
+		S.sel = S.day = S.close = -1;
+		all();
+		fit();
+		return;
+	}
 	leaveShared();
 	create();
 	fit(0);
@@ -162,6 +183,6 @@ $('del').onclick = async () => {
 	fit();
 };
 const newest = () => {
-	S.cur = [...S.trips].filter((x) => x[0] !== 'shared').sort((a, b) => b[1].made - a[1].made)[0]?.[0] ?? null;
+	S.cur = [...S.trips].filter((x) => x[0] !== 'shared').sort((a, b) => b[1].made - a[1].made)[0]?.[0] ?? (EMBED ? null : emptyTrip());
 	S.sel = S.day = S.close = -1;
 };

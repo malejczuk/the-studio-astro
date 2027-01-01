@@ -33,7 +33,7 @@ function list() {
 				);
 			})
 			.join('') ||
-		(isEx() ? '' : '<li class="mut">No stops yet. Add your first city above, or paste the whole list.</li>');
+		'<li class="mut">No stops yet. Add your first city above, or paste the whole list.</li>';
 	if ($('vq')) {
 		combo(
 			$('vq'),
@@ -188,13 +188,15 @@ function panel() {
 		? 'Someone shared this trip with you.'
 		: 'This is an example route. Tap any dot to look around.';
 	$('keepit').hidden = !sh;
-	$('bar').hidden = ex || (sh && S.trips.size < 2);
+	const only = e && !t.stops.length && S.trips.size < 2; // nothing to switch to, leave or delete yet
+	$('bar').hidden = ex || only || (sh && S.trips.size < 2);
+	$('showex').hidden = !e || t.stops.length > 0;
 	$('new').hidden = !(S.edit && S.ready);
 	$('share').hidden = $('video').hidden = t.stops.length < 1;
 	$('view').hidden = !t.stops.length && !e;
 	$('safe').hidden = !e;
 	$('find').hidden = !e;
-	$('del').hidden = !e;
+	$('del').hidden = !e || only;
 	$('sd').hidden = !e;
 	$('name').hidden = !e;
 	$('h').hidden = e;
@@ -208,6 +210,7 @@ function panel() {
 		.join('');
 	$('pick').value = S.cur ?? '';
 	$('undo').disabled = !S.undo.length;
+	$('undo').hidden = !t.stops.length && !S.undo.length;
 	const n = t.stops,
 		cn = core(t),
 		ls = lands(t),

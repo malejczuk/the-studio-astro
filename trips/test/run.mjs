@@ -397,8 +397,17 @@ const ready = async (page) => {
 try {
 	const { context, page } = await phone();
 	await page.goto(home);
+	const blank = () => page.evaluate(() => !document.getElementById('showex').hidden && !trip().stops.length && !document.getElementById('q').closest('[hidden]'));
+	check('a first visit opens a blank trip', await until(blank), await page.textContent('#side'));
+	check('the example button is in view', await page.evaluate(() => document.getElementById('showex').getBoundingClientRect().bottom <= innerHeight));
+	await page.click('#showex');
 	await ready(page);
-	check('the example can be shared', await page.isVisible('#share'));
+	check('the example can be opened and shared', (await page.isVisible('#share')) && (await page.textContent('#h')) === 'Summer Vacation 2026');
+	await press(page, 'mine');
+	check('“Make my own” goes back to the blank trip', (await blank()) && (await page.evaluate(() => S.trips.size)) === 1);
+	check('looking around saves nothing', (await saved(page)).length === 0);
+	await page.fill('#name', 'First trip');
+	check('a blank trip is saved once it changes', await until(async () => (await saved(page))[0]?.name === 'First trip'));
 
 	await page.evaluate((t) => (localStorage['route-map-trips'] = JSON.stringify({ a: t })), sample);
 	await page.reload();

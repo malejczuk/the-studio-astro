@@ -64,7 +64,7 @@ h1{font-weight:800;font-size:30px;line-height:1.1;margin:4px 0}
 .grip{touch-action:none;width:28px;height:44px;display:grid;place-items:center;color:var(--mut)}.grip svg{width:10px;fill:currentColor}
 .star{color:#c98a00;font-size:21px;line-height:1}button.star{border:0;background:none;width:34px;min-height:44px;padding:0;color:var(--mut)}button.star[aria-pressed=true]{color:light-dark(#c98a00,#ffd23f)}
 .hb{grid-column:2/-1;font-size:14px;color:var(--mut);padding:0 0 6px 4px}.hb button{border:0;background:none;min-height:32px;padding:0;color:var(--ink);text-decoration:underline;font-size:14px}
-#lands{list-style:none;margin:0;padding:0;display:grid;gap:6px}#lands li{display:grid;grid-template-columns:30px auto 1fr;gap:10px;align-items:center}#lands .mut{text-align:right}#lands:empty,#favs:empty{display:none}
+#lands{list-style:none;margin:0;padding:0;display:grid;gap:6px}#lands li{display:grid;grid-template-columns:30px auto 1fr;gap:10px;align-items:center}#lands .mut{text-align:right}#lands:empty,#favs:empty,#stats:empty,#modes:empty,#prof:empty{display:none}
 .fl{width:30px;height:20px;display:block;border-radius:2px;box-shadow:0 0 0 1px var(--line)}
 #favs{display:flex;flex-wrap:wrap;gap:0 4px;align-items:center}#favs button{border:0;background:none;padding:4px 6px;font-weight:600}
 .stop.on{background:var(--soft)}.stop.over{box-shadow:0 -3px 0 var(--red)}
@@ -97,7 +97,7 @@ h1{font-weight:800;font-size:30px;line-height:1.1;margin:4px 0}
  <div id="modes" class="rt"></div>
  <div id="prof" class="rt"></div>
  <div id="find" class="rt"><input id="q" type="text" role="combobox" aria-expanded="false" aria-controls="hits" aria-autocomplete="list" autocomplete="off" aria-label="Add a city" placeholder="Add a city, e.g. Hanoi"><ul id="hits" role="listbox" hidden></ul>
-  <div class="row" style="margin-top:8px"><button id="paste">Paste a list</button><button id="undo" disabled>Undo</button></div></div>
+  <div class="row" style="margin-top:8px"><button id="paste">Paste a list</button><button id="showex" hidden>Show example trip</button><button id="undo" disabled>Undo</button></div></div>
  <ol id="stops" class="rt"></ol>
  <div class="row"><button id="del" class="plain">Delete trip</button><span id="msg" class="mut" role="status"></span></div>
  <div class="seg" id="unit" role="group" aria-label="Units"><button value="km">Kilometers, meters</button><button value="mi">Miles, feet</button></div>
