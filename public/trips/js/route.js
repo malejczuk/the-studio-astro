@@ -2,6 +2,19 @@
 
 // Side panel
 let dragged = false;
+// The buttons on a leg, and the search box one of them opens. Pressing that one again closes it
+function adders(i) {
+	const on = S.via === i,
+		what = S.ins ? 'Add a stop here' : 'Passing through',
+		b = (id, ins, text) =>
+			`<button class="addv" id="${id}${i}" data-v="${i}"${ins ? ' data-ins="1"' : ''} aria-expanded="${on && S.ins === ins}" aria-label="${ins ? 'Add a stop' : 'Add a place you pass through'} between ${esc(trip().stops[i - 1].n)} and ${esc(trip().stops[i].n)}">${text}</button>`;
+	return (
+		`<span class="adds">${b('p', true, '+ stop')}${b('w', false, '+ via')}</span>` +
+		(on
+			? `<div class="vq"><input id="vq" type="text" role="combobox" aria-expanded="false" aria-controls="vhits" autocomplete="off" aria-label="${what}" placeholder="${what}…"><ul class="hits" id="vhits" role="listbox" hidden></ul></div>`
+			: '')
+	);
+}
 function list() {
 	const t = trip(),
 		e = can(),
@@ -29,7 +42,7 @@ function list() {
 									: ICON[s.mode]
 										? `<span class="md">${icon(s.mode)}${MODES[s.mode]}</span>`
 										: ''
-							}<span class="km">${far(legMi(t, i))}${counted(t, i) ? '' : ', not counted'}</span>${(s.via || []).map((v, j) => (v.quiet && !e ? '' : `<span class="via">via ${esc(v.n)}${e ? `<button class="vh" data-vh="${i},${j}" aria-label="${v.quiet ? 'Show' : 'Hide'} ${esc(v.n)} on the map">${v.quiet ? 'Show on map' : 'Hide on map'}</button><button data-vx="${i},${j}" aria-label="Remove ${esc(v.n)}">×</button>` : ''}</span>`)).join('')}${e ? (S.via === i ? `<div class="vq"><input id="vq" type="text" role="combobox" aria-expanded="false" aria-controls="vhits" autocomplete="off" aria-label="Passing through" placeholder="Passing through…"><ul class="hits" id="vhits" role="listbox" hidden></ul></div>` : `<button class="addv" id="w${i}" data-v="${i}">+ via</button>`) : ''}</div></li>`
+							}<span class="km">${far(legMi(t, i))}${counted(t, i) ? '' : ', not counted'}</span>${(s.via || []).map((v, j) => (v.quiet && !e ? '' : `<span class="via">via ${esc(v.n)}${e ? `<button class="vh" data-vh="${i},${j}" aria-label="${v.quiet ? 'Show' : 'Hide'} ${esc(v.n)} on the map">${v.quiet ? 'Show on map' : 'Hide on map'}</button><button data-vx="${i},${j}" aria-label="Remove ${esc(v.n)}">×</button>` : ''}</span>`)).join('')}${e ? adders(i) : ''}</div></li>`
 						: '') +
 					`<li class="stop${i === S.sel ? ' on' : ''}" data-s="${i}"><span class="dot"><i class="${fut ? 'fut' : ''}" style="width:${r}px;height:${r}px"></i></span><button class="nm" id="s${i}" data-go="${i}"><b>${esc(s.n)}</b><span class="mut">${esc([s.r, s.c].filter(Boolean).join(', '))}${s.trips?.length ? `<br>${pl(s.trips.length, 'day trip')}` : ''}${s.hikes?.length ? `<br>${pl(s.hikes.length, 'hike')}, ${hk(d3.sum(s.hikes, (x) => x.km))}` : ''}</span></button><span class="days">${ds && known(t, i) && ds[i][0] <= now && now < ds[i][1] ? '<em>You’re here</em>' : ''}${stay(t, i) ? `<b>${stay(t, i)}</b>` : ''}<span>${s.days ? pl(s.days, 'night') : timed(t) && s.days === 0 ? 'passing' : ''}</span></span>${e ? `<button class="star" id="f${i}" data-f="${i}" aria-pressed="${!!s.star}" aria-label="Favorite ${esc(s.n)}">${s.star ? '★' : '☆'}</button><span class="grip" title="Drag to reorder" aria-hidden="true"><svg viewBox="0 0 10 16"><circle cx="2" cy="2" r="1.500"/><circle cx="8" cy="2" r="1.500"/><circle cx="2" cy="8" r="1.500"/><circle cx="8" cy="8" r="1.500"/><circle cx="2" cy="14" r="1.500"/><circle cx="8" cy="14" r="1.500"/></svg></span>` : s.star ? '<span class="star">★</span>' : ''}${isHome(t, i) ? `<div class="hb">Not counted in the totals${e ? ` <button data-h="${i}" data-on="">Count it</button>` : ''}</div>` : e && t.stops.length > 2 && (!i || i === t.stops.length - 1) && s.cc !== t.stops[i ? i - 1 : 1].cc ? `<div class="hb"><button data-h="${i}" data-on="1">Leave out of totals</button></div>` : ''}</li>`
 				);
@@ -40,9 +53,9 @@ function list() {
 		combo(
 			$('vq'),
 			$('vhits'),
-			() => [t.stops[S.via - 1], true],
-			(x) => addVia(S.via, x),
-			(x) => startPin(x, -1, S.via),
+			() => [t.stops[S.via - 1], !S.ins],
+			(x) => (S.ins ? insert : addVia)(S.via, x),
+			(x) => (S.ins ? startPin(x, -1, -1, S.via) : startPin(x, -1, S.via)),
 		);
 		$('vq').onkeydown = ((f) => (k) => {
 			if (k.key === 'Escape' && $('vhits').hidden) {
@@ -51,7 +64,7 @@ function list() {
 			} else f(k);
 		})($('vq').onkeydown);
 		$('vq').focus({ preventScroll: true });
-	} else if (fo && /^[mswf]\d/.test(fo)) $(fo)?.focus({ preventScroll: true });
+	} else if (fo && /^[mpswf]\d/.test(fo)) $(fo)?.focus({ preventScroll: true });
 }
 function addVia(i, x) {
 	const { days, mode, ...q } = x;
@@ -71,7 +84,8 @@ $('stops').addEventListener('click', (e) => {
 		q = e.target.closest('[data-vh]'),
 		f = e.target.closest('[data-f]'),
 		h = e.target.closest('[data-h]');
-	if (dragged) return;
+	// A search result has its own handler, and its data-h is not the one on “Count it”
+	if (dragged || e.target.closest('.hits')) return;
 	if (f)
 		edit((t) => {
 			const s = t.stops[+f.dataset.f];
@@ -95,8 +109,13 @@ $('stops').addEventListener('click', (e) => {
 		});
 		say(quiet ? `${n} shows on the map again.` : `${n} is hidden. The route still goes that way.`);
 	} else if (v) {
-		S.via = +v.dataset.v;
+		const i = +v.dataset.v,
+			ins = !!v.dataset.ins;
+		S.via = S.via === i && S.ins === ins ? -1 : i;
+		S.ins = ins;
 		list();
+		// Leave room under the box for the places it finds
+		if (phone()) $('vq')?.scrollIntoView({ block: 'start' });
 	} else if (g) select(+g.dataset.go);
 });
 $('stops').addEventListener('change', (e) => {

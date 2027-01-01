@@ -25,6 +25,7 @@ How it fits together:
 - A stop's `days` (nights) is `null` until someone sets it, and new stops start that way. `0` means passing through. Dates and day numbers after a blank stop are unknown: check `known()` in `core.js` before showing one.
 - Don't redraw a form while someone is typing in it.
 - A stop is planned in one place, the Itinerary (`js/days.js`): dates, nights, things to do, notes, hikes and day trips. Its card on the map (`js/card.js`) shows them and links there with "Edit in itinerary". Don't add a second place to edit them: Kristoff found two confusing.
+- "+ stop" on a leg in the Route list adds a stop in between, through `insert()` in `places.js`. The new stop's leg is a guess ("Not set" or plane), the leg after it keeps its mode, and via points go to the side they fit.
 - A `via` point with `quiet: true` ("Hide on map") only bends the route: no dot, no name, and no detour in to the place and back.
 - Share links hold the whole trip after `#t=`. Links already sent must keep working, so only add optional fields.
 - "Hide my dates" in the Share dialog uses `undated()` in `core.js`, which takes every date out of the link itself. A new field that holds a date must be removed there too. A trip without dates shows "Days 5–10" where dates would be. Days are counted from 0 everywhere, Kristoff's choice.
@@ -32,7 +33,7 @@ How it fits together:
 - "View options" on the map holds Satellite or Map (Satellite by default), Provinces (on by default) and Scale dots (off by default). A new map setting goes in there, not in the row of buttons.
 - The storage key `route-map-trips` must not change, or people lose their trips.
 - `land` is the saved name of the travel mode "Not set", the default. It was "By land" at first, so old trips and links use it. It has no icon: check `ICON[mode]`.
-- Bus, car, motorcycle and "Not set" legs follow roads from `roads.json` (Natural Earth, main roads only), and train legs follow `rails.json` (Natural Earth railroads), found on the device by `js/roads.js`. A leg with no route there is drawn straight.
+- Bus, car, motorcycle and "Not set" legs follow roads from `roads.json` (Natural Earth, main roads only), and train legs follow `rails.json` (Natural Earth railroads, freight lines included), found on the device by `js/roads.js`. A leg with no route there is drawn straight. A train between two places in one country stays in that country if it can.
 - `sw.js` keeps map data and libraries on the device. After changing any `.json`, `sat/` or `lib/` file, raise `V` there.
 
 ### Embed mode

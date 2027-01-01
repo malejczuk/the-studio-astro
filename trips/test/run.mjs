@@ -445,6 +445,63 @@ async function planTests() {
 	await page.screenshot({ path: path.join(out, 'plan-card.png') });
 	await context.close();
 }
+// A stop can go between two others, from the leg that joins them
+async function insertTests() {
+	const { page, context } = await phone();
+	await page.goto(home);
+	await page.evaluate((t) => (localStorage['route-map-trips'] = JSON.stringify({ a: t })), sample);
+	await page.reload();
+	await ready(page);
+	// On the way from Évora to Lagos: one place before the new stop, one after it
+	await page.evaluate(() => {
+		const at = (n, lat, lon) => ({ ...spot({ n, lat, lon }) });
+		edit((t) => ((t.stops[3].mode = 'bus'), (t.stops[3].via = [at('Near Évora', 38.45, -7.9), at('Near Lagos', 37.2, -8.6)])));
+	});
+	const names = () => page.evaluate(() => trip().stops.map((s) => s.n).join());
+	const add = async (i, text) => {
+		await page.locator('#p' + i).tap();
+		await page.fill('#vq', text);
+		await until(() => page.evaluate(() => loaded > 1 && !!document.querySelector('#vhits [aria-selected=true] b')));
+	};
+	await add(3, 'Beja');
+	const fits = await page.evaluate(() => document.documentElement.scrollWidth === 390 && document.getElementById('side').scrollWidth <= 390);
+	check('the box for a stop in between fits on a phone', fits);
+	await page.screenshot({ path: path.join(out, 'insert-box.png') });
+	await page.locator('#vhits li').first().tap();
+	check('a stop can be added between two others', (await names()) === 'Madrid,Lisbon,Évora,Beja,Lagos,Tangier,Madrid', await names());
+	const got = await page.evaluate(() => trip().stops.slice(3, 5).map((s) => [s.mode, s.days, (s.via || []).map((v) => v.n).join()]));
+	check('its nights are blank, the next leg keeps its mode, and via points stay on their side', JSON.stringify(got) === '[["land",null,"Near Évora"],["bus",4,"Near Lagos"]]', got);
+	check('its card opens', (await page.textContent('#card h2')) === 'Beja' && (await page.isVisible('#todo')));
+	check('and says where to set its nights', (await page.textContent('#tip')).includes('in the itinerary'), await page.textContent('#tip'));
+	await wait(1500);
+	await page.screenshot({ path: path.join(out, 'insert-added.png') });
+	check('and the rest of the trip is as it was', await page.evaluate(() => trip().stops[0].home === true && S.undo.length === 2));
+	await press(page, 'undo');
+	check('undo takes it out again', (await names()) === sample.stops.map((s) => s.n).join() && (await page.evaluate(() => trip().stops[3].via.length)) === 2, await names());
+
+	await page.evaluate(() => edit((t) => (t.stops[3].via = [toStop(best('Beja', t.stops[2]))])));
+	await add(3, 'Beja');
+	await page.locator('#vhits li').first().tap();
+	check('a via point made a stop is not passed twice', await page.evaluate(() => trip().stops[3].n === 'Beja' && !trip().stops[3].via && !trip().stops[4].via));
+	await press(page, 'undo');
+
+	await page.locator('#p3').tap();
+	await page.locator('#p3').tap();
+	check('a second tap closes the box', (await page.locator('#vq').count()) === 0);
+	await page.locator('#w2').tap();
+	await page.fill('#vq', 'Setúbal');
+	await page.locator('#vhits li').first().tap();
+	check('“+ via” still adds a via point', (await names()).split(',').length === 6 && (await page.evaluate(() => trip().stops[2].via[0].n)) === 'Setúbal');
+
+	await page.locator('#p4').tap();
+	await page.fill('#vq', 'Quiet beach');
+	await page.locator('#vhits [data-h=pin]').tap();
+	await page.evaluate(() => dropPin(-6.5, 36.5));
+	check('a place dropped on the map goes in between too', (await names()) === 'Madrid,Lisbon,Évora,Lagos,Quiet beach,Tangier,Madrid', await names());
+	await until(async () => (await saved(page))[0].stops.length === 7, 5000);
+	check('and is saved', (await saved(page))[0].stops[4].n === 'Quiet beach');
+	await context.close();
+}
 const ready = async (page) => {
 	await until(() => page.evaluate(() => !document.getElementById('share').hidden));
 	await wait(2500);
@@ -481,6 +538,13 @@ try {
 		return { train: road(a, b, 'train')?.length, apart: String(road(a, b, 'train')) !== String(road(a, b, 'land')) };
 	});
 	check('trains follow railways, not roads', rail.train > 10 && rail.apart, rail);
+
+	const inCanada = await page.evaluate(() => {
+		const w = road({ lon: -64.7965, lat: 46.0945, cc: 'CA' }, { lon: -73.5878, lat: 45.5088, cc: 'CA' }, 'train');
+		// Every line through Maine passes south of 46.5 here. The Canadian one goes by Edmundston
+		return w && Math.min(...w.filter((p) => p[0] > -70 && p[0] < -68).map((p) => p[1]));
+	});
+	check('a train within Canada does not cut through the US', inCanada > 46.9, inCanada);
 
 	// The road out of Bansko meets the main road at a crossing the source data leaves out
 	const turn = await page.evaluate(() => {
@@ -698,6 +762,7 @@ try {
 	await wait(1200);
 
 	await blankTests();
+	await insertTests();
 	await embedTests(link);
 
 	await context.setOffline(true);

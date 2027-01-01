@@ -63,7 +63,8 @@ const EX = {
 const S = {
 	trips: new Map(),
 	cur: null,
-	via: -1,
+	via: -1, // the leg whose search box is open, by the stop it leads to
+	ins: false, // that box adds a stop, not a via point
 	sel: -1,
 	day: -1,
 	close: -1,
