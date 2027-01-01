@@ -1,5 +1,6 @@
 # Makes public/trips/roads.json from Natural Earth's 1:10m roads (src/ne_10m_roads.geojson), or rails.json from its
 # railroads (src/ne_10m_railroads.geojson) with: python3 roads.py rails. Below, "road" means either.
+# Each railway stretch starts with the country it is in, so a train can stay out of the others.
 # Each entry is one stretch of road between junctions: lon, lat, then steps, in thousandths of a degree.
 import collections, json, math, sys
 
@@ -231,5 +232,36 @@ for junctions in (True, False):  # the second pass picks up rings with no juncti
                 for q, r in zip(p, p[1:]):
                     row += [r[0] - q[0], r[1] - q[1]]
                 out.append(row)
+if RAILS:
+    from shapely import STRtree, points
+    from shapely.geometry import Polygon
+
+    arcs = []
+    for arc in world['arcs']:
+        x = y = 0
+        arcs.append([((x := x + dx) * sx + tx, (y := y + dy) * sy + ty) for dx, dy in arc])
+    code = {n: cc for cc, _, n in json.load(open('../../public/trips/countries.json'))}
+    shapes, names = [], []
+    for g in world['objects']['countries']['geometries']:
+        if not g.get('arcs') or g.get('id') not in code:
+            continue
+        for part in [g['arcs']] if g['type'] == 'Polygon' else g['arcs']:
+            rings = [[q for i in r for q in (arcs[i] if i >= 0 else arcs[~i][::-1])] for r in part]
+            if len(rings[0]) > 3:
+                shapes.append(Polygon(rings[0], [r for r in rings[1:] if len(r) > 3]).buffer(0))
+                names.append(code[g['id']])
+    at, whose = [], []
+    for n, row in enumerate(out):
+        x, y = row[:2]
+        walkway = [(x, y)] + [(x := x + row[i], y := y + row[i + 1]) for i in range(2, len(row), 2)]
+        for (a, b), (c, d) in zip(walkway, walkway[1:]):  # three places along each step
+            for u in (0.2, 0.5, 0.8):
+                at.append(((a + (c - a) * u) / 1000, (b + (d - b) * u) / 1000))
+                whose.append((n, math.hypot(c - a, d - b)))
+    votes = collections.defaultdict(collections.Counter)
+    for p, s in zip(*STRtree(shapes).query(points(at), predicate='intersects')):
+        votes[whose[p][0]][names[s]] += whose[p][1]
+    for n, row in enumerate(out):
+        row.insert(0, votes[n].most_common(1)[0][0] if votes[n] else '')
 json.dump(out, open('../../public/trips/' + ('rails.json' if RAILS else 'roads.json'), 'w'), separators=(',', ':'))
 print(len(lines) - len(links), 'roads,', len(crossed), 'crossings,', len(links), 'joins,', filled, 'gaps,', len(out), 'stretches')
