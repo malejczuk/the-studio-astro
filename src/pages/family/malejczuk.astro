@@ -1,0 +1,373 @@
+---
+// Every Arolsen Archives document found for Jan, Stefania and Nick Malejczuk.
+// The records and their labels are in src/data/malejczuk-records.json.
+import { existsSync } from 'node:fs';
+import sharp from 'sharp';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import data from '../../data/malejczuk-records.json';
+
+interface Item {
+	title: string;
+	date: string;
+	images: { file: string; alt: string; note?: string }[];
+	facts?: string[][];
+	reads?: string[];
+	text: string[];
+	cite: string;
+	doc?: number;
+	docNote?: string;
+}
+
+const ARCHIVE = 'https://collections.arolsen-archives.org/en/document/';
+const sizes: Record<string, { width: number; height: number }> = {};
+let number = 0;
+const parts = data.parts.map((part) => ({ ...part, items: (part.items as Item[]).map((item) => ({ ...item, number: ++number })) }));
+for (const { file } of parts.flatMap((r) => r.items.flatMap((i) => i.images))) {
+	const path = `public/family/malejczuk/${file}.webp`;
+	if (!existsSync(path)) throw new Error(`Missing ${path}`);
+	const { width, height } = await sharp(path).metadata();
+	sizes[file] = { width, height };
+}
+
+const OBITUARY = 'https://www.everestchapels.ca/book-of-memories/2069073/malejczuk-mr-john/view-condolences.php';
+const GRAVE = 'https://www.findagrave.com/memorial/236159775';
+const GUIDE = 'https://eguide.arolsen-archives.org/en/archive/';
+---
+<BaseLayout
+	title="Malejczuk Genealogy"
+	description="Records of Jan, Stefania and Nick, 1945–1951."
+	hidden
+>
+	<div class="records">
+		<h1>Malejczuk Genealogy</h1>
+		<p>
+			Jan and Stefania Malejczuk and their brother, Nick Kowerczuk, were born in Żytnowicze, a village near Pińsk in what was then
+			Poland and is now Belarus. By 1945 they were in Germany, and by the end of 1951 all three had left
+			for Canada. These are the records found so far in the
+			<a href="https://arolsen-archives.org/en/">Arolsen Archives</a>, the German archive on people
+			persecuted or displaced by the Nazis. Tap a picture to see it full size.
+		</p>
+
+		<h2>Family</h2>
+		<table class="stack">
+			<thead><tr><th>Name</th><th>Born and died</th><th>Source</th></tr></thead>
+			<tbody>
+				<tr><td><b>Arseniusz Malejczuk</b><span>Father</span></td><td>Not known. Died before Jan</td><td>1, 2, 3, A</td></tr>
+				<tr><td><b>Teodozja Nałomczyk</b><span>Mother</span></td><td>Not known. Died before Jan</td><td>1, 2, 3, A</td></tr>
+				<tr><td><b>Nick</b> (Mikołaj), surname Kowerczuk</td><td>September 13, 1923 – 1994</td><td>3, A, B</td></tr>
+				<tr><td><b>Stefania</b>, later Pavlichenko</td><td>February 10, 1925 – 2015</td><td>2, A, B</td></tr>
+				<tr><td><b>Jan</b> (John)</td><td>June 18, 1927 – February 21, 2015</td><td>1, A, B</td></tr>
+				<tr><td><b>Aleksander</b></td><td>Not known. Died before Jan</td><td>A</td></tr>
+				<tr><td><b>Zosia</b></td><td>Not known. Died before Jan</td><td>A</td></tr>
+			</tbody>
+		</table>
+		<p class="small">Numbers are the documents below. Letters are under <a href="#sources">Sources</a>.</p>
+
+		<h2>Dates and places</h2>
+		<table class="stack">
+			<thead><tr><th>Dates</th><th>Where</th><th>Source</th></tr></thead>
+			<tbody>
+				<tr><td>Oct 3, 1945</td><td>Jan and Stefania registered as displaced persons at Knielingen, Karlsruhe</td><td>1, 2, 19, E</td></tr>
+				<tr><td>Jan 28, 1946</td><td>Nick registered at the same camp</td><td>3</td></tr>
+				<tr><td>Nov 23, 1946</td><td>All three sent from Karlsruhe to Böblingen</td><td>4, 5</td></tr>
+				<tr><td>Mar–May 1950</td><td>Jan and Stefania listed for Australia, and crossed out</td><td>8–10</td></tr>
+				<tr><td>Oct 1950</td><td>Jan left for Canada through Bremen</td><td>11, 12</td></tr>
+				<tr><td>Oct 30, 1950</td><td>Stefania moved from Böblingen to Neu-Ulm</td><td>13, 14</td></tr>
+				<tr><td>Dec 1950 – Jan 1951</td><td>Stefania left for Canada through Bremen</td><td>14–16</td></tr>
+				<tr><td>Nov 1951</td><td>Nick left for Canada on the <i>Anna Salen</i></td><td>17, 18</td></tr>
+			</tbody>
+		</table>
+
+		<h2>Documents</h2>
+		<p>Many are lists with other people’s details on them, so those lines are blurred.</p>
+
+		{parts.map((part) => (
+			<section id={part.id}>
+				<h3 class="part">{part.title}{part.when && <span>{part.when}</span>}</h3>
+				{part.intro && <p>{part.intro}</p>}
+				{part.items.map((item) => (
+					<article>
+						<div class="head">
+							<h4>{item.number}. {item.title}</h4>
+							<p class="date">{item.date}</p>
+						</div>
+						<div class="scans">
+							{item.images.map((image) => (
+								<figure>
+									<a href={`/family/malejczuk/${image.file}.webp`}>
+										<img src={`/family/malejczuk/${image.file}.webp`} alt={image.alt} {...sizes[image.file]} loading="lazy" decoding="async">
+									</a>
+									{image.note && <figcaption>{image.note}</figcaption>}
+								</figure>
+							))}
+						</div>
+						<div class="text">
+							{item.facts && (
+								<dl>
+									{item.facts.map(([term, value]) => <div><dt>{term}</dt><dd>{value}</dd></div>)}
+								</dl>
+							)}
+							{item.reads && <p class="reads">{item.reads.map((line) => <span>{line}</span>)}</p>}
+							{item.text.map((text) => <p>{text}</p>)}
+							<p class="cite">
+								{item.cite}{item.doc && <>, <a href={ARCHIVE + item.doc}>doc. {item.doc}</a>{item.docNote && ` (${item.docNote})`}</>}, ITS Digital Archive, Arolsen Archives
+							</p>
+						</div>
+					</article>
+				))}
+			</section>
+		))}
+
+		<h2 id="numbers">What the numbers mean</h2>
+		<p>Each office gave them its own number, so the numbers on one document often don’t match another.</p>
+		<table class="stack">
+			<thead><tr><th>Number</th><th>What it is</th><th>Where</th></tr></thead>
+			<tbody>
+				<tr>
+					<td><b>DP registration</b><span>Jan GB076318</span><span>Stefania GB076319</span><span>Nick G10323849</span></td>
+					<td>Given when they were first registered (C).</td>
+					<td>1–3, 7, 19</td>
+				</tr>
+				<tr>
+					<td><b>First identity card</b><span>Jan 166922</span><span>Stefania 166984</span><span>Nick 167007</span></td>
+					<td>Probably the identity card issued by UNRRA, the United Nations agency that ran the camps (C). No document says so directly.</td>
+					<td>1–3, 7</td>
+				</tr>
+				<tr>
+					<td><b>Later identity card</b><span>Jan 605803</span><span>Stefania 908311</span></td>
+					<td>A stamp on the back of Stefania’s card labels hers “UN Id. C. No.” Jan’s is written in the same place as hers, so it’s probably the same kind.</td>
+					<td>1, 2, 13, 14</td>
+				</tr>
+				<tr>
+					<td><b>CM/1 application</b><span>Jan 629099</span><span>Stefania 629100</span><span>Nick 629011</span></td>
+					<td>The number of each person’s application for help from the International Refugee Organization, or IRO (D). It went with the person, not the trip, so it’s the same on the Australia and Canada lists.</td>
+					<td>2, 8–12, 15–18</td>
+				</tr>
+			</tbody>
+		</table>
+
+		<h3>How we know 629099 and 629100 are theirs</h3>
+		<ul>
+			<li><b>Stefania, 629100:</b> her 1945 card has both numbers. GB076319 is on the front. On the back, a stamp gives “CM I No. 629100” and “UN Id. C. No. 908311.”</li>
+			<li><b>Jan, 629099:</b> no document has both of his numbers. The lists put 629099 beside his name, his birth date (June 18, 1927), his village and the Böblingen camp, and it’s the number just before his sister’s.</li>
+		</ul>
+		<figure class="stamp">
+			<a href="/family/malejczuk/stefania-cm1-stamp-detail.webp">
+				<img src="/family/malejczuk/stefania-cm1-stamp-detail.webp" width="1029" height="465" loading="lazy" decoding="async" alt="Close-up of the stamp on the back of Stefania’s 1945 card, with CM I number 629100 and UN identity card number 908311">
+			</a>
+			<figcaption>The stamp on the back of Stefania’s 1945 card (2)</figcaption>
+		</figure>
+
+		<h2>Religion</h2>
+		<p>The documents give three religions, and none mentions a baptism.</p>
+		<table class="stack">
+			<thead><tr><th>Dates</th><th>Listed as</th><th>Source</th></tr></thead>
+			<tbody>
+				<tr><td>1945–1946</td><td>Jan, Stefania and Nick: Greek Catholic</td><td>1, 2, 3, 19</td></tr>
+				<tr><td>Mar–May 1950</td><td>Jan: Roman Catholic<br>Stefania: Orthodox</td><td>8–10</td></tr>
+				<tr><td>Oct 1950</td><td>Jan: Orthodox</td><td>11, 12</td></tr>
+				<tr><td>Late 1950</td><td>Stefania: Roman Catholic</td><td>13, 14</td></tr>
+				<tr><td>Dec 1950 – Jan 1951</td><td>Stefania: Orthodox</td><td>15, 16</td></tr>
+				<tr><td>1951</td><td>Nick: Orthodox</td><td>17, 18</td></tr>
+			</tbody>
+		</table>
+
+		<h2>What we don’t know</h2>
+		<ul>
+			<li><b>Before October 1945:</b> no document found so far says how or when they came to Germany.</li>
+			<li><b>Aleksander and Zosia:</b> we know of them only from Jan’s obituary (A), which names them as his brother and sister and says they died before him. They aren’t in the Arolsen records found so far, and searches of Soviet army records and two Polish wartime databases found no match.</li>
+			<li><b>Their parents:</b> the same obituary says they died before Jan. Nothing found so far says when or where.</li>
+			<li><b>Nick’s surname:</b> he was already Kowerczuk in January 1946. No document explains the change.</li>
+		</ul>
+
+		<h2 id="sources">Sources</h2>
+		<p>Each document’s archive reference is given beside it.</p>
+		<ul>
+			<li><b>A:</b> <a href={OBITUARY}>Obituary of John Malejczuk</a>, Everest of Thunder Bay, 2015</li>
+			<li><b>B:</b> <a href={GRAVE}>Gravestone of Nick, John and Stefania</a>, Red Lake Cemetery, Ontario, on Find a Grave</li>
+			<li><b>C:</b> Arolsen Archives e-Guide, <a href={GUIDE + 'overlay/show/666'}>DP and identity card numbers</a></li>
+			<li><b>D:</b> Arolsen Archives e-Guide, <a href={GUIDE + 'details/168/'}>Application for IRO Assistance (CM/1)</a></li>
+			<li><b>E:</b> <a href="http://www.dpcamps.org/listDPCampsbyTeamNo.pdf">List of DP camps by team number</a>, dpcamps.org: team 96, Knielingen (Karlsruhe)</li>
+			<li><b>F:</b> <a href="http://dpcamps.org/dpcampsGermanyBo.html">DP camps in Germany, Bo</a>, dpcamps.org: assembly center 607, Böblingen</li>
+		</ul>
+	</div>
+</BaseLayout>
+
+<style>
+	.records > p,
+	section > p,
+	.records > ul {
+		max-width: 46rem;
+	}
+	.records a {
+		color: #222;
+		text-decoration: underline;
+		text-underline-offset: 0.15em;
+	}
+	h2 {
+		margin-top: 3.5rem;
+		scroll-margin-top: 1rem;
+	}
+	.small {
+		font-size: 0.95rem;
+	}
+	table {
+		max-width: 60rem;
+		margin: 1rem 0 1.25rem;
+	}
+	td span {
+		display: block;
+		color: #666;
+		font-size: 0.9rem;
+	}
+	td:first-child {
+		min-width: 11rem;
+	}
+	section {
+		margin-top: 3rem;
+	}
+	.part {
+		margin: 0;
+		padding-bottom: 0.5rem;
+		border-bottom: 1px solid #ddd;
+		font-size: 1.35rem;
+	}
+	.part span {
+		margin-left: 0.6rem;
+		color: #666;
+		font-weight: normal;
+		font-size: 1rem;
+	}
+	article {
+		display: grid;
+		grid-template: 'scans head' auto 'scans text' 1fr / minmax(0, 1.4fr) minmax(0, 1fr);
+		gap: 0 2rem;
+		align-items: start;
+		margin-top: 2.25rem;
+	}
+	.head {
+		grid-area: head;
+	}
+	.scans {
+		display: grid;
+		grid-area: scans;
+		gap: 1rem;
+	}
+	.text {
+		grid-area: text;
+	}
+	h4 {
+		margin: 0;
+		font-size: 1.15rem;
+		line-height: 1.3;
+	}
+	.date {
+		margin: 0.15rem 0 0;
+		color: #666;
+		font-size: 0.95rem;
+	}
+	figure {
+		margin: 0;
+	}
+	.scans a {
+		display: block;
+		width: fit-content;
+	}
+	.scans img {
+		width: auto;
+		max-height: 40rem;
+	}
+	.stamp {
+		max-width: 34rem;
+		margin-top: 1rem;
+	}
+	figcaption {
+		margin-top: 0.35rem;
+		color: #666;
+		font-size: 0.9rem;
+	}
+	.text p {
+		margin: 0.9rem 0;
+		font-size: 1.05rem;
+		line-height: 1.5;
+	}
+	dl {
+		margin: 0.9rem 0;
+		font-size: 1rem;
+		line-height: 1.45;
+	}
+	dl div {
+		display: grid;
+		grid-template-columns: 5.5rem minmax(0, 1fr);
+		gap: 0.75rem;
+		padding: 0.15rem 0;
+	}
+	dt {
+		color: #666;
+	}
+	dd {
+		margin: 0;
+	}
+	.text .reads {
+		padding-left: 0.8rem;
+		border-left: 2px solid #ddd;
+		color: #666;
+		font-size: 0.95rem;
+		overflow-wrap: anywhere;
+	}
+	.reads span {
+		display: block;
+	}
+	.reads span + span {
+		margin-top: 0.4rem;
+	}
+	.text .cite {
+		color: #666;
+		font-size: 0.85rem;
+		line-height: 1.45;
+	}
+	@media (max-width: 768px) {
+		section {
+			margin-top: 2.25rem;
+		}
+		article {
+			grid-template: 'head' 'scans' 'text' / minmax(0, 1fr);
+			margin-top: 1.75rem;
+		}
+		.scans {
+			margin-top: 0.8rem;
+		}
+		.part span {
+			display: block;
+			margin: 0.2rem 0 0;
+		}
+	}
+	@media (max-width: 600px) {
+		/* Each row becomes a small block, as on Wilfred's page */
+		.stack,
+		.stack tbody,
+		.stack tr,
+		.stack td {
+			display: block;
+			min-width: 0;
+		}
+		.stack thead {
+			display: none;
+		}
+		.stack tr {
+			padding: 0.7rem 0;
+			border-bottom: 1px solid #ddd;
+		}
+		.stack td {
+			padding: 0;
+			border: 0;
+		}
+		.stack td:last-child {
+			color: #666;
+			font-size: 0.9rem;
+		}
+		.stack td:last-child::before {
+			content: 'Source: ';
+		}
+	}
+</style>
