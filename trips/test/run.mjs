@@ -603,6 +603,7 @@ try {
 	const means = (...a) => page.evaluate((a) => ((p) => p && p.n + ' ' + p.cc)(best(a[0], a[1] && best(a[1]), a[2])), a);
 	check('a far city is not taken for a small place nearby', (await means('Montreal', 'Barcelona', true)) === 'Montréal CA' && (await means('Montreal', 'Barcelona')) === 'Montréal CA', await means('Montreal', 'Barcelona', true));
 	check('a nearby place with the same name wins over a far city', (await means('Kingston', 'Ottawa')) === 'Kingston CA', await means('Kingston', 'Ottawa'));
+	check('a small town and the national park beside it are both listed', (await means('Kouchibouguac')) === 'Kouchibouguac CA' && (await means('Kouchibouguac National Park')) === 'Kouchibouguac National Park CA', await means('Kouchibouguac'));
 	check('a flight goes to the well-known city', (await means('London', 'Toronto', true)) === 'London GB', await means('London', 'Toronto', true));
 	check('a flight to a nearby city does not go to a big one with a similar name', (await means('Puno', 'Cusco', true)) === 'Puno PE', await means('Puno', 'Cusco', true));
 	check('a misspelled place nearby is still found', (await means('Valbone', 'Tirana')) === 'Valbonë AL', await means('Valbone', 'Tirana'));

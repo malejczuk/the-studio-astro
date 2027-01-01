@@ -50,13 +50,14 @@ for r in big+small:
     if r[0]=='Machupicchu' and r[1]=='PE': r+=[''] if len(r)<8 else []; r[7]=(r[7]+'|aguas calientes|machu picchu pueblo').strip('|')
 for l in open(H/'extra-places.txt',encoding='utf8'):
     f=[x.strip() for x in l.rstrip('\n').split('|')]
-    cc,n,la,lo,e=f[0],f[1],float(f[2]),float(f[3]),int(f[4]); pop=int(f[5]) if len(f)>5 and f[5] else 0
+    (cc,_,own),n,la,lo,e=f[0].partition('.'),f[1],float(f[2]),float(f[3]),int(f[4]) if f[4] else None; pop=int(f[5]) if len(f)>5 and f[5] else 0
     # replace a same-named listed place only when it is the same spot
     dup=[r for r in big+small if r[1]==cc and norm(r[0])==norm(n) and math.hypot(r[3]-la,(r[4]-lo)*math.cos(math.radians(la)))<.12]
     if dup: print('already listed',n); continue
-    near=min((math.hypot(r[3]-la,(r[4]-lo)*math.cos(math.radians(la)))*69,r[1],r[0]) for r in big+small if abs(r[3]-la)<2)
-    if near[1]!=cc or near[0]>25: print('CHECK',n,cc,near)
-    rg=FIX.get(n) and next((c.split('.')[1] for c,v in AD.items() if c[:2]==cc and norm(v).startswith(norm(FIX[n]))),'') or region(cc,n,la,lo,''); used.add(cc+'.'+rg)
+    near=min((math.hypot(r[3]-la,(r[4]-lo)*math.cos(math.radians(la)))*69,r[1],r[0]) for r in big+small if abs(r[3]-la)<2 or r[1]==cc)
+    if own and cc+'.'+own not in AD: print('no such region',f[0],n)
+    if not own and (near[1]!=cc or near[0]>25): print('CHECK',n,cc,near)
+    rg=own or FIX.get(n) and next((c.split('.')[1] for c,v in AD.items() if c[:2]==cc and norm(v).startswith(norm(FIX[n]))),'') or region(cc,n,la,lo,''); used.add(cc+'.'+rg)
     if not rg: print('no region',n)
     ex.append([n,cc,rg,la,lo,pop,e,'|'.join(norm(x) for x in f[6:] if x),1])
 small+=ex

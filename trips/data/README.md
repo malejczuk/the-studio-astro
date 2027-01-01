@@ -16,6 +16,8 @@ Put the downloads in `trips/data/src/` (git ignores it), then run the scripts fr
 
 ## Add a missing place
 
-Add a line to `extra-places.txt` as `country code|name|latitude|longitude|elevation in meters|population|other spellings`, then run `python3 places.py`. The last two are optional.
+Add a line to `extra-places.txt` as `country code|name|latitude|longitude|elevation in meters|population|other spellings`, then run `python3 places.py`. The elevation and the last two are optional. If the region comes out wrong, give its code from `regions.json` with the country, like `CA.04`.
+
+The Canadian national parks there are from Wikipedia's list, at the center of each park. Many small communities are missing from the app, because the GeoNames list it uses only has places with about 500 people or more.
 
 After changing any data file, raise the version `V` in `public/trips/sw.js`. Otherwise returning visitors keep the old data.
