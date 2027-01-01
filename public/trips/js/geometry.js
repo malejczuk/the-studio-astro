@@ -22,7 +22,7 @@ const loud = (s) => (s.via || []).filter((v) => !v.quiet);
 const ways = (t, i) => {
 	const s = t.stops[i],
 		at = [t.stops[i - 1], ...(s.via || []), s],
-		W = at.slice(1).map((b, k) => (ROAD_MODES[s.mode] && road(at[k], b)?.slice()) || null),
+		W = at.slice(1).map((b, k) => (ROAD_MODES[s.mode] && road(at[k], b, s.mode)?.slice()) || null),
 		meet = (p, q) => p[0] === q[0] && p[1] === q[1];
 	for (let k = 0; k < W.length - 1; k++) {
 		const a = W[k],

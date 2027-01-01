@@ -81,7 +81,8 @@ const quals = (p, q) => {
 				(q === p.a.toLowerCase() && isNaN(q)) ||
 				(q.length > 2 && (c?.[2].startsWith(q) || r?.[1].startsWith(q)));
 };
-// Places close to the last stop rank higher, but less so after a flight, which often goes far
+// Places close to the last stop rank higher, but less so after a flight, which often goes far.
+// Only for a place's own name: as another spelling, “Puno” is also Pune in India
 function match(text, prev, exact, nearby, flew) {
 	const parts = text.split(',').map(norm).filter(Boolean);
 	if (!parts.length) return [];
@@ -101,7 +102,7 @@ function match(text, prev, exact, nearby, flew) {
 			else continue;
 			if (!qs.every((q) => quals(p, q))) continue;
 			s += Math.log10(p.pop + 100) * 1.2 + (p.est ? 3.5 : 0);
-			if (prev) s -= nearby ? Math.min(9, dist(prev, p) / 30) : Math.min(2.2, dist(prev, p) / 2500) / (flew ? 2 : 1);
+			if (prev) s -= nearby ? Math.min(9, dist(prev, p) / 30) : Math.min(2.2, dist(prev, p) / 2500) / (flew && p.k === k ? 2 : 1);
 			out.push([s, p]);
 		}
 		return out.sort((a, b) => b[0] - a[0]).map((x) => x[1]);

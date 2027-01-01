@@ -1,6 +1,9 @@
-# Makes public/trips/roads.json from Natural Earth's 1:10m roads (src/ne_10m_roads.geojson).
+# Makes public/trips/roads.json from Natural Earth's 1:10m roads (src/ne_10m_roads.geojson), or rails.json from its
+# railroads (src/ne_10m_railroads.geojson) with: python3 roads.py rails. Below, "road" means either.
 # Each entry is one stretch of road between junctions: lon, lat, then steps, in thousandths of a degree.
-import collections, json, math
+import collections, json, math, sys
+
+RAILS = sys.argv[1:] == ['rails']
 
 GAP = 2.0    # km: a loose road end this close to another road is joined to it
 ROUGH = 0.15  # km: how far a simplified road may stray from the original
@@ -12,7 +15,7 @@ def km(a, b):
 
 
 lines = []
-for f in json.load(open('src/ne_10m_roads.geojson'))['features']:
+for f in json.load(open('src/ne_10m_railroads.geojson' if RAILS else 'src/ne_10m_roads.geojson'))['features']:
     g = f['geometry']
     # Some ferries are filed as roads, and only their type gives them away
     if not g or 'Ferry' in (f['properties'].get('featurecla') or '') + (f['properties'].get('type') or ''):
@@ -228,5 +231,5 @@ for junctions in (True, False):  # the second pass picks up rings with no juncti
                 for q, r in zip(p, p[1:]):
                     row += [r[0] - q[0], r[1] - q[1]]
                 out.append(row)
-json.dump(out, open('../../public/trips/roads.json', 'w'), separators=(',', ':'))
+json.dump(out, open('../../public/trips/' + ('rails.json' if RAILS else 'roads.json'), 'w'), separators=(',', ':'))
 print(len(lines) - len(links), 'roads,', len(crossed), 'crossings,', len(links), 'joins,', filled, 'gaps,', len(out), 'stretches')

@@ -405,9 +405,17 @@ try {
 	await ready(page);
 	const totals = (await page.textContent('#stats')) + (await page.textContent('#lands'));
 	check('home is left out of the totals', totals.includes('11') && !totals.includes('Spain'), totals);
-	await until(() => page.evaluate(() => net && G.legs[1].onRoad));
+	await until(() => page.evaluate(() => nets.roads && G.legs[1].onRoad));
 	const legs = await page.evaluate(() => G.legs.map((l) => l.onRoad));
 	check('car and bus legs follow roads, planes and boats do not', String(legs) === 'false,true,true,false,false', legs);
+
+	const rail = await page.evaluate(async () => {
+		await loadRoads('rails');
+		const a = { lon: 2.159, lat: 41.3888 },
+			b = { lon: -3.7026, lat: 40.4165 };
+		return { train: road(a, b, 'train')?.length, apart: String(road(a, b, 'train')) !== String(road(a, b, 'land')) };
+	});
+	check('trains follow railways, not roads', rail.train > 10 && rail.apart, rail);
 
 	// The road out of Bansko meets the main road at a crossing the source data leaves out
 	const turn = await page.evaluate(() => {
@@ -595,6 +603,7 @@ try {
 	const means = (...a) => page.evaluate((a) => ((p) => p && p.n + ' ' + p.cc)(best(a[0], a[1] && best(a[1]), a[2])), a);
 	check('a far city is not taken for a small place nearby', (await means('Montreal', 'Barcelona', true)) === 'Montréal CA' && (await means('Montreal', 'Barcelona')) === 'Montréal CA', await means('Montreal', 'Barcelona', true));
 	check('a flight goes to the well-known city', (await means('London', 'Toronto', true)) === 'London GB', await means('London', 'Toronto', true));
+	check('a flight to a nearby city does not go to a big one with a similar name', (await means('Puno', 'Cusco', true)) === 'Puno PE', await means('Puno', 'Cusco', true));
 	check('a misspelled place nearby is still found', (await means('Valbone', 'Tirana')) === 'Valbonë AL', await means('Valbone', 'Tirana'));
 	const modes = await page.evaluate(() => [parse('Lyon by train').mode, parse('Lyon by bus').mode, parse('Lyon by land').mode, MODES[clean({ stops: [{ mode: 'land' }] }).stops[0].mode], clean({ stops: [{ mode: 'train' }] }).stops[0].mode].join());
 	check('bus and train are separate, and old "by land" trips are by bus', modes === 'train,land,land,By bus,train', modes);
