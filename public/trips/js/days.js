@@ -117,7 +117,7 @@ function stayRow(t, k) {
 		n = esc(s.n),
 		a = ds && known(t, k) ? iso(ds[k][0]) : '';
 	const b = ds && known(t, k + 1) ? iso(ds[k][1]) : '';
-	return `<div class="two">${dateBox(`ar${k}`, 'Arrive', `Arrive in ${s.n}`, `data-arr="${k}"`, a, '', true)}${dateBox(`lv${k}`, 'Leave', `Leave ${s.n}`, `data-lve="${k}"`, b, a ? `min="${a}"` : '', !isHome(t, k))}</div><div class="row st"><button id="nl${k}" data-step="-1" data-k="${k}" aria-label="One night less in ${n}" ${s.days ? '' : 'disabled'}>−</button><input id="ni${k}" data-nights="${k}" inputmode="numeric" aria-label="Nights in ${n}" placeholder="–" value="${s.days ?? ''}"><button id="np${k}" data-step="1" data-k="${k}" aria-label="One night more in ${n}">+</button><span>${s.days === 1 ? 'night' : 'nights'}</span></div>`;
+	return `<div class="two">${dateBox(`ar${k}`, 'Arrive', `Arrive in ${s.n}`, `data-arr="${k}"`, a, '', true)}${dateBox(`lv${k}`, 'Leave', `Leave ${s.n}`, `data-lve="${k}"`, b, a ? `min="${a}"` : '', !isHome(t, k))}</div><div class="row st"><button id="nl${k}" data-step="-1" data-k="${k}" aria-label="${s.days === 0 ? `Clear the nights in ${n}` : `One night less in ${n}`}" ${s.days === null ? 'disabled' : ''}>−</button><input id="ni${k}" data-nights="${k}" inputmode="numeric" aria-label="Nights in ${n}" placeholder="–" value="${s.days ?? ''}"><button id="np${k}" data-step="1" data-k="${k}" aria-label="One night more in ${n}">+</button><span>${s.days === 1 ? 'night' : 'nights'}</span></div>`;
 }
 // A place someone put on the map themselves has no name or figures but theirs. at: "stop" or "stop,day trip"
 const pinRow = (at, q) => {
@@ -477,7 +477,11 @@ $('days').addEventListener('change', (e) => {
 		day = DAY.test(x.value) && x.value >= '1900' ? pd(x.value) : null;
 	if (!can()) return;
 	changed = x;
-	if (d.nights !== undefined) return change(() => setNights(+d.nights, x.value.trim() ? +x.value : null));
+	if (d.nights !== undefined) {
+		const v = x.value.trim();
+		// Nothing, or a dash like the one a blank box shows, means not set. Anything else that isn't a number changes nothing
+		return change(() => /^[-–—−]*$/.test(v) ? setNights(+d.nights, null) : Number.isNaN(+v) || setNights(+d.nights, +v));
+	}
 	if (d.arr !== undefined) return day && change(() => arrive(+d.arr, day));
 	if (d.lve !== undefined) return day && change(() => leave(+d.lve, day));
 	if (d.home !== undefined) return change(() => setHome(+d.home, x.checked));
@@ -542,7 +546,9 @@ $('days').addEventListener('click', (e) => {
 		card();
 		redraw();
 	} else if (d.step) {
-		setNights(+d.k, trip().stops[+d.k].days + +d.step);
+		// One less than 0 is not set: a phone's number keyboard has no dash
+		const n = trip().stops[+d.k].days + +d.step;
+		setNights(+d.k, n < 0 ? null : n);
 		days(true);
 	} else if (d.at) {
 		adding = +d.at;

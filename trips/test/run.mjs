@@ -389,6 +389,18 @@ async function blankTests() {
 	await open(0, 'ni', '0');
 	await until(async () => JSON.stringify(await nights()) === '[0,null,2,null]', 5000);
 	check('nights can be cleared, and 0 stays 0', JSON.stringify(await nights()) === '[0,null,2,null]', await nights());
+	await open(0, 'ni', '-');
+	await until(async () => JSON.stringify(await nights()) === '[null,null,2,null]', 5000);
+	check('a dash clears the nights', JSON.stringify(await nights()) === '[null,null,2,null]' && (await page.inputValue('#ni0')) === '', await nights());
+	await open(0, 'ni', 'x');
+	await wait(300);
+	check('other words change nothing', JSON.stringify(await nights()) === '[null,null,2,null]' && (await page.inputValue('#ni0')) === '', await nights());
+	await open(0, 'ni', '0');
+	await wait(300);
+	await page.locator('#nl0').click();
+	check('so does the minus button at 0', JSON.stringify(await nights()) === '[null,null,2,null]' && (await page.locator('#nl0').isDisabled()), await nights());
+	await open(0, 'ni', '0');
+	await wait(300);
 	await page.screenshot({ path: path.join(out, 'blank-card.png') });
 
 	const shown = await page.evaluate(() => {
@@ -425,6 +437,7 @@ async function blankTests() {
 
 	const copy = await page.evaluate(async () => (await unpack(await pack(trip()))).stops.map((s) => s.days));
 	check('blank nights survive sharing', JSON.stringify(copy) === '[0,null,2,null]', copy);
+	await wait(900); // a change is saved 0.7 s after it
 	await page.reload();
 	await ready(page);
 	check('blank nights survive a reload', JSON.stringify(await page.evaluate(() => trip().stops.map((s) => s.days))) === '[0,null,2,null]');
