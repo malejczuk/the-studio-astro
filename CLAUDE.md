@@ -28,6 +28,7 @@ How it fits together:
 - Share links hold the whole trip after `#t=`. Links already sent must keep working, so only add optional fields.
 - "Hide my dates" in the Share dialog uses `undated()` in `core.js`, which takes every date out of the link itself. A new field that holds a date must be removed there too. A trip without dates shows "Days 5–10" where dates would be. Days are counted from 0 everywhere, Kristoff's choice.
 - With no saved trips the planner opens a blank trip, saved only once it changes. "Show example trip" opens `EX` from `core.js`, which is never saved.
+- "View options" on the map holds Satellite or Map (Satellite by default), Provinces (on by default) and Scale dots (off by default). A new map setting goes in there, not in the row of buttons.
 - The storage key `route-map-trips` must not change, or people lose their trips.
 - `land` is the saved name of the travel mode "Not set", the default. It was "By land" at first, so old trips and links use it. It has no icon: check `ICON[mode]`.
 - Bus, car, motorcycle and "Not set" legs follow roads from `roads.json` (Natural Earth, main roads only), and train legs follow `rails.json` (Natural Earth railroads), found on the device by `js/roads.js`. A leg with no route there is drawn straight.
@@ -38,7 +39,7 @@ How it fits together:
 `/trips/?embed#t=…` shows one shared route inside another page's iframe. The Share dialog's "Copy embed code" makes that iframe.
 
 - Read-only: the map, stop cards, zoom, Whole route, Play route, "Go to first stop" and "Open full map". A missing or broken link shows a message, never the example.
-- "Copy embed code" keeps the Provinces and Scale dots buttons as set, by adding `&prov=off` and `&sized=off` to the address. Without them an embed shows both. The visitor's own settings never count, and "Open full map" doesn't carry them.
+- "Copy embed code" keeps Provinces and Scale dots as set, by adding `&prov=off` and `&sized=off` to the address. Without them an embed shows both, even though Scale dots is off by default in the planner, so embeds already on a page don't change. The visitor's own settings never count, and "Open full map" doesn't carry them.
 - It must not read or write localStorage. The iframe is often on the same site as the visitor's own trips. So check `EMBED` (in `core.js`) before adding anything that saves, creates or changes a trip.
 - A new button or panel must be hidden in the embed styles in `index.html`, unless visitors should get it.
 - One finger or the plain scroll wheel scrolls the page around it (MapLibre's cooperative gestures).

@@ -29,24 +29,38 @@ onSeg('look', (v) => {
 	seenKey = '';
 	restyle();
 });
-const pvb = () => $('pvs').setAttribute('aria-pressed', showProv);
-pvb();
-$('pvs').onclick = () => {
-	showProv = !showProv;
+$('pvs').checked = showProv;
+$('pvs').onchange = () => {
+	showProv = $('pvs').checked;
 	keep('prov', showProv ? 'on' : 'off');
-	pvb();
 	restyle();
 };
-const szb = () => $('sized').setAttribute('aria-pressed', sized);
-szb();
-$('sized').onclick = () => {
-	sized = !sized;
+$('sized').checked = sized;
+$('sized').onchange = () => {
+	sized = $('sized').checked;
 	keep('sized', sized ? 'on' : 'off');
-	szb();
 	list();
 	card();
 	redraw();
 };
+// View options: a small panel under the map buttons. A tap anywhere else or Escape closes it
+const viewOpts = (open) => {
+	$('vop').hidden = !open;
+	$('vo').setAttribute('aria-expanded', open);
+};
+$('vo').onclick = () => viewOpts($('vop').hidden);
+addEventListener(
+	'pointerdown',
+	(e) => {
+		if (!e.target.closest?.('#vop,#vo')) viewOpts(false);
+	},
+	true,
+);
+addEventListener('keydown', (e) => {
+	if (e.key !== 'Escape' || $('vop').hidden) return;
+	viewOpts(false);
+	$('vo').focus();
+});
 setSeg('unit', unit);
 onSeg('unit', (v) => {
 	unit = v;

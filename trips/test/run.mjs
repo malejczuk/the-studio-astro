@@ -103,6 +103,8 @@ const touch = async (cdp, from, dx, dy) => {
 	await wait(800);
 };
 
+// The frame's address as the browser reads it from the code
+const frameUrl = (code) => (code.match(/src="([^"]*)"/)?.[1] || '').replace(/&#38;|&amp;/g, '&');
 async function embedTests(link) {
 	const { context, page } = await phone();
 	await page.goto(home);
@@ -124,23 +126,29 @@ async function embedTests(link) {
 		return page.evaluate(() => navigator.clipboard.readText());
 	};
 	const code = await copyCode();
-	const src = code.match(/src="([^"]*)"/)?.[1] || '';
-	check('the embed code is the share link with ?embed', src === plain.replace('#t=', '?embed#t='), src);
+	const src = frameUrl(code);
+	check('the embed code is the share link with ?embed, with even dots', src === plain.replace('#t=', '?embed&sized=off#t='), src);
 	check('the frame has a title, loads lazily and is full width', /title="Route map: Sample trip"/.test(code) && /loading="lazy"/.test(code) && /width:100%/.test(code), code);
-	await page.evaluate(() => ['pvs', 'sized'].forEach((id) => document.getElementById(id).click()));
-	const bareLook = (await copyCode()).match(/src="([^"]*)"/)[1].replace(/&#38;|&amp;/g, '&');
-	await page.evaluate(() => ['pvs', 'sized'].forEach((id) => document.getElementById(id).click()));
-	check('the embed code keeps Provinces and Scale dots as set', bareLook === src.replace('?embed', '?embed&prov=off&sized=off'), bareLook);
+	await press(page, 'pvs');
+	const bareLook = frameUrl(await copyCode());
+	await press(page, 'sized');
+	const scaledLook = frameUrl(await copyCode());
+	await press(page, 'pvs');
+	await press(page, 'sized');
+	check('the embed code keeps Provinces and Scale dots as set', bareLook === plain.replace('#t=', '?embed&prov=off&sized=off#t=') && scaledLook === plain.replace('#t=', '?embed&prov=off#t='), [bareLook, scaledLook]);
 	const plainMap = (await phone()).page;
 	await plainMap.goto(bareLook);
 	await until(() => plainMap.evaluate(() => S.ready && !!cw).catch(() => false));
 	check('and the embed opens that way', (await plainMap.evaluate(() => [showProv, sized].join())) === 'false,false');
+	await plainMap.goto(plain.replace('#t=', '?embed#t='));
+	await until(() => plainMap.evaluate(() => S.ready && !!cw).catch(() => false));
+	check('an embed made earlier still shows both', (await plainMap.evaluate(() => [showProv, sized].join())) === 'true,true');
 	await plainMap.context().close();
 	const notes = (url) => page.evaluate(async (u) => JSON.stringify(await unpack(u.split('#t=')[1])).includes('private note'), url);
 	check('the embed code leaves notes out', !(await notes(src)));
 	await page.evaluate(() => document.getElementById('snote').click());
 	await wait(600);
-	check('unless they are asked for', await notes((await copyCode()).match(/src="([^"]*)"/)[1]));
+	check('unless they are asked for', await notes(frameUrl(await copyCode())));
 
 	// Hiding dates takes them out of the link itself, not only off the screen
 	const open = (url) => page.evaluate((u) => unpack(u.split('#t=')[1]), url);
@@ -150,7 +158,7 @@ async function embedTests(link) {
 		document.getElementById('shide').click();
 	});
 	await wait(600);
-	const hidden = (await copyCode()).match(/src="([^"]*)"/)[1];
+	const hidden = frameUrl(await copyCode());
 	const bare = await open(hidden);
 	check('hidden dates are not in the embed code', !/2030/.test(JSON.stringify(bare)) && bare.start === '' && bare.stops[1].trips[0].day === 1, bare);
 	await page.screenshot({ path: path.join(out, 'share.png') });
@@ -164,7 +172,7 @@ async function embedTests(link) {
 	await wait(600);
 	check('hiding dates is remembered', await page.evaluate(() => document.getElementById('shide').checked));
 	const guest = (await phone()).page;
-	await guest.goto(hidden.replace('?embed', ''));
+	await guest.goto(hidden.replace(/\?embed[^#]*/, ''));
 	await ready(guest);
 	await guest.evaluate(() => document.querySelector('#view [value=days]').click());
 	const days = await guest.textContent('#days');
@@ -216,7 +224,7 @@ async function embedTests(link) {
 	check('the map fills the frame', size[0] === size[1] && size[2] === size[3], size);
 	check('nothing is wider than a 390 px screen', (await page.evaluate(() => document.documentElement.scrollWidth)) === 390);
 	const full = await f.evaluate(() => [document.getElementById('full').href, document.getElementById('full').target]);
-	check('“Open full map” opens the share link in a new tab', full[0] === src.replace('?embed', '') && full[1] === '_blank', full);
+	check('“Open full map” opens the share link in a new tab', full[0] === src.replace(/\?embed[^#]*/, '') && full[1] === '_blank', full);
 	await page.screenshot({ path: path.join(out, 'embed-phone.png') });
 
 	// The sample starts from home, which is not a stop on the trip
@@ -523,13 +531,24 @@ try {
 	await wait(1500);
 
 	const sizes = () => page.evaluate(() => [new Set(G.dots.map((d) => rad(d.days))).size, new Set([...document.querySelectorAll('#stops .dot i')].map((x) => x.style.width)).size]);
-	const scaled = await sizes();
-	check('dots grow with the nights stayed', scaled.every((n) => n > 1), scaled);
-	await press(page, 'sized');
 	const even = await sizes();
-	check('“Scale dots” off makes every dot the same', even.join() === '1,1', even);
-	check('and the choice is kept', (await page.evaluate(() => localStorage['route-map-sized'])) === 'off');
-	await press(page, 'sized');
+	check('dots are all the same size to start with', even.join() === '1,1', even);
+	check('View options starts closed', !(await page.locator('#vop').isVisible()));
+	await page.click('#vo');
+	const opts = await page.evaluate(() => [look, document.querySelector('#look [aria-pressed=true]').value, document.getElementById('pvs').checked, document.getElementById('sized').checked].join());
+	check('View options opens on Satellite, with Provinces on and Scale dots off', opts === 'sat,sat,true,false', opts);
+	const panel = await page.locator('#vop').boundingBox();
+	check('the panel fits on a phone', panel.x >= 0 && panel.x + panel.width <= 390, panel);
+	await page.screenshot({ path: path.join(out, 'view-options.png') });
+	await page.click('label:has(#sized)');
+	const scaled = await sizes();
+	check('with “Scale dots” on they grow with the nights stayed', scaled.every((n) => n > 1), scaled);
+	check('and the choice is kept', (await page.evaluate(() => localStorage['route-map-sized'])) === 'on');
+	await page.click('label:has(#sized)');
+	await page.mouse.click(195, 300);
+	check('a tap on the map closes View options', !(await page.locator('#vop').isVisible()));
+	await press(page, 'fit');
+	await wait(1500);
 
 	// Every tenth of a second of the replay, looking for lines flung far off the screen
 	const stray = await page.evaluate(() => {
