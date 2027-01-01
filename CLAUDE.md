@@ -32,6 +32,7 @@ How it fits together:
 - The storage key `route-map-trips` must not change, or people lose their trips.
 - `land` is the saved name of the travel mode "Not set", the default. It was "By land" at first, so old trips and links use it. It has no icon: check `ICON[mode]`.
 - Bus, car, motorcycle and "Not set" legs follow roads from `roads.json` (Natural Earth, main roads only), and train legs follow `rails.json` (Natural Earth railroads), found on the device by `js/roads.js`. A leg with no route there is drawn straight.
+- iPhones close the page when it uses too much memory, and making a video comes closest. In `map.js`, satellite tiles are cut one at a time, few sheets stay open, and every picture is closed by hand. Keep it that way, and set a canvas to size 0 when done with it.
 - `sw.js` keeps map data and libraries on the device. After changing any `.json`, `sat/` or `lib/` file, raise `V` there.
 
 ### Embed mode
