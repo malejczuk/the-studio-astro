@@ -437,10 +437,16 @@ async function blankTests() {
 
 	const copy = await page.evaluate(async () => (await unpack(await pack(trip()))).stops.map((s) => s.days));
 	check('blank nights survive sharing', JSON.stringify(copy) === '[0,null,2,null]', copy);
-	await wait(900); // a change is saved 0.7 s after it
-	await page.reload();
+	await page.reload(); // right after a change, before it would be saved by itself
 	await ready(page);
 	check('blank nights survive a reload', JSON.stringify(await page.evaluate(() => trip().stops.map((s) => s.days))) === '[0,null,2,null]');
+	await page.evaluate(() => (view = 'days') && days(true));
+	await page.locator('#ni1').focus();
+	await page.keyboard.type('6');
+	await page.reload();
+	await ready(page);
+	check('so does a number still being typed', JSON.stringify(await nights()) === '[0,6,2,null]', await nights());
+	await page.evaluate(() => document.querySelector('#view [value=route]').click());
 	await page.evaluate(() => document.getElementById('stops').scrollIntoView());
 	await page.screenshot({ path: path.join(out, 'blank-route.png') });
 	await context.close();
