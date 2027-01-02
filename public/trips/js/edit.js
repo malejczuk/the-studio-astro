@@ -102,6 +102,16 @@ async function flush() {
 		else say('Saved');
 	}
 }
+// Don't lose the last edit when the page is reloaded, closed or, on a phone, put away: save it now, not in a moment
+const saveNow = () => {
+	clearTimeout(st);
+	if (dirty.size) flush();
+};
+addEventListener('pagehide', () => {
+	document.activeElement?.blur?.(); // a box reports what was typed in it only once you leave it
+	saveNow();
+});
+document.addEventListener('visibilitychange', () => document.hidden && saveNow());
 const nid = () => 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 // A blank trip, kept on the device only once something in it changes
 function emptyTrip() {
